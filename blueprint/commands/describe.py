@@ -27,6 +27,11 @@ from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 
 SPEC_SYNTAX = {
+    "start": "don't write a spec from scratch: `bp spec new pages/<id>.yaml --layout <name>` "
+             "writes a skeleton with one visual per region of the layout (its suggested types, "
+             "every field empty) and prints it. Fill the empty values from the model section, "
+             "change a type if the data calls for another, then `bp apply`. For a layout none of "
+             "these fit: `bp layout new <name> --row header:64 --row main:fillx2:line,column`",
     "page_keys": {
         "page": "required; the page's display name",
         "layout": "optional; a layout name (default: the guidelines' layouts.default)",
@@ -276,7 +281,7 @@ def _text_guidelines(g: dict[str, Any]) -> list[str]:
 
 
 def _text_spec(s: dict[str, Any]) -> list[str]:
-    lines = ["Spec syntax (YAML)"]
+    lines = ["Spec syntax (YAML)", f"  start: {s['start']}"]
     lines += [f"  {k}: {v}" for k, v in s["page_keys"].items()]
     lines.append("  each visual:")
     lines += [f"    {k}: {v}" for k, v in s["visual_keys"].items()]

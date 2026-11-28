@@ -51,7 +51,9 @@ def run(args: argparse.Namespace) -> int:
     print("Next:")
     print("  1. bp describe --report <your report> --guidelines guidelines.yaml")
     print("     lists the visual types, layouts and your model's real field names")
-    print("  2. edit pages/overview.yaml (add a file per page), then:")
+    print("  2. bp spec new pages/<page>.yaml --layout <name> --guidelines guidelines.yaml")
+    print("     writes a page spec with one visual per layout region and every field empty;")
+    print("     fill it in (pages/overview.yaml is a finished example to edit instead), then:")
     print("     bp apply pages --report <your report> --guidelines guidelines.yaml --dry-run")
     print("Tip: run `git init` in your report's folder first, so every change bp makes can be undone.")
     return 0
