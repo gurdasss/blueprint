@@ -83,3 +83,18 @@ def test_a_gap_and_new_files_are_shown(folder):
 def test_setup_refuses_a_folder_that_exists(folder):
     done = _setup(folder)
     assert done.returncode == 2 and "nothing was written" in done.stderr
+
+
+def test_setup_works_without_an_active_venv_and_cleans_up_when_it_cant(tmp_path):
+    """It was first run from a plain shell: the system python3 has no Blueprint, and the failed
+    run left a half-built folder that made the next run refuse."""
+    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    env["PATH"] = "/usr/local/bin:/usr/bin:/bin"
+    run = subprocess.run(["bash", str(ROOT / "scripts" / "copilot_eval_setup.sh"),
+                          str(tmp_path / "f")], capture_output=True, text=True, env=env,
+                         check=False)
+    if (ROOT / ".venv" / "bin" / "activate").is_file():
+        assert run.returncode == 0, run.stderr  # it used the repository's .venv
+    else:
+        assert run.returncode == 2 and "nothing was written" in run.stderr
+        assert not (tmp_path / "f").exists()

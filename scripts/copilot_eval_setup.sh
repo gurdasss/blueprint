@@ -13,7 +13,8 @@
 # and it is a git repository with all of that committed, so `git diff` shows what a task
 # changed and `git reset --hard && git clean -fd` restores it between tasks.
 #
-# Refuses a folder that exists. Run it from the repository root, with bp on PATH.
+# Refuses a folder that exists, and removes the folder again if any step fails. Uses the
+# repository's .venv when no virtualenv is active, so it works without activating one first.
 set -euo pipefail
 dir="${1:?usage: copilot_eval_setup.sh <new folder>}"
 if [[ -e "$dir" ]]; then
@@ -21,8 +22,17 @@ if [[ -e "$dir" ]]; then
   exit 2
 fi
 here="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ -z "${VIRTUAL_ENV:-}" && -f "$here/.venv/bin/activate" ]]; then
+  source "$here/.venv/bin/activate"
+fi
+if ! command -v bp >/dev/null || ! python3 -c "import blueprint, referencing" 2>/dev/null; then
+  echo "Blueprint isn't installed in this Python ($(command -v python3)). Activate the venv it" \
+       "is installed in (source .venv/bin/activate), or pip install -e . (nothing was written)" >&2
+  exit 2
+fi
 
 mkdir -p "$dir"
+trap 'echo "setup failed; removed $dir" >&2; rm -rf "$dir"' ERR
 cp -r "$here/fixtures/02-card-and-chart" "$dir/report"
 python3 - "$dir/report" "$here/scripts" <<'EOF'
 import sys
