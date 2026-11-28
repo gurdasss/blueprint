@@ -131,6 +131,15 @@ def test_a_hand_placed_visual_inside_the_new_page_stays_exactly_where_it_is(buil
     assert path.read_bytes() == before
 
 
+def test_a_visual_the_resize_moves_onto_a_hand_placed_one_is_warned_about(built, capsys):
+    """At 1280x720 the chart (main#1) ends at x=416; at 1920x1080 it is 608 wide, so it reaches a
+    hand-placed visual at x=500 that it used to clear. apply says so, as for a new visual."""
+    proj, spec = built
+    name = _hand_place(proj, 500, 300, 100, 100)
+    assert _apply(proj, spec, *_size(1920, 1080), "--resize-pages") == 0
+    assert f"chart: overlaps hand-placed visual {name}" in capsys.readouterr().out
+
+
 def test_a_hand_placed_visual_the_new_page_would_cut_off_is_refused(built, capsys):
     proj, spec = built
     name = _hand_place(proj, 1000, 400)  # right edge 1200: outside a 960px page

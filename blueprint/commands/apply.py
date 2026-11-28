@@ -386,8 +386,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                     current.source.data = render.with_option(current.source.data, opt.object, prop,
                                                              opt.values[value], clear=others)
                     current.notes.append(f"option {name} -> {value}")
+            moved = not current.positioned or current.rect != rect
             current.rect = rect
             current.positioned = True  # the layout owns this visual's position: restore it
+            if moved:  # a resize or a layout change can put it on a hand-placed visual
+                plan.warnings.extend(_overlap_warnings(vs.id, rect, hand_placed))
             if current.region != p.region.key:
                 current.source.data = render.with_annotations(
                     current.source.data, render.visual_annotations(vs.id, p.region.key))
@@ -418,10 +421,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                           f"new {vs.type} {vs.id!r} in region {p.region.key} at "
                           f"{rect.x},{rect.y} {rect.width}x{rect.height}")
         z, tab = z + STEP, tab + STEP
-        for other in hand_placed:
-            if other.positioned and _intersects(rect, other.rect):
-                plan.warnings.append(f"{vs.id}: overlaps hand-placed visual {other.name} "
-                                     f"({other.visual_type})")
+        plan.warnings.extend(_overlap_warnings(vs.id, rect, hand_placed))
     if page is not None and (page.width, page.height) != (layout.width, layout.height):
         problems.extend(_outside_after_resize(page, [*hand_placed, *existing.values()],
                                               layout.width, layout.height))
@@ -441,6 +441,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
 
     plan.writes.extend(writer.plan_writes(report, force_schema=args.force_schema).writes)
     return plan
+
+
+def _overlap_warnings(spec_id: str, rect, hand_placed: list[Visual]) -> list[str]:
+    return [f"{spec_id}: overlaps hand-placed visual {other.name} ({other.visual_type})"
+            for other in hand_placed if other.positioned and _intersects(rect, other.rect)]
 
 
 def _outside_after_resize(page: Page, staying: list[Visual], width: int, height: int) -> list[str]:
