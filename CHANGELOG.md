@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.14.1 (2026-11-28)
 
 From the 0.14 round of Copilot evaluations (17 of 18 runs passed; 11 of 15 on 0.13):
 
