@@ -203,6 +203,7 @@ def build_server() -> MCPServer:
         force_schema: Annotated[bool, _p("apply", "force_schema", False)] = False,
         take_over: Annotated[bool, _p("apply", "take_over", False)] = False,
         overwrite_edits: Annotated[bool, _p("apply", "overwrite_edits", False)] = False,
+        resize_pages: Annotated[bool, _p("apply", "resize_pages", False)] = False,
     ) -> dict[str, Any]:
         return run_tool("apply", locals())
 

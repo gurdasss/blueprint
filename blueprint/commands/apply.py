@@ -11,7 +11,11 @@ Re-run: the page and visuals Blueprint created are found again by their annotati
 what Blueprint owns is updated: positions (the layout is the source of truth) and titles.
 Anything that would need guessing or destroying is refused or reported instead:
 
-- page size differs from the layout's canvas: error (never scale a layout);
+- page size differs from the layout's canvas (the guidelines' canvas for a rows layout): error,
+  unless ``--resize-pages``, which writes the page's new ``width``/``height`` and re-places the
+  Blueprint visuals the spec still has. Nothing is scaled: each visual goes where the layout puts
+  it on the new canvas. Hand-placed, ignored and dropped visuals stay where they are; one that
+  would end up outside the new page is an error;
 - a visual's type changed in the spec: error (delete it in Desktop, re-apply); changed field
   bindings or options are rebound or set in place (render.with_bindings, with_option);
 - a Blueprint-created visual is no longer in the spec: warning, left in place (never delete);
@@ -28,6 +32,7 @@ from pathlib import Path
 
 from blueprint import guidelines, layouts, manifest, spec
 from blueprint.commands import manifest as manifest_cmd
+from blueprint.grid import EPS
 from blueprint.model import Page, Report, Visual
 from blueprint.pbir import ids, registry, render, semantic, writer
 from blueprint.pbir.reader import read_report
@@ -290,19 +295,23 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                           f"register page {pid} in pageOrder", force_schema=args.force_schema)
     else:
         pid = page.name
+        data, notes = page.source.data, []
         if (page.width, page.height) != (layout.width, layout.height):
             size = (f"the guidelines' canvas is {layout.width}x{layout.height} (layout "
                     f"{layout.name!r} follows it)" if layout.rows else
                     f"layout {layout.name!r} is {layout.width}x{layout.height}")
-            raise ApplyError(f"page {page.display_name!r} is {page.width}x{page.height} but {size}; "
-                             "Blueprint doesn't resize pages. Resize the page in Desktop or "
-                             "choose a matching canvas.")
+            if not getattr(args, "resize_pages", False):
+                raise ApplyError(f"page {page.display_name!r} is {page.width}x{page.height} but "
+                                 f"{size}. Pass --resize-pages to resize it and re-place the "
+                                 "visuals Blueprint placed (hand-placed ones stay where they are), "
+                                 "or choose a matching canvas.")
+            data = {**data, "width": layout.width, "height": layout.height}
+            notes.append(f"resize {page.width:g}x{page.height:g} -> {layout.width}x{layout.height}")
         have = (page.spec_page, page.spec, page.layout, page.guidelines)
         want = (page_spec.page, page_spec.id, layout.name, built_with)
         if have != want:
-            data = render.with_annotations(page.source.data, render.page_annotations(
+            data = render.with_annotations(data, render.page_annotations(
                 page_spec.page, layout.name, built_with, page_spec.id))
-            notes = []
             if page.spec_page != page_spec.page:
                 data = {**data, "displayName": page_spec.page}
                 notes.append(f"rename page {page.display_name!r} -> {page_spec.page!r}")
@@ -311,6 +320,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if (page.layout, page.guidelines) != (layout.name, built_with):
                 notes.append(f"layout {layout.name}, guidelines {built_with} "
                              f"(was {page.layout}, {page.guidelines})")
+        if notes:
             writer.add_modify(plan, page.source, data, "page: " + "; ".join(notes),
                               force_schema=args.force_schema)
 
@@ -412,6 +422,9 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if other.positioned and _intersects(rect, other.rect):
                 plan.warnings.append(f"{vs.id}: overlaps hand-placed visual {other.name} "
                                      f"({other.visual_type})")
+    if page is not None and (page.width, page.height) != (layout.width, layout.height):
+        problems.extend(_outside_after_resize(page, [*hand_placed, *existing.values()],
+                                              layout.width, layout.height))
     if problems:
         raise ApplyError("\n  ".join(problems))
 
@@ -428,6 +441,24 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
 
     plan.writes.extend(writer.plan_writes(report, force_schema=args.force_schema).writes)
     return plan
+
+
+def _outside_after_resize(page: Page, staying: list[Visual], width: int, height: int) -> list[str]:
+    """Visuals a resize leaves where they are (hand-placed, ignored, or dropped from the spec)
+    that would end up outside the new page. Blueprint never moves them, so it refuses instead.
+    A visual inside a group is positioned relative to it, so only top-level ones are checked."""
+    out = []
+    for v in staying:
+        if not v.positioned or v.parent_group:
+            continue
+        if v.rect.right > width + EPS or v.rect.bottom > height + EPS:
+            why = f"Blueprint visual {v.spec_id!r} is no longer in the spec" if v.spec_id and not \
+                v.ignored else "it is hand-placed or ignored"
+            out.append(f"--resize-pages: visual {v.name} ({v.visual_type or 'group'}) on page "
+                       f"{page.display_name!r} stays where it is ({why}) and would be outside the "
+                       f"{width}x{height} page (right={v.rect.right:g}, bottom={v.rect.bottom:g}); "
+                       "move it in Desktop first")
+    return out
 
 
 def spec_paths(items: list[Path]) -> list[Path]:

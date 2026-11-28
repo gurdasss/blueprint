@@ -93,6 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="build a page that another spec built (it becomes this spec's page)")
     p.add_argument("--overwrite-edits", action="store_true",
                    help="rebind Blueprint visuals whose fields were changed in Desktop to what the spec says")
+    p.add_argument("--resize-pages", action="store_true",
+                   help="resize a page built at another canvas to the guidelines' canvas and re-place "
+                        "its Blueprint visuals; hand-placed visuals stay where they are")
     p.set_defaults(func=apply_cmd.run)
 
     p = sub.add_parser("manifest", help="(re)generate the manifest from the report's current state")
