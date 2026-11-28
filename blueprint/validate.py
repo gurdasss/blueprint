@@ -29,6 +29,16 @@ class CheckResult:
     notes: list[str] = field(default_factory=list)  # what was not checked, and why
 
 
+# What an agent reads at the end of a finding, so it knows where the fix is (or that there is
+# none in Blueprint). A Copilot eval resized a hand-built page by editing its page.json to clear
+# page-size and margin findings, because no hint said those weren't Blueprint's to fix.
+HAND_BUILT = ("a page no spec built: its author changes it in Power BI Desktop, or it stays as it "
+              "is; no bp command rearranges it, and its files aren't for editing by hand")
+HAND_BUILT_RULES = {"page-size", "bounds", "margin", "gutter", "overlap", "density"}
+RESIZE_FIX = "bp apply --resize-pages fixes this"
+FMT_FIX = "bp fmt fixes this (it snaps every visual on every page, hand-placed ones included)"
+
+
 def _fmt(v: float) -> str:
     return str(int(v)) if float(v).is_integer() else f"{v:.2f}"
 
@@ -44,6 +54,10 @@ class _Collector:
 
     def add(self, rule: str, message: str, page: Page | None = None, visual: Visual | None = None):
         if self.on(rule):
+            if page is not None and page.spec_page is None and rule in HAND_BUILT_RULES:
+                message = f"{message}; {HAND_BUILT}"
+            elif page is not None and rule == "page-size" and page.width is not None:
+                message = f"{message}; {RESIZE_FIX}"
             self.result.findings.append(Finding(rule, self.severity[rule], message,
                                                 page.name if page else None,
                                                 visual.name if visual else None))
@@ -170,7 +184,7 @@ def _fmt_hint(r: Rect, rules: Guidelines, w: float, h: float) -> str:
     ratio = grid.resize_ratio(r, snapped)
     if rules.max_resize is not None and ratio > rules.max_resize:
         return f"bp fmt skips it (would resize {ratio:.0%}); fix by hand or mark it blueprint.ignore"
-    return "bp fmt fixes this"
+    return FMT_FIX
 
 
 def gutter_gap(a: Rect, b: Rect) -> float | None:

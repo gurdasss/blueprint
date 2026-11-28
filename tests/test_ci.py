@@ -33,8 +33,8 @@ def test_findings_are_annotated_on_their_files(card_chart_fixture, tmp_path, cap
     assert all(ln.split(",")[0].endswith("/visual.json") for ln in grid)
     [size] = [ln for ln in commands if "page-size" in ln]
     assert size.startswith("::warning file=proj/") and ",title=" in size
-    assert size.split(",")[0].endswith("/page.json") and size.endswith(
-        "::Overview: page is 1920x1080, guidelines say 1280x720")
+    assert size.split(",")[0].endswith("/page.json") and (
+        "::Overview: page is 1920x1080, guidelines say 1280x720; a page no spec built" in size)
     theme = [ln for ln in commands if "bp check%3A palette" in ln]
     assert theme and all(ln.startswith("::error title=") for ln in theme)  # report-level: no file
     assert any(ln.startswith("::notice title=bp check::") for ln in commands)

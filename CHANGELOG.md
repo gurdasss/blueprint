@@ -4,6 +4,26 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+Tell the agent where Blueprint's work ends. In a hand evaluation of GitHub Copilot
+(`docs/copilot-checklist.md`), every run of two tasks edited files Blueprint owns: to clear
+`bp check`'s findings it resized a hand-built page in its `page.json`, and asked for
+year-over-year growth it wrote a measure into the TMDL. Nothing it read said either wasn't
+Blueprint's to do. What `apply` writes is unchanged.
+
+- `describe --section model` always notes that a spec binds only the fields listed, that
+  Blueprint never creates measures or columns, and that a request needing one (year-over-year,
+  % of total, a month column) needs the model changed in Desktop first: tell the user.
+- A `bp check` finding about a page no spec built (`page-size`, `bounds`, `margin`, `gutter`,
+  `overlap`, `density`) ends by saying its author changes it in Desktop and its files aren't
+  for editing by hand. A `page-size` finding on a spec-built page names
+  `bp apply --resize-pages`. Rule ids, severities and exit codes are unchanged.
+- "bp fmt fixes this", and `fmt`'s help, say that it snaps every visual on every page,
+  hand-placed ones included.
+- The MCP server's instructions say the tools are the whole interface (don't read or edit the
+  `.Report` and `.SemanticModel` folders) and to run `fmt` only when the user asks.
+
 ## v0.13.0 (2026-11-28)
 
 Layouts follow the guidelines, and scaffolds write the boilerplate. A layout now states structure, and the guidelines give it pixels,

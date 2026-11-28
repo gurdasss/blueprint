@@ -91,6 +91,14 @@ SPEC_SYNTAX = {
 }
 
 
+MODEL_BOUNDARY = ("a spec can bind only the fields listed here. Blueprint never creates or edits "
+                  "measures, columns or tables, and the .SemanticModel files aren't for editing by "
+                  "hand: a request that needs a field that isn't listed (year-over-year, % of "
+                  "total, running totals, a month or year column) needs the model changed in Power "
+                  "BI Desktop first, so tell the user that and build only what the listed fields "
+                  "can show")
+
+
 SECTIONS = ("spec", "guidelines", "types", "layouts", "model", "pages")
 REPORT_SECTIONS = ("model", "pages")  # only with --report
 
@@ -225,7 +233,9 @@ def _model(report: Report) -> dict[str, Any]:
         }
     shown = set(tables)
     rels = [r for r in model.relationships if r.from_table in shown and r.to_table in shown]
-    notes = []
+    # Always there: a Copilot eval asked for year-over-year growth and every run wrote a measure
+    # into the TMDL itself, because nothing it read said that is not Blueprint's to do.
+    notes = [MODEL_BOUNDARY]
     if not any(t["measures"] for t in tables.values()):
         notes.append("the model has no visible measures: visuals can only summarise columns "
                      "(slot `aggregate:`), so year-over-year, % of total, running totals and Top N "

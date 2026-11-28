@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import random
 import shutil
@@ -9,7 +10,7 @@ from blueprint import grid, guidelines
 from blueprint.cli import main
 from blueprint.model import Rect
 from blueprint.pbir.reader import IGNORE_ANNOTATION, read_report
-from blueprint.validate import check_report
+from blueprint.validate import FMT_FIX, HAND_BUILT, RESIZE_FIX, check_report
 from tests.builders import make_report, visual, write
 
 
@@ -26,7 +27,10 @@ def findings(tmp_path: Path, visuals: list[dict], body: str = "", rule: str | No
     root = tmp_path / f"r{next(_n)}"  # fresh report per call; folders must not leak between calls
     r = read_report(make_report(root, {"p": visuals}))
     out = check_report(r, rules(tmp_path, body)).findings
-    return [f for f in out if rule is None or f.rule == rule]
+    # The builder's pages have no spec, so every geometry finding ends with HAND_BUILT
+    # (test_where_the_fix_is checks that); the tests here compare what comes before it.
+    return [dataclasses.replace(f, message=f.message.removesuffix(f"; {HAND_BUILT}"))
+            for f in out if rule is None or f.rule == rule]
 
 
 def test_clean_page_has_no_findings(tmp_path: Path):
@@ -236,3 +240,24 @@ def test_schema_errors_on_exact_version_stay_errors(tmp_path: Path, capsys):
     assert main(["check", "--report", str(rd), "--json"]) == 1
     [f] = [f for f in json.loads(capsys.readouterr().out)["findings"] if f["rule"] == "format"]
     assert f["severity"] == "error"
+
+
+def test_where_the_fix_is(tmp_path: Path):
+    """Each geometry finding ends by saying where its fix is. A Copilot eval resized a hand-built
+    page by editing its page.json to clear these findings, since nothing said they weren't
+    Blueprint's to fix; and it ran fmt unasked, since nothing said fmt moves hand-placed visuals."""
+    def check(spec_built: bool):
+        report = read_report(make_report(tmp_path / f"r{next(_n)}", {"p": [
+            visual("a", 8, 8, 400, 200), visual("b", 412, 19, 64, 64, vtype="card")]}))
+        if spec_built:
+            report.pages[0].spec_page = "P"
+        body = "canvas: {width: 1920, height: 1080}\nspacing: {margin: 16, gutter: 16}"
+        return {f.rule: f.message for f in check_report(report, rules(tmp_path, body)).findings}
+
+    hand = check(spec_built=False)
+    for rule in ("page-size", "margin", "gutter"):
+        assert hand[rule].endswith(f"; {HAND_BUILT}"), rule
+    assert hand["grid"].endswith(FMT_FIX) and "hand-placed ones included" in FMT_FIX
+    built = check(spec_built=True)
+    assert built["page-size"].endswith(f"; {RESIZE_FIX}")
+    assert not any(HAND_BUILT in m for m in built.values())

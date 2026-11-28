@@ -14,6 +14,7 @@ from pathlib import Path
 
 from blueprint.cli import main
 from blueprint.commands.apply import SUMMARISED_COLUMN
+from blueprint.commands.describe import MODEL_BOUNDARY
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
@@ -58,10 +59,20 @@ def test_describe_says_when_the_model_has_no_measures(tmp_path: Path, capsys):
     describe = ["describe", "--report", str(report), "--guidelines", str(GUIDE), "--json",
                 "--section", "model"]
     assert main(describe) == 0
-    assert json.loads(capsys.readouterr().out)["model"]["notes"] == []  # it has [Total Amount]
+    # It has [Total Amount], so only the note every model gets: where the spec's fields end.
+    assert json.loads(capsys.readouterr().out)["model"]["notes"] == [MODEL_BOUNDARY]
     tmdl = next((report / "Fixture.SemanticModel" / "definition" / "tables").glob("*.tmdl"))
     tmdl.write_text("\n".join(line for line in tmdl.read_text().split("\n")
                               if not line.startswith("\tmeasure")))
     assert main(describe) == 0
     notes = json.loads(capsys.readouterr().out)["model"]["notes"]
-    assert len(notes) == 1 and "no visible measures" in notes[0] and "never creates measures" in notes[0]
+    assert len(notes) == 2 and notes[0] == MODEL_BOUNDARY
+    assert "no visible measures" in notes[1] and "never creates measures" in notes[1]
+
+
+def test_every_model_says_where_a_specs_fields_end():
+    """A Copilot eval asked for year-over-year growth, and every run wrote a measure into the
+    TMDL itself: nothing it read said that a field which isn't listed is the user's to add."""
+    for words in ("never creates or edits measures", ".SemanticModel files aren't for editing",
+                  "year-over-year", "tell the user"):
+        assert words in MODEL_BOUNDARY
