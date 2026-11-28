@@ -143,7 +143,7 @@ if __name__ == "__main__":
     git(dest, "commit", "-q", "-m", "inputs: guidelines.yaml (with sentiment colours) and specs/sentiment.yaml")
 
     guide = str(dest / "guidelines.yaml")
-    if bp(["theme", "--report", str(dest), "--guidelines", guide, "--replace-theme"]) != 0:
+    if bp(["apply", "--theme", "--report", str(dest), "--guidelines", guide, "--replace-theme"]) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "blueprint: theme with sentiment colours")

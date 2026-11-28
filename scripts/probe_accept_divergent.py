@@ -115,7 +115,7 @@ if __name__ == "__main__":
     git(dest, "commit", "-q", "-m", "inputs: guidelines.yaml (with set C divergent colours) and specs/gradients.yaml")
 
     guide = str(dest / "guidelines.yaml")
-    if bp(["theme", "--report", str(dest), "--guidelines", guide]) != 0:
+    if bp(["apply", "--theme", "--report", str(dest), "--guidelines", guide]) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "blueprint: theme with divergent colours")

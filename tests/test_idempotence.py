@@ -6,7 +6,7 @@ from pathlib import Path
 from blueprint.cli import main
 from blueprint.pbir import schemas
 from blueprint.pbir.reader import read_report
-from tests.builders import make_report, visual
+from tests.builders import make_report, snap_args, visual
 
 
 def _snapshot(root: Path) -> dict[str, bytes]:
@@ -15,10 +15,10 @@ def _snapshot(root: Path) -> dict[str, bytes]:
 
 def _fmt_twice(report: Path, capsys) -> tuple[dict, dict, dict]:
     original = _snapshot(report)
-    assert main(["fmt", "--report", str(report)]) == 0
+    assert main(["apply", "--report", str(report), *snap_args(str(report))]) == 0
     once = _snapshot(report)
     capsys.readouterr()
-    assert main(["fmt", "--report", str(report)]) == 0
+    assert main(["apply", "--report", str(report), *snap_args(str(report))]) == 0
     assert "No changes." in capsys.readouterr().out
     return original, once, _snapshot(report)
 
@@ -33,7 +33,7 @@ def test_fmt_idempotent_synthetic(tmp_path: Path, capsys):
 def test_dry_run_writes_nothing(tmp_path: Path, capsys):
     rd = make_report(tmp_path, {"p": [visual("a", 3.3, 7.7, 101.1, 49.9)]})
     before = _snapshot(rd)
-    assert main(["fmt", "--report", str(rd), "--dry-run"]) == 0
+    assert main(["apply", "--report", str(rd), *snap_args(str(rd)), "--dry-run"]) == 0
     assert "a: x 3.30 -> 0" in capsys.readouterr().out
     assert _snapshot(rd) == before
 

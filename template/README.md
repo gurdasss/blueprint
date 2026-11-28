@@ -10,7 +10,7 @@ spec** per page — and writes Power BI PBIR pages from them.
 | `layout.template.yaml` | One named arrangement of rows and columns. The guidelines give it pixels, so it fits any canvas. | **Copy it** to `layouts/<name>.yaml` — see the warning below. |
 | `page.template.yaml` | One page: which visuals, and what data goes in them. One per page. | **Copy it** per page, e.g. `overview.yaml`. |
 
-That's the whole folder: three files to copy, and this page. `bp init <folder>` copies them
+That's the whole folder: three files to copy, and this page. `bp new project <folder>` copies them
 for you, with the layout already named to match, the six shipped layouts beside it, and the
 page spec in `pages/` (so `bp apply pages` reads only specs), and works from an installed `bp`
 with no clone of this repository. Reference
@@ -95,11 +95,11 @@ fixture's own hand-built `Overview` page (off the grid, 1920×1080 against a
 aren't the example palette). That is what `check` is for: it reads the whole
 report, not only Blueprint's part of it.
 
-Those errors are the two other commands' job, so fix them and look again:
+Those errors are `bp apply`'s other two jobs (the theme, and snapping a page), so fix them and look again:
 
 ```bash
-bp theme --report /tmp/my-report --guidelines guidelines/example.yaml   # palette + fonts
-bp fmt   --report /tmp/my-report --guidelines guidelines/example.yaml   # snap to the grid
+bp apply --theme --report /tmp/my-report --guidelines guidelines/example.yaml        # palette + fonts
+bp apply --snap Overview --report /tmp/my-report --guidelines guidelines/example.yaml  # snap to the grid
 bp check --report /tmp/my-report --guidelines guidelines/example.yaml
 ```
 
@@ -172,8 +172,8 @@ none of them has the regions you want, and read `layout.template.yaml` first:
 a layout is a few rows (role, height, columns), with no pixel arithmetic.
 
 Layouts written before this, with `canvas:` and `regions:` of pixels, still
-work but are deprecated: `bp layout convert <folder> --guidelines <file>`
-rewrites them as rows when that leaves every region where it was.
+work but are deprecated: `bp new layout <file> --from <file> --guidelines <g>`
+rewrites one as rows, in place, when that leaves every region where it was.
 
 ---
 
@@ -185,8 +185,9 @@ Knowing these saves time arguing with it:
   not a rearrangement. A region left empty is a gap, and it stays a gap.
 - **It never moves content between pages.**
 - **It never touches a visual you placed by hand**, or one marked
-  `blueprint: ignore`. (`bp fmt` is the exception: snapping to the grid is
-  its whole job, so it snaps hand-placed visuals too. It still honours
+  `blueprint: ignore`. (`bp apply --snap <page>` is the exception: snapping
+  the pages you name to the grid is its whole job, so it snaps hand-placed
+  visuals on them too. It still honours
   `blueprint: ignore`, and skips grouped visuals and pages with no fixed
   size, with a warning.)
 - **It doesn't delete.** A visual dropped from a spec is left on the page,

@@ -47,7 +47,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from _probe import git, make_probe
+from _probe import git, make_probe, rebuild_manifest
 from probe_chart_variants import spec_id
 
 from blueprint.cli import main as bp
@@ -160,9 +160,8 @@ if __name__ == "__main__":
     git(dest, "commit", "-q", "-m", "blueprint: apply specs/ (area and the stacked charts)")
 
     print("\n".join(make_candidates(dest / "Fixture.Report")))
-    if bp(["manifest", "--report", str(dest),
-           "--guidelines", str(ROOT / "guidelines" / "example.yaml"),
-           "--visuals", str(ARCHIVE)]) != 0:
+    if rebuild_manifest(str(dest), str(ROOT / "guidelines" / "example.yaml"),
+           "--visuals", str(ARCHIVE)) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "probe: candidate labels and legend options on the four charts")

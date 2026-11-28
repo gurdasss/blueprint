@@ -72,3 +72,10 @@ def hex_color(value: str) -> dict:
 
 def theme_color(color_id: int, percent: float = 0) -> dict:
     return {"solid": {"color": {"expr": {"ThemeDataColor": {"ColorId": color_id, "Percent": percent}}}}}
+
+
+def snap_args(report) -> list[str]:
+    """`--snap` for every page of ``report``: what the old `bp fmt` swept (it took no pages)."""
+    from blueprint.pbir.reader import read_report
+
+    return [a for p in read_report(Path(report)).pages for a in ("--snap", p.name)]

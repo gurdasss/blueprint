@@ -197,7 +197,7 @@ def test_apply_warns_that_a_fixed_coordinate_layout_is_deprecated(tmp_path, caps
 
 
 def test_the_starter_guidelines_resolve_every_starter_layout(tmp_path: Path):
-    assert main(["init", str(tmp_path)]) == 0
+    assert main(["new", "project", str(tmp_path)]) == 0
     g = guidelines.load(tmp_path / "guidelines.yaml")
     for p in sorted((tmp_path / "layouts").glob("*.yaml")):
         assert "rows" in yaml.safe_load(p.read_text()), f"{p.name} is not a rows layout"

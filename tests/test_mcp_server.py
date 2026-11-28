@@ -1,4 +1,4 @@
-"""`bp mcp`: every CLI command as an MCP tool, doing exactly what the command does."""
+"""`bp mcp`: the four verbs as MCP tools, each doing exactly what the CLI command does."""
 
 from __future__ import annotations
 
@@ -65,8 +65,8 @@ def test_required_parameters_match_the_cli():
         if command == "mcp":
             continue
         required = {d for d, a in actions.items() if d not in mcp_server.EXCLUDED
-                    and (a.required or (not a.option_strings and a.nargs not in ("?", "*")))}
-        required |= mcp_server.REQUIRED_IN_MCP.get(command, set())  # declared, with a reason
+                    # argparse marks a `*` positional required; it isn't (apply --theme has none)
+                    and (a.nargs not in ("?", "*") if not a.option_strings else a.required)}
         assert set(tools[command].input_schema.get("required", [])) == required, command
 
 
@@ -78,9 +78,9 @@ def test_parameters_carry_the_cli_help_text():
 
 def test_read_only_tools_are_marked_read_only():
     tools = _tools()
-    assert {n for n, t in tools.items() if t.annotations.read_only_hint} == {
-        "describe", "inspect", "check"}
-    assert tools["init"].annotations.destructive_hint is False  # it refuses to overwrite
+    assert {n for n, t in tools.items() if t.annotations.read_only_hint} == {"describe", "check"}
+    assert tools["new"].annotations.destructive_hint is False  # it refuses to overwrite
+    assert list(tools) == list(mcp_server.TOOLS)  # read, scaffold, write, verify
 
 
 # --- a tool does what the CLI does, byte for byte --------------------------------------------
@@ -92,17 +92,16 @@ def _tree(root: Path) -> dict[str, bytes]:
 
 STEPS = [
     ("describe", {"report": "{report}", "guidelines": "{guidelines}"}),
-    ("inspect", {"report": "{report}"}),
     ("check", {"report": "{report}", "guidelines": "{guidelines}"}),
+    ("describe", {"report": "{report}", "guidelines": "{guidelines}", "section": ["pages"]}),
     ("apply", {"spec": ["{spec}"], "report": "{report}", "guidelines": "{guidelines}",
                "dry_run": True}),
     ("apply", {"spec": ["{spec}"], "report": "{report}", "guidelines": "{guidelines}"}),
     ("apply", {"spec": ["{spec}"], "report": "{report}", "guidelines": "{guidelines}"}),
-    ("fmt", {"report": "{report}", "guidelines": "{guidelines}", "dry_run": True}),
-    ("fmt", {"report": "{report}", "guidelines": "{guidelines}"}),
-    ("theme", {"report": "{report}", "guidelines": "{guidelines}"}),
-    ("manifest", {"report": "{report}", "guidelines": "{guidelines}",
-                  "overrides": ["spacing.grid=8"]}),
+    ("apply", {"report": "{report}", "guidelines": "{guidelines}", "snap": ["Overview"],
+               "dry_run": True}),
+    ("apply", {"report": "{report}", "guidelines": "{guidelines}", "snap": ["Overview"]}),
+    ("apply", {"report": "{report}", "guidelines": "{guidelines}", "theme": True}),
     ("check", {"report": "{report}", "guidelines": "{guidelines}", "strict": True}),
 ]
 
@@ -142,14 +141,14 @@ def test_each_tool_matches_the_cli_byte_for_byte(card_chart_fixture, tmp_path, c
         assert _tree(report) == tree, name
 
     codes = [t["exit_code"] for t, _ in via_tools]
-    assert codes[2] == 1 and codes[-1] == 1  # check's findings are a result, not an error
+    assert codes[1] == 1 and codes[-1] == 1  # check's findings are a result, not an error
     assert via_tools[4][1] != via_tools[3][1]  # apply wrote; the dry run did not
     assert via_tools[5][1] == via_tools[4][1]  # re-apply is a no-op (the idempotent hint)
 
 
-def test_init_tool_matches_the_cli(tmp_path, capsys):
+def test_new_project_tool_matches_the_cli(tmp_path, capsys):
     target = tmp_path / "starter"
-    tool = mcp_server.run_tool("init", {"dir": str(target)})
+    tool = mcp_server.run_tool("new", {"kind": "project", "target": str(target)})
     written = _tree(target)
     shutil.rmtree(target)
     capsys.readouterr()
@@ -161,8 +160,9 @@ def test_init_tool_matches_the_cli(tmp_path, capsys):
 def test_paths_are_made_absolute(card_chart_fixture, tmp_path, monkeypatch):
     shutil.copytree(card_chart_fixture.parent, tmp_path / "report")
     monkeypatch.chdir(tmp_path)
-    result = mcp_server.run_tool("inspect", {"report": "report"})
-    assert result["argv"] == ["inspect", "--report", str(tmp_path / "report"), "--json"]
+    result = mcp_server.run_tool("describe", {"report": "report", "section": ["pages"]})
+    assert result["argv"] == ["describe", "--report", str(tmp_path / "report"), "--section",
+                              "pages", "--json"]
     assert result["exit_code"] == 0
 
 
@@ -170,7 +170,7 @@ def test_paths_are_made_absolute(card_chart_fixture, tmp_path, monkeypatch):
 
 def test_exit_2_is_a_tool_error_and_the_server_keeps_serving(tmp_path):
     async def steps(client):
-        bad = await client.call_tool("inspect", {"report": str(tmp_path / "missing")})
+        bad = await client.call_tool("describe", {"report": str(tmp_path / "missing")})
         good = await client.call_tool("describe", {"guidelines": str(GUIDELINES)})
         return bad, good
     bad, good = _session(steps)
@@ -214,7 +214,11 @@ def test_contracts_are_reloaded_on_every_call(tmp_path):
     user may add or edit their own --visuals contracts."""
     mine = tmp_path / "my-visuals"
     mine.mkdir()
-    args = {"guidelines": str(GUIDELINES), "visuals": [str(mine)]}
+    guide = tmp_path / "g.yaml"  # the lasting opt-in: --visuals is CLI-only
+    guide.write_text(GUIDELINES.read_text(encoding="utf-8")
+                     + "\nextensions:\n  custom_visuals:\n    search_path: [my-visuals]\n",
+                     encoding="utf-8")
+    args = {"guidelines": str(guide)}
     first = json.loads(mcp_server.run_tool("describe", args)["stdout"])["types"]
     (mine / "waterfall.yaml").write_text(  # the custom-contract shape tests/test_visual_types uses
         "type: waterfall\nvisual_type: waterfallChart\ninherits: column\n", encoding="utf-8")
@@ -235,5 +239,22 @@ def test_stdio_session_against_bp_mcp():
             r = await client.call_tool("describe", {"guidelines": str(GUIDELINES)})
             return tools, r
     tools, r = asyncio.run(go())
-    assert len(tools) == 10
+    assert [t.name for t in tools] == list(mcp_server.TOOLS)
     assert sorted(json.loads(r.structured_content["stdout"])["types"]) == CORE_TYPES
+
+
+def test_a_layout_name_is_passed_as_written_and_a_path_made_absolute(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert mcp_server._argv("new", {"kind": "layout", "target": "trend", "rows": ["main:fill"]})[:3] \
+        == ["new", "layout", "trend"]
+    assert mcp_server._argv("new", {"kind": "spec", "target": "pages/p.yaml"})[:3] \
+        == ["new", "spec", str(tmp_path / "pages" / "p.yaml")]
+
+
+def test_the_tool_list_stays_small():
+    """Every request carries it: ten tools were 16.5 KB, four are this."""
+    async def steps(client):
+        return (await client.list_tools()).tools
+    size = sum(len(json.dumps(t.model_dump(exclude_none=True), separators=(",", ":")))
+               for t in _session(steps))
+    assert size < 7000, size

@@ -19,6 +19,6 @@ def test_demo_builds_checks_clean_and_is_idempotent(tmp_path: Path):
                           text=True, check=False, timeout=300)
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-3000:]
     assert "0 error(s)" in done.stdout
-    assert "No changes from apply, fmt, theme or manifest." in done.stdout
+    assert "No changes from apply: specs, --snap or --theme" in done.stdout
     pages = list((tmp_path / "demo/project/Fixture.Report/definition/pages").iterdir())
     assert len([p for p in pages if p.is_dir()]) == 11  # fixture's Overview + 10 demo pages

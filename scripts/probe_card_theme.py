@@ -74,7 +74,7 @@ if __name__ == "__main__":
     make_probe(ROOT / "fixtures" / "02-card-and-chart", dest, STEPS, snap=True)
     guide = dest / "probe-guidelines.yaml"
     guide.write_text(GUIDELINES, encoding="utf-8")
-    code = bp(["theme", "--report", str(dest), "--guidelines", str(guide)])
+    code = bp(["apply", "--theme", "--report", str(dest), "--guidelines", str(guide)])
     if code != 0:
         sys.exit(code)
     git(dest, "add", "-A")

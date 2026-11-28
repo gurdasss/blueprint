@@ -36,7 +36,8 @@ HAND_BUILT = ("a page no spec built: its author changes it in Power BI Desktop, 
               "is; no bp command rearranges it, and its files aren't for editing by hand")
 HAND_BUILT_RULES = {"page-size", "bounds", "margin", "gutter", "overlap", "density"}
 RESIZE_FIX = "bp apply --resize-pages fixes this"
-FMT_FIX = "bp fmt fixes this (it snaps every visual on every page, hand-placed ones included)"
+# The page is named: `bp apply --snap` snaps only the pages it is given.
+FMT_FIX = "bp apply --snap {page!r} fixes this (it snaps every visual on that page, hand-placed ones included)"
 
 
 def _fmt(v: float) -> str:
@@ -148,7 +149,7 @@ def _check_geometry(page: Page, rules: Guidelines, c: _Collector) -> None:
         off = grid.off_grid_edges(r, g, w, h)
         if off:
             edges = ", ".join(f"{k}={_fmt(val)}" for k, val in off.items())
-            c.add("grid", f"off the {g}px grid ({edges}); {_fmt_hint(r, rules, w, h)}", page, v)
+            c.add("grid", f"off the {g}px grid ({edges}); {_fmt_hint(r, rules, w, h, page)}", page, v)
 
         m = rules.spacing.margin
         if m and v.visual_type not in rules.check.decorative_types:
@@ -179,12 +180,13 @@ def _check_geometry(page: Page, rules: Guidelines, c: _Collector) -> None:
                 c.add("overlap", f"overlaps {b.name} ({b.visual_type})", page, a)
 
 
-def _fmt_hint(r: Rect, rules: Guidelines, w: float, h: float) -> str:
+def _fmt_hint(r: Rect, rules: Guidelines, w: float, h: float, page: Page) -> str:
     snapped = grid.snap_rect(r, rules.spacing.grid, w, h)
     ratio = grid.resize_ratio(r, snapped)
     if rules.max_resize is not None and ratio > rules.max_resize:
-        return f"bp fmt skips it (would resize {ratio:.0%}); fix by hand or mark it blueprint.ignore"
-    return FMT_FIX
+        return (f"bp apply --snap skips it (would resize {ratio:.0%}); fix it in Power BI Desktop or "
+                "mark it blueprint.ignore")
+    return FMT_FIX.format(page=page.display_name)
 
 
 def gutter_gap(a: Rect, b: Rect) -> float | None:
@@ -284,20 +286,20 @@ def _check_palette(report: Report, rules: Guidelines, c: _Collector) -> None:
                               "(e.g. conditional formatting)")
 
 
-# Appended to every finding about the report's theme file itself. `bp theme` writes the theme
+# Appended to every finding about the report's theme file itself. `bp apply --theme` writes the theme
 # from the guidelines and clears each of them (tests/test_validate_theme_fix.py checks that it
 # does). A page spec can't change a theme, so without this an agent told to fix check's errors
 # by editing specs would loop. Findings about colours or fonts set on a visual don't get it.
-THEME_FIX = "; a spec can't change the theme: run `bp theme` to write one from the guidelines"
-# The same, when the report already uses a custom theme that isn't Blueprint's: `bp theme`
+THEME_FIX = "; a spec can't change the theme: run `bp apply --theme` to write one from the guidelines"
+# The same, when the report already uses a custom theme that isn't Blueprint's: `bp apply --theme`
 # refuses to switch away from it without --replace-theme (pbir/theme.py with_theme), so the
 # hint says so up front instead of letting the agent learn it from a refusal.
-THEME_FIX_REPLACE = ("; a spec can't change the theme: run `bp theme --replace-theme` to write one "
+THEME_FIX_REPLACE = ("; a spec can't change the theme: run `bp apply --theme --replace-theme` to write one "
                      "from the guidelines (the report uses its own custom theme; its file is kept)")
 
 
 def _theme_fix(report: Report) -> str:
-    """The hint for a theme finding, by the rule `bp theme` itself uses to refuse."""
+    """The hint for a theme finding, by the rule `bp apply --theme` itself uses to refuse."""
     from blueprint.pbir.theme import FILE_NAME
     custom = [t for t in report.themes if t.layer == "custom" and t.name != FILE_NAME]
     return THEME_FIX_REPLACE if custom else THEME_FIX

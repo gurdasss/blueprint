@@ -50,9 +50,10 @@ def _manifest_state(report: Report, rules: Guidelines) -> str | None:
     path = report.root / manifest.FILE
     if not path.exists():
         return None if not any(p.spec_page for p in report.pages) else (
-            f"no {manifest.FILE}; run `bp manifest`")
+            f"no {manifest.FILE}; re-run `bp apply` on your page specs to write it")
     if manifest.render(report, rules, path.read_bytes()) != path.read_bytes():
-        return f"{manifest.FILE} is out of date (the report changed since it was generated); run `bp manifest`"
+        return (f"{manifest.FILE} is out of date (the report changed since it was generated); re-run "
+                "`bp apply` on your page specs to rebuild it (unchanged specs change nothing else)")
     return None
 
 

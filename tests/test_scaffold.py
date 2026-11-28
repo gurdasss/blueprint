@@ -137,20 +137,20 @@ def test_a_role_with_one_type_needs_no_suggestion():
 
 def test_a_type_with_another_default_role_gets_region(tmp_path, capsys):
     guide = _setup(tmp_path)
-    assert main(["layout", "new", "cards", "--guidelines", str(guide),
+    assert main(["new", "layout", "cards", "--guidelines", str(guide),
                  "--row", "kpi-row:160x2:card"]) == 0
     out = tmp_path / "p.yaml"
-    assert main(["spec", "new", str(out), "--layout", "cards", "--guidelines", str(guide)]) == 0
+    assert main(["new", "spec", str(out), "--layout", "cards", "--guidelines", str(guide)]) == 0
     data = _fill(out.read_text(), contracts())
     assert [v.get("region") for v in data["visuals"]] == ["kpi-row", "kpi-row"]
 
 
 def test_a_region_with_no_type_lists_the_choices_and_is_refused(tmp_path, capsys):
     guide = _setup(tmp_path)
-    assert main(["layout", "new", "bare", "--guidelines", str(guide),
+    assert main(["new", "layout", "bare", "--guidelines", str(guide),
                  "--row", "header:64", "--row", "main:fillx2"]) == 0
     out = tmp_path / "pages" / "bare-page.yaml"
-    assert main(["spec", "new", str(out), "--layout", "bare", "--guidelines", str(guide)]) == 0
+    assert main(["new", "spec", str(out), "--layout", "bare", "--guidelines", str(guide)]) == 0
     text = out.read_text()
     assert "# main#1: choose one of area, bar, card, column" in text
     assert "2 visual(s) have no type yet" in capsys.readouterr().out
@@ -160,11 +160,11 @@ def test_a_region_with_no_type_lists_the_choices_and_is_refused(tmp_path, capsys
 
 def test_spec_new_names_the_page_from_the_file_and_quotes_what_yaml_would_misread(tmp_path, capsys):
     out = tmp_path / "sales-overview.yaml"
-    assert main(["spec", "new", str(out), "--layout", "one-up", "--guidelines", str(GUIDE)]) == 0
+    assert main(["new", "spec", str(out), "--layout", "one-up", "--guidelines", str(GUIDE)]) == 0
     assert yaml.safe_load(out.read_text())["page"] == "Sales Overview"
     out2 = tmp_path / "q1.yaml"
     title = "Sales: Q1 # final"
-    assert main(["spec", "new", str(out2), "--page", title, "--layout", "one-up",
+    assert main(["new", "spec", str(out2), "--page", title, "--layout", "one-up",
                  "--guidelines", str(GUIDE)]) == 0
     data = yaml.safe_load(out2.read_text())
     assert data["page"] == data["visuals"][0]["title"] == title
@@ -172,22 +172,22 @@ def test_spec_new_names_the_page_from_the_file_and_quotes_what_yaml_would_misrea
 
 def test_spec_new_uses_the_default_layout_never_overwrites_and_is_deterministic(tmp_path, capsys):
     out = tmp_path / "a.yaml"
-    assert main(["spec", "new", str(out), "--guidelines", str(GUIDE)]) == 0
+    assert main(["new", "spec", str(out), "--guidelines", str(GUIDE)]) == 0
     first = out.read_bytes()
     assert b"layout: standard-4-up\n" in first and b"\r" not in first
     printed = capsys.readouterr().out
     assert printed.startswith(first.decode())  # the agent needn't read the file back
-    assert main(["spec", "new", str(out), "--guidelines", str(GUIDE)]) == 2
+    assert main(["new", "spec", str(out), "--guidelines", str(GUIDE)]) == 2
     assert "exists; nothing was written" in capsys.readouterr().err
     assert out.read_bytes() == first
     out.unlink()
-    assert main(["spec", "new", str(out), "--guidelines", str(GUIDE)]) == 0
+    assert main(["new", "spec", str(out), "--guidelines", str(GUIDE)]) == 0
     assert out.read_bytes() == first
 
 
 def test_spec_new_dry_run_writes_nothing(tmp_path, capsys):
     out = tmp_path / "a.yaml"
-    assert main(["spec", "new", str(out), "--guidelines", str(GUIDE), "--dry-run"]) == 0
+    assert main(["new", "spec", str(out), "--guidelines", str(GUIDE), "--dry-run"]) == 0
     assert not out.exists() and "Dry run" in capsys.readouterr().out
 
 
@@ -195,7 +195,7 @@ def test_spec_new_refuses_an_unknown_suggested_type(tmp_path, capsys):
     guide = _setup(tmp_path)
     (tmp_path / "guidelines" / "layouts" / "odd.yaml").write_text(
         "name: odd\nrows:\n  - { role: main, height: fill, visual: colum }\n")
-    assert main(["spec", "new", str(tmp_path / "p.yaml"), "--layout", "odd",
+    assert main(["new", "spec", str(tmp_path / "p.yaml"), "--layout", "odd",
                  "--guidelines", str(guide)]) == 2
     assert "unknown visual type(s) colum" in capsys.readouterr().err
 
@@ -205,7 +205,7 @@ def test_a_filled_skeleton_builds_a_page(tmp_path, capsys):
     report = tmp_path / "report"
     shutil.copytree(FIXTURE, report)
     out = tmp_path / "pages" / "geo.yaml"
-    assert main(["spec", "new", str(out), "--layout", "two-up", "--guidelines", str(GUIDE)]) == 0
+    assert main(["new", "spec", str(out), "--layout", "two-up", "--guidelines", str(GUIDE)]) == 0
     text = out.read_text()
     text = text.replace("      category:", '      category: "Sales[Country]"', 2)
     text = text.replace("      value:", '      value: "[Total Amount]"', 2)
@@ -225,7 +225,7 @@ ROWS = ["--row", "header:64", "--row", "kpi-row:160x4:kpi,kpi,card,card",
 
 def test_layout_new_writes_into_the_search_path_and_shows_the_regions(tmp_path, capsys):
     guide = _setup(tmp_path)
-    assert main(["layout", "new", "trend", "--guidelines", str(guide), *ROWS]) == 0
+    assert main(["new", "layout", "trend", "--guidelines", str(guide), *ROWS]) == 0
     path = tmp_path / "guidelines" / "layouts" / "trend.yaml"
     out = capsys.readouterr().out
     assert out.startswith(path.read_text())
@@ -237,7 +237,7 @@ def test_layout_new_writes_into_the_search_path_and_shows_the_regions(tmp_path, 
 
 def test_layout_new_refuses_what_doesnt_fit_and_writes_nothing(tmp_path, capsys):
     guide = _setup(tmp_path)
-    assert main(["layout", "new", "tall", "--guidelines", str(guide),
+    assert main(["new", "layout", "tall", "--guidelines", str(guide),
                  "--row", "header:680", "--row", "main:fill"]) == 2
     assert "doesn't fit" in capsys.readouterr().err
     assert not (tmp_path / "guidelines" / "layouts" / "tall.yaml").exists()
@@ -248,7 +248,7 @@ def test_layout_new_refuses_what_doesnt_fit_and_writes_nothing(tmp_path, capsys)
 def test_layout_new_refuses_a_taken_name_or_an_unknown_type(tmp_path, capsys, name, err):
     guide = _setup(tmp_path)
     before = sorted((tmp_path / "guidelines" / "layouts").iterdir())
-    assert main(["layout", "new", name, "--guidelines", str(guide),
+    assert main(["new", "layout", name, "--guidelines", str(guide),
                  "--row", "main:fill:colum" if name == "nope" else "main:fill"]) == 2
     assert err in capsys.readouterr().err
     assert sorted((tmp_path / "guidelines" / "layouts").iterdir()) == before
@@ -256,19 +256,28 @@ def test_layout_new_refuses_a_taken_name_or_an_unknown_type(tmp_path, capsys, na
 
 def test_layout_new_to_a_path_off_the_search_path_says_so(tmp_path, capsys):
     path = tmp_path / "elsewhere" / "x.yaml"
-    assert main(["layout", "new", str(path), "--guidelines", str(GUIDE), "--row", "main:fill"]) == 0
+    assert main(["new", "layout", str(path), "--guidelines", str(GUIDE), "--row", "main:fill"]) == 0
     assert path.is_file() and "is not on layouts.search_path" in capsys.readouterr().out
 
 
-def test_layout_new_needs_rows_and_convert_takes_none(tmp_path, capsys):
-    assert main(["layout", "new", "x", "--guidelines", str(GUIDE)]) == 2
+def test_new_refuses_a_flag_of_another_kind(tmp_path, capsys):
+    """Each `bp new` flag belongs to one kind; given with another it is refused, not ignored."""
+    assert main(["new", "layout", "x", "--guidelines", str(GUIDE)]) == 2
     assert "needs its rows" in capsys.readouterr().err
-    assert main(["layout", "convert", str(tmp_path), "--guidelines", str(GUIDE),
+    assert main(["new", "layout", "x", "--guidelines", str(GUIDE), "--row", "main:fill",
+                 "--from", str(tmp_path / "old.yaml")]) == 2
+    assert "--row (a new layout) or --from" in capsys.readouterr().err
+    assert main(["new", "spec", str(tmp_path / "p.yaml"), "--guidelines", str(GUIDE),
                  "--row", "main:fill"]) == 2
-    assert "--row is for `bp layout new`" in capsys.readouterr().err
+    assert "--row is for `bp new layout`, not `bp new spec`" in capsys.readouterr().err
+    assert main(["new", "layout", "x", "--guidelines", str(GUIDE), "--row", "main:fill",
+                 "--layout", "two-up"]) == 2
+    assert "--layout is for `bp new spec`, not `bp new layout`" in capsys.readouterr().err
+    assert main(["new", "project", str(tmp_path / "p"), "--dry-run"]) == 2
+    assert not (tmp_path / "p").exists()
 
 
 def test_layout_new_dry_run_writes_nothing(tmp_path, capsys):
     guide = _setup(tmp_path)
-    assert main(["layout", "new", "dry", "--guidelines", str(guide), *ROWS, "--dry-run"]) == 0
+    assert main(["new", "layout", "dry", "--guidelines", str(guide), *ROWS, "--dry-run"]) == 0
     assert not (tmp_path / "guidelines" / "layouts" / "dry.yaml").exists()

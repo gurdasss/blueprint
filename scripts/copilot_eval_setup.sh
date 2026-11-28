@@ -7,7 +7,7 @@
 # The folder holds:
 #   report/            fixture 02, plus the model additions scripts/demo.sh makes
 #                      ([Target Amount], Sales[Order Date], the Geography hierarchy)
-#   guidelines.yaml    bp init's starter guidelines, and its layouts/
+#   guidelines.yaml    bp new project's starter guidelines, and its layouts/
 #   pages/             one spec, geography.yaml, already applied (the rebind task changes it)
 #   baseline-check.txt `bp check` before any task, to tell new findings from old ones
 #   .vscode/settings.json  blueprint.guidelines set to guidelines.yaml (as a Windows path when
@@ -55,7 +55,7 @@ text = text.replace("\tpartition Sales = m", DATE_COLUMN + HIERARCHY + "\tpartit
 tmdl.write_bytes(text.encode())
 EOF
 
-bp init "$dir" >/dev/null
+bp new project "$dir" >/dev/null
 rm "$dir/pages/overview.yaml"   # its field names are invented; the tasks write their own specs
 cat > "$dir/pages/geography.yaml" <<'EOF'
 # Built before the tasks start: the rebind task asks for this chart to change.

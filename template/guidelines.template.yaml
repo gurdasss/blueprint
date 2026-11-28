@@ -11,7 +11,7 @@
 # Usage:
 #   bp check  --report <path> --guidelines this-file.yaml
 #   bp apply  spec.yaml --report <path> --guidelines this-file.yaml
-#   bp fmt    --report <path> --guidelines this-file.yaml
+#   bp apply  --report <path> --guidelines this-file.yaml --snap <page>
 # ─────────────────────────────────────────────────────────────────────
 
 version: 1
@@ -82,7 +82,7 @@ page:
 #   second_level, third_level, fourth_level, disabled_text
 #                 Structural colours, named as Power BI's own "Customize
 #                 current theme" dialog labels them (First-level is `text`,
-#                 Background is `background`). `bp theme` writes them to the
+#                 Background is `background`). `bp apply --theme` writes them to the
 #                 theme. What each was seen to paint: second_level the
 #                 secondary grey text (subtitles, axis labels), third_level a
 #                 dropdown slicer's border, fourth_level a multi-row card's
@@ -136,7 +136,7 @@ palette:
 # go with either size). It is not a fallback chain.
 #
 # What Blueprint itself writes (the header textbox from `bp apply`, the
-# theme from `bp theme`) uses the FIRST entry only, so put your
+# theme from `bp apply --theme`) uses the FIRST entry only, so put your
 # preferred value first. A role you leave out, or an empty list, allows
 # anything. There is one rule per role, not per visual type or page.
 
@@ -161,7 +161,7 @@ layouts:
 # extensions:
 #   severity: {grid: warning}         # rule severity (error | warning | off)
 #   decorative_types: [image, shape]  # exempt from the margin and gutter rules
-#   max_resize: 0.25                  # bp fmt skips a bigger resize; null: no limit
+#   max_resize: 0.25                  # bp apply --snap skips a bigger resize; null: no limit
 #   typography:                       # text roles beyond the core three
 #     subtitle:   { font: Segoe UI, size: 12 }
 #     callout:    { font: Segoe UI Light, size: 32 }

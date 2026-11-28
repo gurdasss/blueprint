@@ -11,7 +11,7 @@ from blueprint.cli import main
 from blueprint.model import Rect
 from blueprint.pbir.reader import IGNORE_ANNOTATION, read_report
 from blueprint.validate import FMT_FIX, HAND_BUILT, RESIZE_FIX, check_report
-from tests.builders import make_report, visual, write
+from tests.builders import make_report, snap_args, visual, write
 
 
 def rules(tmp_path: Path, body: str = "") -> guidelines.Guidelines:
@@ -47,12 +47,12 @@ def test_bounds(tmp_path: Path):
 def test_grid_counts_page_edge_as_grid_line(tmp_path: Path):
     assert findings(tmp_path, [visual("a", 0, 0, 1280, 720)], "spacing: {grid: 7}", "grid") == []
     [f] = findings(tmp_path, [visual("a", 3, 8, 64, 64)], rule="grid")
-    assert "left=3" in f.message and "right=67" in f.message and "bp fmt fixes this" in f.message
+    assert "left=3" in f.message and "right=67" in f.message and "bp apply --snap 'P' fixes this" in f.message
 
 
-def test_grid_hint_when_fmt_would_skip(tmp_path: Path):
+def test_grid_hint_when_snap_would_skip(tmp_path: Path):
     [f] = findings(tmp_path, [visual("a", 1151.39, 694.51, 126.16, 24.5)], "spacing: {grid: 32}", "grid")
-    assert "bp fmt skips it (would resize 96%)" in f.message
+    assert "bp apply --snap skips it (would resize 96%)" in f.message
 
 
 def test_gutter_between_side_by_side_and_stacked_visuals(tmp_path: Path):
@@ -208,16 +208,16 @@ def test_example_guidelines_load():
     assert (g.spacing.margin, g.page.max_visuals, g.page.density_policy) == (16, 6, "data")
 
 
-def test_fmt_then_check_leaves_only_fmt_skipped_grid_findings(real_report: Path, tmp_path: Path, capsys):
+def test_snap_then_check_leaves_only_snap_skipped_grid_findings(real_report: Path, tmp_path: Path, capsys):
     copy = tmp_path / real_report.name
     shutil.copytree(real_report, copy)
     for g in ("8", "16", "32"):
-        assert main(["fmt", "--report", str(copy), "--set", f"spacing.grid={g}"]) == 0
+        assert main(["apply", "--report", str(copy), *snap_args(str(copy)), "--set", f"spacing.grid={g}"]) == 0
         capsys.readouterr()
         main(["check", "--report", str(copy), "--set", f"spacing.grid={g}", "--json"])
         out = json.loads(capsys.readouterr().out)
         grid_findings = [f for f in out["findings"] if f["rule"] == "grid"]
-        assert all("bp fmt skips it" in f["message"] for f in grid_findings), (g, grid_findings)
+        assert all("bp apply --snap skips it" in f["message"] for f in grid_findings), (g, grid_findings)
         assert not [f for f in out["findings"] if f["rule"] in ("format", "bounds")], g
 
 
@@ -257,7 +257,7 @@ def test_where_the_fix_is(tmp_path: Path):
     hand = check(spec_built=False)
     for rule in ("page-size", "margin", "gutter"):
         assert hand[rule].endswith(f"; {HAND_BUILT}"), rule
-    assert hand["grid"].endswith(FMT_FIX) and "hand-placed ones included" in FMT_FIX
+    assert hand["grid"].endswith(FMT_FIX.format(page="P")) and "hand-placed ones included" in FMT_FIX
     built = check(spec_built=True)
     assert built["page-size"].endswith(f"; {RESIZE_FIX}")
     assert not any(HAND_BUILT in m for m in built.values())

@@ -36,12 +36,13 @@ run describe-report describe --report report --guidelines guidelines/example.yam
 run apply    apply sales-overview.yaml --report report --guidelines guidelines/example.yaml
 run reapply  apply sales-overview.yaml --report report --guidelines guidelines/example.yaml
 run check    check --report report --guidelines guidelines/example.yaml
-run inspect  inspect --report report
-run init     init starter
+run describe-pages describe --report report --guidelines guidelines/example.yaml --json --section pages
+run snap     apply --snap Overview --report report --guidelines guidelines/example.yaml
+run theme    apply --theme --report report --guidelines guidelines/example.yaml --dry-run
+run new-project new project starter
 run describe-model describe --report report --guidelines guidelines/example.yaml --json --section model
-run layout   layout convert guidelines/layouts --guidelines guidelines/example.yaml --dry-run
-run layout-new layout new gate-layout --guidelines guidelines/example.yaml --row header:64 --row kpi-row:160x2:kpi,card --row main:fillx2:line,column
-run spec-new spec new pages/gate-page.yaml --layout gate-layout --guidelines guidelines/example.yaml
+run new-layout new layout gate-layout --guidelines guidelines/example.yaml --row header:64 --row kpi-row:160x2:kpi,card --row main:fillx2:line,column
+run new-spec new spec pages/gate-page.yaml --layout gate-layout --guidelines guidelines/example.yaml
 
 # `bp mcp`: replay each recorded client session (record_mcp_sessions.py: the SDK client's own
 # bytes, in both connection modes) and keep stdin open until every request has its reply,

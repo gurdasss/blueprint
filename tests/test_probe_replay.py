@@ -41,6 +41,7 @@ from blueprint.pbir import formatting, jsonfmt, render, semantic
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 from blueprint.validate import check_report, effective_theme, theme_font
+from tests.builders import snap_args
 
 ROOT = Path(__file__).resolve().parent.parent
 PROBES = ROOT / "docs" / "probes"
@@ -432,10 +433,10 @@ def test_fmt_only_moves_is_idempotent_and_passes_check(replays, probe, tmp_path,
     proj = _copy(_last(replays, probe), tmp_path)
     report = proj / "Fixture.Report"
     before = _without_positions(report)
-    assert main(["fmt", "--report", str(proj), "--guidelines", str(GUIDE)]) == 0
+    assert main(["apply", "--report", str(proj), *snap_args(str(proj)), "--guidelines", str(GUIDE)]) == 0
     assert _without_positions(report) == before, "fmt changed something other than position"
     capsys.readouterr()
-    assert main(["fmt", "--report", str(proj), "--guidelines", str(GUIDE), "--dry-run"]) == 0
+    assert main(["apply", "--report", str(proj), *snap_args(str(proj)), "--guidelines", str(GUIDE), "--dry-run"]) == 0
     assert capsys.readouterr().out.startswith("No changes."), "fmt is not idempotent"
     found = check_report(read_report(report), _rules()).findings
     assert [f.message for f in found if f.rule == "grid"] == []
@@ -456,7 +457,7 @@ def test_15_bp_theme_reproduces_the_accepted_theme(replays, tmp_path):
     roles = dict(probe.pop("typography"))
     roles["card_label"] = {"font": "Arial", "size": 14}
     guide.write_text(yaml.safe_dump({**probe, "extensions": {"typography": roles}}))
-    assert main(["theme", "--report", str(proj), "--guidelines", str(guide)]) == 0
+    assert main(["apply", "--theme", "--report", str(proj), "--guidelines", str(guide)]) == 0
     assert (proj / "Fixture.Report" / THEME).read_bytes() == (last.report / THEME).read_bytes()
 
 

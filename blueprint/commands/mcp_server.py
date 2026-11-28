@@ -1,4 +1,4 @@
-"""`bp mcp`: serve every bp command as an MCP tool over stdio.
+"""`bp mcp`: serve the four bp verbs (describe, new, apply, check) as MCP tools over stdio.
 
 Each tool runs the CLI itself (``cli.main``) with the argv its arguments spell, and returns what
 the CLI would have printed: ``{exit_code, stdout, stderr, argv}``. So a tool does exactly what the
@@ -32,10 +32,16 @@ from pydantic import Field
 
 from blueprint import __version__, cli, slots
 from blueprint.commands import describe as describe_cmd
+from blueprint.commands import new as new_cmd
 
 # argparse dests that are deliberately not tool parameters, and why.
 EXCLUDED = {
     "json": "always passed where a command has it: a tool's caller is a program",
+    # The CLI keeps these. Over MCP every parameter is sent with every request, and an agent has
+    # no use for them: a lasting override or custom contract belongs in the guidelines file.
+    "overrides": "--set, a one-run guidelines override; the guidelines file is the agent's input",
+    "visuals": "--visuals, a one-run contracts folder; extensions.custom_visuals is the lasting one",
+    "force_schema": "--force-schema writes past an unknown schema version; a person's call",
     "github": "GitHub Actions annotations; for CI, not for an agent",
     "grid": "retired; the CLI refuses it and names --set spacing.grid",
     "help": "argparse's own",
@@ -43,34 +49,26 @@ EXCLUDED = {
 
 # Parameters that are file or folder paths: made absolute before the CLI sees them, because the
 # server's working directory is wherever the client started it, not the user's shell.
-PATH_PARAMS = {"report", "guidelines", "visuals", "spec", "dir", "layouts", "out"}
+PATH_PARAMS = {"report", "guidelines", "spec", "target", "source"}
 
-# Parameters a tool requires although the CLI defaults them, and why. The CLI's `bp init`
-# writes into the current folder, but a server's working directory is whatever the client
-# started it in, so a tool call must say where.
-REQUIRED_IN_MCP = {"init": {"dir"}}
+# The tools, in the order the server lists them: read, scaffold, write, verify.
+TOOLS = ("describe", "new", "apply", "check")
 
 INSTRUCTIONS = """\
 Blueprint builds and checks Power BI PBIP/PBIR report pages from YAML page specs and a
-guidelines file. Typical flow: `init` on an empty folder writes starter guidelines, layouts and
-a page spec to edit. `describe` lists what a spec can use; ask for parts with `section`
-(`types` and `layouts`, then `model` with `report` for the fields), since the whole output is
-large. In the model section a null means "the model has none" (e.g. no sort-by column). Write
-or edit the page spec, `apply` it (`dry_run` first to see the planned writes), then `check` the
-report. A check finding about the theme can't be fixed in a spec: it says to run `theme`.
-The tools are the whole interface: don't read or edit the report's own files (the .Report and
-.SemanticModel folders). `describe` (sections `model` and `pages`) already says what they hold,
-and a hand edit is one `check` and a re-`apply` know nothing about. `fmt` moves every visual on
-every page onto the grid, hand-placed ones included: run it only when the user asks for it.
-To start a page, don't write the spec from scratch: `spec` with action `new` writes a skeleton
-from a layout (one visual per region, the layout's suggested types, every field empty) and returns
-it; fill in the fields, titles and options, change a type if the data calls for another, then
-`apply`. For a layout none of `describe`'s fits, `layout` with action `new` and `rows` (e.g.
-`header:64`, `kpi-row:160x4:kpi`, `main:fillx2:line,column`) writes and checks one by name.
-A layout written as canvas + regions is deprecated: `layout` with action `convert` rewrites it
-as rows (`dry_run` first). Every
-tool runs the matching `bp` command and returns its exit code and output. Use absolute paths:
-the server's working directory is not necessarily yours. `guidelines` defaults to
+guidelines file, with four tools: `describe` reads, `new` scaffolds files, `apply` writes the
+report, `check` verifies it. They are the whole interface: don't read or edit the report's own
+files (the .Report and .SemanticModel folders). `describe` already says what they hold (sections
+`model` and `pages`), and a hand edit is one `check` and a re-`apply` know nothing about.
+Flow: `describe` with the `section`s you need (`types`, `layouts`, then `model` and `pages` with
+`report`). Start a page with `new` kind `spec` (a skeleton: one visual per region of a layout,
+every field empty), fill in its fields, `apply` it (`dry_run` first), then `check`. For a layout
+none fits: `new` kind `layout` with `rows` (e.g. `header:64`, `kpi-row:160x4:kpi`,
+`main:fillx2:line,column`). A theme finding can't be fixed in a spec: `apply` with `theme`.
+`apply` with `snap` moves the named pages' visuals onto the grid, hand-placed ones included: only
+when the user asks. A spec binds only the model's fields; Blueprint never creates measures or
+columns, so a request that needs one must go back to the user. Paths: pass absolute ones (the
+server's working directory is not necessarily yours). `guidelines` defaults to
 $BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, the user must accept 'Apply
 external changes' after a write."""
 
@@ -91,8 +89,6 @@ ACTIONS = _parser_actions()
 
 def _help(command: str, dest: str) -> str:
     text = ACTIONS[command][dest].help or ""
-    if dest in PATH_PARAMS:
-        text += " (a path; relative paths resolve against the server's working directory)"
     if dest == "spec":
         text += (". A spec's identity is its file name (or its id: key), so pass the same file "
                  "again to update the page it built")
@@ -122,11 +118,12 @@ def _argv(command: str, values: dict[str, Any]) -> list[str]:
 
 
 def _is_name(command: str, dest: str, values: dict[str, Any]) -> bool:
-    """`layout new` takes a layout *name* (written into layouts.search_path) where convert takes
-    paths: a bare name must reach the CLI as written, not as a path in the server's folder."""
-    if (command, dest) != ("layout", "layouts") or values.get("action") != "new":
+    """`new layout` takes a layout *name* (written into layouts.search_path): a bare name must
+    reach the CLI as written, not as a path in the server's folder."""
+    if (command, dest) != ("new", "target") or values.get("kind") != "layout":
         return False
-    return all(Path(v).name == v and Path(v).suffix != ".yaml" for v in values[dest])
+    v = values[dest]
+    return Path(v).name == v and Path(v).suffix != ".yaml"
 
 
 def run_tool(command: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -172,116 +169,58 @@ Strs = list[str] | None
 Sections = list[Literal[describe_cmd.SECTIONS]] | None  # type: ignore[valid-type]
 
 
+Kinds = Literal[new_cmd.KINDS]  # type: ignore[valid-type]
+
+
 def build_server() -> MCPServer:
     server = MCPServer(name="blueprint", version=__version__, instructions=INSTRUCTIONS)
-
-    @server.tool(name="init", description=_sub_help("init") + ". Pass an absolute folder: the "
-                 "server's working directory is not necessarily yours",
-                 annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False,
-                                             idempotent_hint=False, open_world_hint=False))
-    def init(
-        dir: Annotated[str, _p("init", "dir", ...)],  # named after the CLI's dest
-    ) -> dict[str, Any]:
-        return run_tool("init", locals())
-
-    @server.tool(name="layout", description=_sub_help("layout"), annotations=_writes(True))
-    def layout(
-        action: Annotated[str, _p("layout", "action", ...)],
-        layouts: Annotated[list[str], _p("layout", "layouts", ...)],
-        rows: Annotated[Strs, _p("layout", "rows")] = None,
-        guidelines: Annotated[Str, _p("layout", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("layout", "overrides")] = None,
-        visuals: Annotated[Strs, _p("layout", "visuals")] = None,
-        dry_run: Annotated[bool, _p("layout", "dry_run", False)] = False,
-    ) -> dict[str, Any]:
-        return run_tool("layout", locals())
-
-    @server.tool(name="spec", description=_sub_help("spec"), annotations=_writes(False))
-    def spec(
-        action: Annotated[str, _p("spec", "action", ...)],
-        out: Annotated[str, _p("spec", "out", ...)],
-        layout: Annotated[Str, _p("spec", "layout")] = None,
-        page: Annotated[Str, _p("spec", "page")] = None,
-        guidelines: Annotated[Str, _p("spec", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("spec", "overrides")] = None,
-        visuals: Annotated[Strs, _p("spec", "visuals")] = None,
-        dry_run: Annotated[bool, _p("spec", "dry_run", False)] = False,
-    ) -> dict[str, Any]:
-        return run_tool("spec", locals())
 
     @server.tool(name="describe", description=_sub_help("describe"), annotations=READ_ONLY)
     def describe(
         report: Annotated[Str, _p("describe", "report")] = None,
         guidelines: Annotated[Str, _p("describe", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("describe", "overrides")] = None,
-        visuals: Annotated[Strs, _p("describe", "visuals")] = None,
         section: Annotated[Sections, _p("describe", "section")] = None,
     ) -> dict[str, Any]:
         return run_tool("describe", locals())
 
-    @server.tool(name="inspect", description=_sub_help("inspect"), annotations=READ_ONLY)
-    def inspect(
-        report: Annotated[str, _p("inspect", "report", ...)],
+    @server.tool(name="new", description=_sub_help("new"),
+                 annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False,
+                                             idempotent_hint=False, open_world_hint=False))
+    def new(
+        kind: Annotated[Kinds, _p("new", "kind", ...)],
+        target: Annotated[str, _p("new", "target", ...)],
+        layout: Annotated[Str, _p("new", "layout")] = None,
+        page: Annotated[Str, _p("new", "page")] = None,
+        rows: Annotated[Strs, _p("new", "rows")] = None,
+        source: Annotated[Str, _p("new", "source")] = None,
+        guidelines: Annotated[Str, _p("new", "guidelines")] = None,
+        dry_run: Annotated[bool, _p("new", "dry_run", False)] = False,
     ) -> dict[str, Any]:
-        return run_tool("inspect", locals())
-
-    @server.tool(name="check", description=_sub_help("check") + ". Exit 1 means findings were "
-                 "reported (a normal result); read stdout", annotations=READ_ONLY)
-    def check(
-        report: Annotated[str, _p("check", "report", ...)],
-        guidelines: Annotated[Str, _p("check", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("check", "overrides")] = None,
-        visuals: Annotated[Strs, _p("check", "visuals")] = None,
-        strict: Annotated[bool, _p("check", "strict", False)] = False,
-    ) -> dict[str, Any]:
-        return run_tool("check", locals())
+        return run_tool("new", locals())
 
     @server.tool(name="apply", description=_sub_help("apply"), annotations=_writes(True))
     def apply(
-        spec: Annotated[list[str], _p("apply", "spec", ...)],
         report: Annotated[str, _p("apply", "report", ...)],
+        spec: Annotated[Strs, _p("apply", "spec")] = None,
+        theme: Annotated[bool, _p("apply", "theme", False)] = False,
+        replace_theme: Annotated[bool, _p("apply", "replace_theme", False)] = False,
+        snap: Annotated[Strs, _p("apply", "snap")] = None,
         guidelines: Annotated[Str, _p("apply", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("apply", "overrides")] = None,
-        visuals: Annotated[Strs, _p("apply", "visuals")] = None,
         dry_run: Annotated[bool, _p("apply", "dry_run", False)] = False,
-        force_schema: Annotated[bool, _p("apply", "force_schema", False)] = False,
         take_over: Annotated[bool, _p("apply", "take_over", False)] = False,
         overwrite_edits: Annotated[bool, _p("apply", "overwrite_edits", False)] = False,
         resize_pages: Annotated[bool, _p("apply", "resize_pages", False)] = False,
     ) -> dict[str, Any]:
         return run_tool("apply", locals())
 
-    @server.tool(name="fmt", description=_sub_help("fmt"), annotations=_writes(True))
-    def fmt(
-        report: Annotated[str, _p("fmt", "report", ...)],
-        guidelines: Annotated[Str, _p("fmt", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("fmt", "overrides")] = None,
-        visuals: Annotated[Strs, _p("fmt", "visuals")] = None,
-        dry_run: Annotated[bool, _p("fmt", "dry_run", False)] = False,
-        force_schema: Annotated[bool, _p("fmt", "force_schema", False)] = False,
+    @server.tool(name="check", description=_sub_help("check") + ". Exit 1 means findings were "
+                 "reported (a normal result); read stdout", annotations=READ_ONLY)
+    def check(
+        report: Annotated[str, _p("check", "report", ...)],
+        guidelines: Annotated[Str, _p("check", "guidelines")] = None,
+        strict: Annotated[bool, _p("check", "strict", False)] = False,
     ) -> dict[str, Any]:
-        return run_tool("fmt", locals())
-
-    @server.tool(name="theme", description=_sub_help("theme"), annotations=_writes(False))
-    def theme(
-        report: Annotated[str, _p("theme", "report", ...)],
-        guidelines: Annotated[Str, _p("theme", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("theme", "overrides")] = None,
-        replace_theme: Annotated[bool, _p("theme", "replace_theme", False)] = False,
-        dry_run: Annotated[bool, _p("theme", "dry_run", False)] = False,
-        force_schema: Annotated[bool, _p("theme", "force_schema", False)] = False,
-    ) -> dict[str, Any]:
-        return run_tool("theme", locals())
-
-    @server.tool(name="manifest", description=_sub_help("manifest"), annotations=_writes(False))
-    def manifest(
-        report: Annotated[str, _p("manifest", "report", ...)],
-        guidelines: Annotated[Str, _p("manifest", "guidelines")] = None,
-        overrides: Annotated[Strs, _p("manifest", "overrides")] = None,
-        visuals: Annotated[Strs, _p("manifest", "visuals")] = None,
-        dry_run: Annotated[bool, _p("manifest", "dry_run", False)] = False,
-    ) -> dict[str, Any]:
-        return run_tool("manifest", locals())
+        return run_tool("check", locals())
 
     return server
 

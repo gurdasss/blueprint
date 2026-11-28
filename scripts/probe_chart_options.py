@@ -26,7 +26,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from _probe import git, make_probe
+from _probe import git, make_probe, rebuild_manifest
 from probe_apply_slicer_matrix import MEASURE
 from probe_chart_variants import make_candidates
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     git(dest, "commit", "-q", "-m", "blueprint: apply specs/variants-2.yaml (verified types)")
 
     print("\n".join(make_candidates(dest / "Fixture.Report", CANDIDATES)))
-    if bp(["manifest", "--report", str(dest), "--guidelines", guide]) != 0:
+    if rebuild_manifest(str(dest), guide) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "probe: change visuals to the candidates")

@@ -19,19 +19,19 @@ import json
 from pathlib import Path
 from typing import Any
 
-from blueprint import guidelines, layouts, spec
+from blueprint import guidelines, layouts, manifest, spec
 from blueprint.guidelines import Guidelines
-from blueprint.model import Report
+from blueprint.model import Report, Visual
 from blueprint.pbir import semantic
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 
 SPEC_SYNTAX = {
-    "start": "don't write a spec from scratch: `bp spec new pages/<id>.yaml --layout <name>` "
+    "start": "don't write a spec from scratch: `bp new spec pages/<id>.yaml --layout <name>` "
              "writes a skeleton with one visual per region of the layout (its suggested types, "
              "every field empty) and prints it. Fill the empty values from the model section, "
              "change a type if the data calls for another, then `bp apply`. For a layout none of "
-             "these fit: `bp layout new <name> --row header:64 --row main:fillx2:line,column`",
+             "these fit: `bp new layout <name> --row header:64 --row main:fillx2:line,column`",
     "page_keys": {
         "page": "required; the page's display name",
         "layout": "optional; a layout name (default: the guidelines' layouts.default)",
@@ -136,8 +136,30 @@ def describe(rules: Guidelines, report: Report | None) -> dict[str, Any]:
     if report is not None:
         data["model"] = _model(report)
         data["pages"] = [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
-                          "size": [p.width, p.height]} for p in report.pages]
+                          "size": [p.width, p.height],
+                          "visuals": [_visual(v, rules.visuals) for v in
+                                      sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
+                         for p in report.pages]
     return data
+
+
+def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
+    """A visual as the manifest describes it, compacted: the spec type for a visual Blueprint
+    built (else the PBIR type), its region, title and fields by slot, and its position as
+    [x, y, w, h]. Keys that don't apply are left out: no region means Blueprint didn't place it."""
+    m = manifest.visual_summary(v, visual_dirs)
+    out: dict[str, Any] = {"id": m["id"], "type": m["type"]}
+    for key in ("region", "title"):
+        if m.get(key):
+            out[key] = m[key]
+    if m["slots"]:
+        out["slots"] = m["slots"]
+    if m["position"]:
+        pos = m["position"]
+        out["position"] = [pos["x"], pos["y"], pos["w"], pos["h"]]
+    if m.get("ignored"):
+        out["ignored"] = True
+    return out
 
 
 def _guidelines(rules: Guidelines) -> dict[str, Any]:
@@ -180,7 +202,7 @@ def _slot(s) -> dict[str, Any]:
 
 def _layouts(rules: Guidelines) -> dict[str, Any]:
     """What choosing a layout takes: its roles and how many regions each has, and the types it
-    suggests for `bp spec new`. No pixels: a rows layout's come from the guidelines, `apply` places
+    suggests for `bp new spec`. No pixels: a rows layout's come from the guidelines, `apply` places
     the visuals, and the rectangles were most of this section's size."""
     out: dict[str, Any] = {}
     for name in layouts.available(rules.layouts.search_path):
@@ -345,7 +367,7 @@ def _text_types(types: dict[str, Any]) -> list[str]:
 def _text_layouts(lays: dict[str, Any]) -> list[str]:
     lines = ["Layouts"]
     if not lays:
-        lines.append("  (none: layouts.search_path is empty; `bp init` writes a starter set)")
+        lines.append("  (none: layouts.search_path is empty; `bp new project <dir>` writes a starter set)")
     for name, lay in lays.items():
         flag = " (default)" if lay.get("default") else ""
         if "roles" not in lay:
@@ -356,7 +378,7 @@ def _text_layouts(lays: dict[str, Any]) -> list[str]:
         form = f" [{lay['form']}]" if "form" in lay else ""
         lines.append(f"  {name}{flag}: {size}{roles}{form}")
         if lay.get("suggests"):
-            lines.append(f"    suggests (for `bp spec new`): "
+            lines.append(f"    suggests (for `bp new spec`): "
                          f"{', '.join(f'{k} {v}' for k, v in lay['suggests'].items())}")
         lines += [f"    unusable with these guidelines: {p}" for p in lay.get("problems", [])]
         lines += [f"    note: {n}" for n in lay.get("notes", [])]
@@ -401,4 +423,13 @@ def _text_pages(pages: list[dict[str, Any]]) -> list[str]:
         size = f"{w:g}x{h:g}" if w is not None and h is not None else "no fixed size"
         built = f"spec {p['spec']}, layout {p['layout']}" if p["spec"] else "not built by a spec"
         lines.append(f"  {p['name']}  ({size}; {built})")
+        for v in p["visuals"]:
+            pos = "x={:g} y={:g} w={:g} h={:g}".format(*v["position"]) if "position" in v else "-"
+            slots = "; ".join(f"{k}: {', '.join(f) if isinstance(f, list) else f}"
+                              for k, f in v.get("slots", {}).items())
+            lines.append(f"    {v['id']:<22} {v.get('region', '-'):<10} {v['type']:<16} {pos}"
+                         + (f"  {v['title']!r}" if "title" in v else "")
+                         + (f"  {slots}" if slots else "")
+                         + ("  [ignored]" if v.get("ignored") else ""))
+    lines.append("")
     return lines

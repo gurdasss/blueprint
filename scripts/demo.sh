@@ -52,13 +52,13 @@ extensions:
 EOF
 
 step "4. before (errors expected)"
-bp inspect --report "$R"
+bp describe --report "$R" --section pages
 bp check --report "$R" || true
 
 step "5. build: apply every spec, snap to the grid, write the theme"
 for s in "${SPECS[@]}"; do bp apply "examples/demo/$s.yaml" --report "$R"; done
-bp fmt --report "$R"
-bp theme --report "$R"
+bp apply --snap Overview --report "$R"   # the hand-built page; spec-built ones already are
+bp apply --theme --report "$R"
 
 if [ -n "${SPEC_PAGES_ONLY:-}" ]; then
   step "5b. drop the fixture's hand-built page (its page size and margin are judgement calls)"
@@ -82,7 +82,8 @@ if doc.get("activePageName") not in doc["pageOrder"]:
     doc["activePageName"] = doc["pageOrder"][0]
 pages_json.write_bytes(jsonfmt.dump_bytes(doc))
 PY
-  bp manifest --report "$R"
+  # Any apply rebuilds the manifest from disk; re-applying an unchanged spec writes nothing else.
+  bp apply "examples/demo/${SPECS[0]}.yaml" --report "$R" >/dev/null
 fi
 
 step "6. after (0 errors expected)"
@@ -93,10 +94,10 @@ for s in "${SPECS[@]}"; do
   out=$(bp apply "examples/demo/$s.yaml" --report "$R")
   [[ "$out" == "No changes."* ]] || { echo "apply $s changed something:"; echo "$out"; exit 1; }
 done
-for cmd in fmt theme manifest; do
-  out=$(bp "$cmd" --report "$R" --dry-run)
-  [[ "$out" == "No changes."* ]] || { echo "$cmd would change something:"; echo "$out"; exit 1; }
+for kind in "--snap Overview" "--theme"; do
+  out=$(bp apply $kind --report "$R" --dry-run)
+  [[ "$out" == "No changes."* ]] || { echo "apply $kind would change something:"; echo "$out"; exit 1; }
 done
-echo "No changes from apply, fmt, theme or manifest."
+echo "No changes from apply: specs, --snap or --theme (the specs' runs rebuilt the manifest)."
 
 step "done: open $R/Fixture.pbip in Power BI Desktop"

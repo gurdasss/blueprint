@@ -73,3 +73,18 @@ def make_empty_probe(dest: Path, steps: str) -> int:
     git(dest, "commit", "-q", "-m", "00 empty probe (instructions only)")
     print(f"Probe ready: {dest}\nInstructions: {dest / 'STEPS.md'}")
     return 0
+
+
+def rebuild_manifest(report: str, guide) -> int:
+    """What `bp manifest` did before v0.14: every `bp apply` now does it after writing. A probe
+    that edits files by hand after an apply calls this to keep the manifest describing them.
+    Returns 0, like the command it replaces."""
+    from blueprint import guidelines, manifest
+    from blueprint.pbir import writer
+    from blueprint.pbir.reader import read_report
+
+    r = read_report(Path(report))
+    plan = manifest.plan_for(r, guidelines.load(Path(guide), r.root))
+    writer.apply(plan)
+    print(plan.render())
+    return 0

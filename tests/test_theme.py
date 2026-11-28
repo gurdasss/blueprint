@@ -111,7 +111,7 @@ def test_theme_clears_theme_findings_and_is_idempotent(report: Path, capsys):
     before = json.loads(capsys.readouterr().out)["findings"]
     assert any(f["rule"] in ("palette", "typography") and f["page"] is None for f in before)
 
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE)]) == 0
     capsys.readouterr()
     main(check)
     after = json.loads(capsys.readouterr().out)["findings"]
@@ -119,7 +119,7 @@ def test_theme_clears_theme_findings_and_is_idempotent(report: Path, capsys):
 
     once = _snapshot(report)
     capsys.readouterr()
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE)]) == 0
     assert "No changes." in capsys.readouterr().out
     assert _snapshot(report) == once
     [base, custom] = read_report(report).themes
@@ -128,13 +128,13 @@ def test_theme_clears_theme_findings_and_is_idempotent(report: Path, capsys):
 
 def test_dry_run_and_stale_file_write_nothing(report: Path, capsys):
     before = _snapshot(report)
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE), "--dry-run"]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE), "--dry-run"]) == 0
     assert "A StaticResources/RegisteredResources/blueprint-theme.json" in capsys.readouterr().out
     assert _snapshot(report) == before
 
 
 def test_written_theme_file_is_desktop_formatted(report: Path):
-    main(["theme", "--report", str(report), "--guidelines", str(GUIDE)])
+    main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE)])
     raw = (report / theme.REL_PATH).read_bytes()
     assert b"\r\n" in raw and not raw.endswith(b"\n") and jsonfmt.dump_bytes(jsonfmt.loads_bytes(raw)) == raw
 
@@ -208,7 +208,7 @@ def test_theme_then_check_passes_the_card_label(tmp_path: Path, card_chart_fixtu
     assert [f.message for f in before if f.rule == "typography"] == [
         ("theme 'Fluent2-CY26SU10' card_label text: font 'Segoe UI' (allowed: Arial); "
          "size 12pt (allowed: 14)" + THEME_FIX)]
-    assert main(["theme", "--report", str(report), "--guidelines", str(guide)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(guide)]) == 0
     after = check_report(read_report(report), rules).findings
     assert [f for f in after if f.rule == "typography"] == []
 
@@ -225,7 +225,7 @@ def test_replacing_a_custom_theme_when_there_is_no_base_theme(card_chart_fixture
     doc["themeCollection"] = {"customTheme": {"name": "Concourse", "reportVersionAtImport": version,
                                               "type": "RegisteredResources"}}
     report_json.write_bytes(jsonfmt.dump_bytes(doc))
-    args = ["theme", "--report", str(proj), "--guidelines", str(GUIDE)]
+    args = ["apply", "--theme", "--report", str(proj), "--guidelines", str(GUIDE)]
     assert main(args) == 2  # a non-Blueprint custom theme needs --replace-theme
     assert main([*args, "--replace-theme"]) == 0
     assert jsonfmt.load(report_json)["themeCollection"] == {"customTheme": {
@@ -286,7 +286,7 @@ def test_sentiment_colours_are_allowed_colours(tmp_path: Path):
 def test_theme_then_check_passes_sentiment_and_a_wrong_one_is_found(report: Path, tmp_path: Path, capsys):
     g = tmp_path / "g.yaml"
     g.write_text("name: S\n" + SENTIMENT)
-    assert main(["theme", "--report", str(report), "--guidelines", str(g)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(g)]) == 0
     written = json.loads((report / "StaticResources/RegisteredResources/blueprint-theme.json").read_text())
     assert (written["good"], written["bad"]) == ("#00E000", "#8000FF")
     capsys.readouterr()
@@ -368,7 +368,7 @@ def test_theme_then_check_passes_structural_and_a_wrong_one_names_both_keys(repo
     g = tmp_path / "g.yaml"
     g.write_text("name: S\npalette: {categorical: ['#4E79A7'], second_level: '#FF2D95', "
                  "third_level: '#4639FF', fourth_level: '#9B30FF', disabled_text: '#808000'}\n")
-    assert main(["theme", "--report", str(report), "--guidelines", str(g)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(g)]) == 0
     written = json.loads((report / "StaticResources/RegisteredResources/blueprint-theme.json").read_text())
     assert written["foregroundNeutralSecondary"] == "#FF2D95" and written["disabledText"] == "#808000"
 

@@ -9,6 +9,7 @@ import pytest
 
 from blueprint.cli import main
 from blueprint.pbir import jsonfmt
+from tests.builders import snap_args
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "examples" / "sales-overview.yaml"
@@ -53,9 +54,10 @@ CASES = {
 }
 COMMANDS = {
     "check": lambda r: ["check", "--report", str(r), "--guidelines", str(GUIDE)],
-    "fmt": lambda r: ["fmt", "--report", str(r)],
+    # The fixture's one page, by id: the report may be too broken to read its pages first.
+    "snap": lambda r: ["apply", "--report", str(r), "--snap", "6a692d13619c1d4c0146"],
     "apply": lambda r: ["apply", str(SPEC), "--report", str(r), "--guidelines", str(GUIDE)],
-    "manifest": lambda r: ["manifest", "--report", str(r)],
+    "describe": lambda r: ["describe", "--report", str(r), "--guidelines", str(GUIDE)],
 }
 
 
@@ -78,7 +80,7 @@ def test_unreadable_position_is_never_overwritten(proj: Path, bad, capsys):
     key = "width" if bad == -50 else "x"
     pos(**{key: bad})(proj)
     before = (proj / CARD).read_bytes()
-    for args in (COMMANDS["fmt"], COMMANDS["apply"], COMMANDS["manifest"]):
+    for args in (COMMANDS["snap"], COMMANDS["apply"], COMMANDS["describe"]):
         main(args(proj))
     assert (proj / CARD).read_bytes() == before
     out = capsys.readouterr()
@@ -87,7 +89,7 @@ def test_unreadable_position_is_never_overwritten(proj: Path, bad, capsys):
 
 def test_malformed_visual_is_skipped_and_others_processed(proj: Path, capsys):
     raw(CARD, b"[1, 2]")(proj)
-    assert main(["fmt", "--report", str(proj)]) == 0
+    assert main(["apply", "--report", str(proj), *snap_args(str(proj))]) == 0
     out = capsys.readouterr().out
     assert "expected a JSON object, got list; skipped" in out
     assert "ca909884eb63347a3230" in out  # the healthy chart was still snapped
@@ -95,7 +97,7 @@ def test_malformed_visual_is_skipped_and_others_processed(proj: Path, capsys):
 
 def test_report_level_file_broken_is_a_clear_error(proj: Path, capsys):
     raw(REPORT, b"[]")(proj)
-    assert main(["inspect", "--report", str(proj)]) == 2
+    assert main(["describe", "--report", str(proj), "--section", "pages"]) == 2
     assert "definition/report.json: expected a JSON object, got list" in capsys.readouterr().err
 
 
@@ -105,7 +107,7 @@ def test_read_only_report_fails_cleanly_without_leftovers(proj: Path, capsys):
     for d in [*dirs, proj / "Fixture.Report"]:
         os.chmod(d, 0o555)
     try:
-        assert main(["fmt", "--report", str(proj)]) == 2
+        assert main(["apply", "--report", str(proj), *snap_args(str(proj))]) == 2
         assert "nothing was changed" in capsys.readouterr().err
         assert not list(proj.rglob("*.bp-tmp"))
     finally:
@@ -178,7 +180,7 @@ def test_broken_pbip_is_a_clear_error(tmp_path: Path, capsys):
     input (exit 2), not a traceback."""
     pbip = tmp_path / "Broken.pbip"
     pbip.write_bytes(b'{"version": "1.0", broken')
-    assert main(["inspect", "--report", str(pbip)]) == 2
+    assert main(["describe", "--report", str(pbip), "--section", "pages"]) == 2
     err = capsys.readouterr().err
     assert "bp: error:" in err and "invalid JSON" in err and "Traceback" not in err
 

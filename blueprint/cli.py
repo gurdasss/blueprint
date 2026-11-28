@@ -10,13 +10,9 @@ from blueprint import __version__
 from blueprint.commands import apply as apply_cmd
 from blueprint.commands import check as check_cmd
 from blueprint.commands import describe as describe_cmd
-from blueprint.commands import fmt as fmt_cmd
 from blueprint.commands import init as init_cmd
-from blueprint.commands import inspect as inspect_cmd
-from blueprint.commands import layout as layout_cmd
-from blueprint.commands import manifest as manifest_cmd
-from blueprint.commands import spec as spec_cmd
-from blueprint.commands import theme as theme_cmd
+from blueprint.commands import new as new_cmd
+from blueprint.commands.snap import SnapError
 from blueprint.guidelines import GuidelinesError
 from blueprint.layouts import LayoutError
 from blueprint.pbir.reader import ReportFormatError
@@ -53,18 +49,74 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("init", help="write starter guidelines, layouts and a page spec to edit "
-                                    "(never overwrites)")
-    p.add_argument("dir", type=Path, nargs="?", default=Path("."),
-                   help="folder to write them into (default: the current folder; created if missing)")
-    p.set_defaults(func=init_cmd.run)
-
-    p = sub.add_parser("inspect", help="print pages, visuals, IDs and positions (read-only)")
-    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
+    p = sub.add_parser("describe", help="read: what a page spec can use (syntax, visual types, "
+                                        "layouts, guideline limits) and, with --report, the model's "
+                                        "fields and every page's visuals (read-only)")
+    p.add_argument("--report", type=Path, help=REPORT_HELP + "; adds its model fields and pages")
+    _guideline_flags(p)
+    p.add_argument("--section", action="append", choices=describe_cmd.SECTIONS, metavar="NAME",
+                   help="only this part (repeatable): " + ", ".join(describe_cmd.SECTIONS)
+                        + " (model and pages need --report)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
-    p.set_defaults(func=inspect_cmd.run)
+    p.set_defaults(func=describe_cmd.run)
 
-    p = sub.add_parser("check", help="validate against guidelines (read-only; exit 1 on errors)")
+    p = sub.add_parser("new", help="scaffold: write a file to fill in, never a report and never "
+                                   "over a file: a project's starter set, a page spec skeleton, or "
+                                   "a rows layout")
+    p.add_argument("kind", choices=new_cmd.KINDS,
+                   help="project: starter guidelines, layouts and a page spec, into the folder "
+                        "TARGET; spec: a page spec skeleton, one visual per region of --layout, every "
+                        "field empty, at the .yaml path TARGET (its name is the spec id); layout: a "
+                        "rows layout named TARGET (a bare name goes into layouts.search_path), from "
+                        "--row values or --from a fixed-coordinate layout")
+    p.add_argument("target", type=Path,
+                   help="project: a folder (created if missing); spec: a .yaml path, e.g. "
+                        "pages/sales-overview.yaml; layout: a name, or a path ending in .yaml")
+    p.add_argument("--layout", help="spec: the layout to scaffold from (default: the guidelines' "
+                                    "layouts.default)")
+    p.add_argument("--page", help="spec: the page name (default: from the file name)")
+    p.add_argument("--row", dest="rows", action="append", metavar="ROW",
+                   help=f"layout: one row, top to bottom (repeatable): {ROW_SYNTAX}. The visual is "
+                        "the type `bp new spec` suggests there")
+    p.add_argument("--from", dest="source", type=Path, metavar="FILE",
+                   help="layout: rewrite this fixed-coordinate (canvas + regions) layout as rows, "
+                        "only if the rows reproduce every region; TARGET may be its own name, to "
+                        "rewrite it in place")
+    _guideline_flags(p)
+    p.add_argument("--dry-run", action="store_true", help="print what it would write; write nothing")
+    p.set_defaults(func=new_cmd.run)
+
+    p = sub.add_parser("apply", help="write the report, one kind per run: pages from page specs, "
+                                     "the guidelines' theme (--theme), or named pages snapped to "
+                                     "the grid (--snap)")
+    p.add_argument("spec", type=Path, nargs="*",
+                   help="page spec YAML file(s), or folders of them; all are checked before any is "
+                        "written")
+    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
+    p.add_argument("--theme", action="store_true",
+                   help="write a custom theme from the guidelines' palette and typography and use "
+                        "it (what clears check's theme findings)")
+    p.add_argument("--replace-theme", action="store_true",
+                   help="with --theme: switch away from the report's existing custom theme (its "
+                        "file is kept)")
+    p.add_argument("--snap", action="append", metavar="PAGE",
+                   help="snap the visuals on this page (display name or id; repeatable) to the "
+                        "grid, hand-placed ones included. There is no all-pages form: name each")
+    _guideline_flags(p)
+    p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")
+    p.add_argument("--force-schema", action="store_true",
+                   help="write even when a file's schema major version is unknown")
+    p.add_argument("--take-over", action="store_true",
+                   help="specs: build a page that another spec built (it becomes this spec's page)")
+    p.add_argument("--overwrite-edits", action="store_true",
+                   help="specs: rebind Blueprint visuals whose fields were changed in Desktop to "
+                        "what the spec says")
+    p.add_argument("--resize-pages", action="store_true",
+                   help="specs: resize a page built at another canvas to the guidelines' canvas "
+                        "and re-place its Blueprint visuals; hand-placed visuals stay where they are")
+    p.set_defaults(func=apply_cmd.run)
+
+    p = sub.add_parser("check", help="verify against the guidelines (read-only; exit 1 on errors)")
     p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
     _guideline_flags(p)
     out = p.add_mutually_exclusive_group()
@@ -74,89 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
     p.set_defaults(func=check_cmd.run)
 
-    p = sub.add_parser("describe", help="what a page spec can use: syntax, visual types, layouts, "
-                                        "guideline limits and, with --report, model fields (read-only)")
-    p.add_argument("--report", type=Path, help=REPORT_HELP + "; adds its model fields and pages")
-    _guideline_flags(p)
-    p.add_argument("--section", action="append", choices=describe_cmd.SECTIONS, metavar="NAME",
-                   help="only this part (repeatable): " + ", ".join(describe_cmd.SECTIONS)
-                        + " (model and pages need --report)")
-    p.add_argument("--json", action="store_true", help="machine-readable output")
-    p.set_defaults(func=describe_cmd.run)
-
-    p = sub.add_parser("apply", help="create or update pages from page specs (one page per spec)")
-    p.add_argument("spec", type=Path, nargs="+",
-                   help="page spec YAML file(s), or folders of them; all are checked before any is written")
-    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
-    _guideline_flags(p)
-    p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")
-    p.add_argument("--force-schema", action="store_true",
-                   help="write even when a file's schema major version is unknown")
-    p.add_argument("--take-over", action="store_true",
-                   help="build a page that another spec built (it becomes this spec's page)")
-    p.add_argument("--overwrite-edits", action="store_true",
-                   help="rebind Blueprint visuals whose fields were changed in Desktop to what the spec says")
-    p.add_argument("--resize-pages", action="store_true",
-                   help="resize a page built at another canvas to the guidelines' canvas and re-place "
-                        "its Blueprint visuals; hand-placed visuals stay where they are")
-    p.set_defaults(func=apply_cmd.run)
-
-    p = sub.add_parser("manifest", help="(re)generate the manifest from the report's current state")
-    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
-    _guideline_flags(p)
-    p.add_argument("--dry-run", action="store_true", help="print the planned write; change nothing")
-    p.set_defaults(func=manifest_cmd.run)
-
-    p = sub.add_parser("theme", help="write a custom theme from the guidelines and use it")
-    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
-    _guideline_flags(p, visuals=False)
-    p.add_argument("--replace-theme", action="store_true",
-                   help="switch away from the report's existing custom theme (its file is kept)")
-    p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")
-    p.add_argument("--force-schema", action="store_true",
-                   help="write even when a file's schema major version is unknown")
-    p.set_defaults(func=theme_cmd.run)
-
-    p = sub.add_parser("fmt", help="snap every visual on every page to the grid, hand-placed ones included (idempotent)")
-    p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
-    _guideline_flags(p)
-    p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")
-    p.add_argument("--force-schema", action="store_true",
-                   help="write even when a file's schema major version is unknown")
-    p.set_defaults(func=fmt_cmd.run)
-
-    p = sub.add_parser("layout", help="layout files: `new` writes a rows layout from its rows; "
-                                      "`convert` rewrites fixed-coordinate layouts as rows layouts, "
-                                      "only where the rows reproduce every region")
-    p.add_argument("action", choices=layout_cmd.ACTIONS,
-                   help="new: write a rows layout from --row values, checked against the guidelines; "
-                        "convert: rewrite canvas+regions layouts as rows that reproduce them exactly")
-    p.add_argument("layouts", type=Path, nargs="+",
-                   help="new: the layout's name (written into layouts.search_path) or a .yaml path; "
-                        "convert: layout YAML file(s), or folders of them; all are checked before "
-                        "any is written")
-    p.add_argument("--row", dest="rows", action="append", metavar="ROW",
-                   help=f"new: one row, top to bottom (repeatable): {ROW_SYNTAX}. The visual is "
-                        "the type `bp spec new` suggests there")
-    _guideline_flags(p)
-    p.add_argument("--dry-run", action="store_true", help="print the file(s) it would write; change nothing")
-    p.set_defaults(func=layout_cmd.run)
-
-    p = sub.add_parser("spec", help="page specs: `new` writes a skeleton from a layout, one visual "
-                                    "per region with every field left to fill in")
-    p.add_argument("action", choices=spec_cmd.ACTIONS,
-                   help="new: write a page spec skeleton (never overwrites)")
-    p.add_argument("out", type=Path,
-                   help="the page spec file to write, e.g. pages/sales-overview.yaml (its name is "
-                        "the spec id)")
-    p.add_argument("--layout", help="the layout to scaffold from (default: the guidelines' "
-                                    "layouts.default)")
-    p.add_argument("--page", help="the page name (default: from the file name)")
-    _guideline_flags(p)
-    p.add_argument("--dry-run", action="store_true", help="print the skeleton; write nothing")
-    p.set_defaults(func=spec_cmd.run)
-
-    p = sub.add_parser("mcp", help="serve every command above as an MCP tool over stdio "
+    p = sub.add_parser("mcp", help="serve describe, new, apply and check as MCP tools over stdio "
                                    "(needs the optional extra: pip install blueprint-pbi[mcp])")
     p.set_defaults(func=_run_mcp)
     return parser
@@ -176,7 +146,25 @@ def _run_mcp(args: argparse.Namespace) -> int:
     return mcp_server.run(args)
 
 
+# Commands the four verbs replaced (v0.14), refused by name with what to run instead, never
+# silently aliased: an agent or a script must learn the new command, not keep the old one alive.
+RETIRED = {
+    "init": "bp new project <dir>",
+    "inspect": "bp describe --report <report> --section pages",
+    "manifest": "nothing: every bp apply rebuilds the manifest",
+    "theme": "bp apply --theme --report <report>",
+    "fmt": "bp apply --snap <page> --report <report> (name each page to snap)",
+    "layout": "bp new layout <name> --row ... (to convert a fixed-coordinate layout: "
+              "bp new layout <name> --from <file>)",
+    "spec": "bp new spec <file> --layout <name>",
+}
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in RETIRED:
+        print(f"bp: error: `bp {argv[0]}` was replaced; use {RETIRED[argv[0]]}", file=sys.stderr)
+        return 2
     args = build_parser().parse_args(argv)
     try:
         if getattr(args, "grid", None) is not None:
@@ -184,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except (ReportFormatError, GuidelinesError, WriteError, SpecError, LayoutError, ModelError,
             RegistryError, ThemeError, ContractError, apply_cmd.ApplyError,
-            init_cmd.InitError, describe_cmd.DescribeError, ScaffoldError) as exc:
+            init_cmd.InitError, describe_cmd.DescribeError, ScaffoldError, SnapError) as exc:
         print(f"bp: error: {exc}", file=sys.stderr)
         return 2
     except OSError as exc:  # e.g. permission denied, read-only folder, disk full

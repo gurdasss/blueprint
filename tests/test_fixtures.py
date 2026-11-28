@@ -7,6 +7,7 @@ from pathlib import Path
 from blueprint.cli import main
 from blueprint.pbir import jsonfmt, schemas
 from blueprint.pbir.reader import read_report
+from tests.builders import snap_args
 
 
 def _snapshot(root: Path) -> dict[str, bytes]:
@@ -46,9 +47,9 @@ def test_fmt_idempotent_and_valid_on_fixture(card_chart_fixture: Path, tmp_path:
     copy = tmp_path / "02" / card_chart_fixture.name
     shutil.copytree(card_chart_fixture.parent, copy.parent)
     original = _snapshot(copy)
-    assert main(["fmt", "--report", str(copy)]) == 0
+    assert main(["apply", "--report", str(copy), *snap_args(str(copy))]) == 0
     once = _snapshot(copy)
-    assert main(["fmt", "--report", str(copy)]) == 0
+    assert main(["apply", "--report", str(copy), *snap_args(str(copy))]) == 0
     assert "No changes." in capsys.readouterr().out
     assert _snapshot(copy) == once != original
     assert all(k.endswith("visual.json") for k in original if original[k] != once[k])
@@ -62,5 +63,5 @@ def test_fixtures_are_never_modified_by_tests(blank_fixture: Path, card_chart_fi
     for rd in (blank_fixture, card_chart_fixture):
         before = _snapshot(rd.parent)
         assert main(["check", "--report", str(rd)]) in (0, 1)
-        assert main(["fmt", "--report", str(rd), "--dry-run"]) == 0
+        assert main(["apply", "--report", str(rd), *snap_args(str(rd)), "--dry-run"]) == 0
         assert _snapshot(rd.parent) == before

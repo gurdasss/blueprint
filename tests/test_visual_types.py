@@ -13,6 +13,7 @@ from blueprint.pbir import jsonfmt
 from blueprint.pbir.reader import read_report
 from blueprint.slots import ContractError, contracts
 from blueprint.validate import check_report
+from tests.builders import snap_args
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
@@ -171,10 +172,10 @@ def test_reapply_refuses_a_target_swapped_for_a_column_in_desktop(tmp_path: Path
     assert main(args) != 0
     err = capsys.readouterr().err
     assert "its fields were changed in Desktop since Blueprint wrote them" in err
-    assert main(["manifest", "--report", str(report)]) == 0
-    manifest = jsonfmt.load(report / ".blueprint.manifest.json")
-    [kpi] = [v for p in manifest["pages"] for v in p["visuals"] if v["visual_type"] == "kpi"]
-    assert kpi["slots"]["target"] == "Sum(Sales[Amount])"
+    assert main(["describe", "--report", str(report), "--section", "pages", "--json"]) == 0
+    pages = json.loads(capsys.readouterr().out)["pages"]
+    [kpi] = [v for p in pages for v in p["visuals"] if v["type"] == "kpi"]
+    assert kpi["slots"]["target"] == "Sum(Sales[Amount])"  # describe shows the Desktop edit
     capsys.readouterr()
     assert main([*args, "--overwrite-edits"]) == 0
     assert "rebind" in capsys.readouterr().out
@@ -384,7 +385,7 @@ def test_fmt_keeps_the_manifests_spec_types(tmp_path: Path):
     the entry as its PBIR type with raw query roles ("pieChart", Category/Y) and `bp check` then
     calls the manifest stale. Every probe-verified type is core now, so a plain run keeps them."""
     report = _report_with_a_pie(tmp_path)
-    assert main(["fmt", "--report", str(report), "--guidelines", str(GUIDE)]) == 0
+    assert main(["apply", "--report", str(report), *snap_args(str(report)), "--guidelines", str(GUIDE)]) == 0
     entry = _pie_entry(report)
     assert (entry["type"], list(entry["slots"])) == ("pie", ["category", "value"])
 
@@ -533,20 +534,17 @@ def test_the_documented_custom_visuals_block_resolves_against_the_guidelines_fil
 
 
 @pytest.mark.parametrize("command, with_manifest, reads", [
-    (["inspect"], False, False),
-    (["inspect"], True, False),
     (["check", "--guidelines", str(GUIDE)], False, False),
     (["check", "--guidelines", str(GUIDE)], True, True),
-    (["fmt", "--dry-run", "--guidelines", str(GUIDE)], True, False),
-    (["fmt", "--guidelines", str(GUIDE)], True, True),
+    (["apply", "--snap", "6a692d13619c1d4c0146", "--dry-run", "--guidelines", str(GUIDE)], True, False),
+    (["apply", "--snap", "6a692d13619c1d4c0146", "--guidelines", str(GUIDE)], True, True),
     (["describe", "--guidelines", str(GUIDE)], False, True),
-    (["manifest", "--dry-run"], False, True),
 ])
 def test_contracts_are_read_lazily_not_at_startup(command, with_manifest, reads, tmp_path: Path):
     """docs/visuals.md says the contracts are read the first time something asks and cached, so
-    a command with no use for a visual type never reads them. inspect never does; check and fmt do
+    a command with no use for a visual type never reads them. check and `apply --snap` read them
     only when the report carries a Blueprint manifest (they compare against it, or refresh it after
-    writing); describe and manifest always do (so does apply, covered everywhere else).
+    writing); describe always does (so does apply with specs, covered everywhere else).
 
     The first version of this test had no manifest case, so it passed on a report where check
     reads nothing and the doc said check never reads contracts: wrong, and nothing noticed. A
@@ -555,7 +553,7 @@ def test_contracts_are_read_lazily_not_at_startup(command, with_manifest, reads,
     import subprocess
     import sys
 
-    # A copy: `card_chart_fixture` is the committed fixture itself, and `apply` and `fmt` write.
+    # A copy: `card_chart_fixture` is the committed fixture itself, and `apply` writes.
     shutil.copytree(ROOT / "fixtures" / "02-card-and-chart", tmp_path / "proj")
     report = tmp_path / "proj" / "Fixture.Report"
     if with_manifest:

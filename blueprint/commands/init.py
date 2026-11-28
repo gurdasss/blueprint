@@ -1,4 +1,4 @@
-"""`bp init`: write a starter set of the files Blueprint reads, to edit rather than write.
+"""`bp new project`: write a starter set of the files Blueprint reads, to edit rather than write.
 
 Copies ``blueprint/starter/``: a guidelines file with every core key (the template's), the
 layouts it finds through ``layouts.search_path``, and a page spec in ``pages/``. Specs get a
@@ -51,7 +51,7 @@ def run(args: argparse.Namespace) -> int:
     print("Next:")
     print("  1. bp describe --report <your report> --guidelines guidelines.yaml")
     print("     lists the visual types, layouts and your model's real field names")
-    print("  2. bp spec new pages/<page>.yaml --layout <name> --guidelines guidelines.yaml")
+    print("  2. bp new spec pages/<page>.yaml --layout <name> --guidelines guidelines.yaml")
     print("     writes a page spec with one visual per layout region and every field empty;")
     print("     fill it in (pages/overview.yaml is a finished example to edit instead), then:")
     print("     bp apply pages --report <your report> --guidelines guidelines.yaml --dry-run")

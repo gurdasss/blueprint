@@ -19,8 +19,8 @@ import json
 import sys
 from pathlib import Path
 
-COMMANDS = ["version", "describe", "describe-report", "apply", "reapply", "check", "inspect",
-            "init", "describe-model", "layout-new", "spec-new"]
+COMMANDS = ["version", "describe", "describe-report", "apply", "reapply", "check", "describe-pages",
+            "snap", "theme", "new-project", "describe-model", "new-layout", "new-spec"]
 MCP_MODES = ["legacy", "auto"]  # the sessions record_mcp_sessions.py records
 SESSIONS = Path(__file__).resolve().parent
 

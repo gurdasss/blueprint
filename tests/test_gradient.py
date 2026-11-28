@@ -203,7 +203,7 @@ def test_check_compares_the_themes_divergent_colours_with_the_guidelines(report:
     g = tmp_path / "g.yaml"
     g.write_text("name: D\npalette: {categorical: ['#4E79A7', '#F28E2B'], minimum: '#6A00FF', "
                  "center: '#00E5D8', maximum: '#FF5E00'}\n")
-    assert main(["theme", "--report", str(report), "--guidelines", str(g)]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(g)]) == 0
     written = json.loads((report / "StaticResources/RegisteredResources/blueprint-theme.json").read_text())
     assert (written["minimum"], written["center"], written["maximum"]) == ("#6A00FF", "#00E5D8", "#FF5E00")
 

@@ -1,8 +1,8 @@
 """Scaffolds: the boilerplate of a layout or a page spec, so a writer (an LLM agent, mostly)
 spends its effort on the structure and the fields, not on the file around them.
 
-Two pure functions, no files: ``parse_row`` reads the compact row syntax ``bp layout new``
-takes, and ``page_text`` writes the skeleton ``bp spec new`` creates from a layout.
+Two pure functions, no files: ``parse_row`` reads the compact row syntax ``bp new layout``
+takes, and ``page_text`` writes the skeleton ``bp new spec`` creates from a layout.
 
 A page skeleton has one visual per region of the layout, in region order, so the visuals land
 where the skeleton says when it's applied. Each visual's type is the region's suggested
@@ -125,7 +125,7 @@ def _visual_lines(region, vtype: str | None, page: str, known: dict[str, Contrac
 
 def page_text(page: str, layout: Layout, known: dict[str, Contract]) -> str:
     """The page spec skeleton for ``layout`` (module docstring)."""
-    lines = [f"# Page spec scaffolded from layout {layout.name!r} by `bp spec new`. Fill every",
+    lines = [f"# Page spec scaffolded from layout {layout.name!r} by `bp new spec`. Fill every",
              "# empty value (fields are Table[Column] or [Measure]; `bp describe --section model`",
              "# lists them), change a type if the data calls for another, then `bp apply`.",
              f"page: {scalar(page)}",

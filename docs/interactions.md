@@ -74,7 +74,7 @@ apply` warns that it is deprecated each time it uses one. Its regions are
 *checked* rather than worked out (`layouts.conflicts`): each edge on the grid,
 at least the margin from the page edge, and at least the gutter from
 neighbours. A failure refuses the layout, because a region off the grid
-would make `bp apply` and `bp fmt` undo each other forever. A rows layout
+would make `bp apply` and `bp apply --snap` undo each other forever. A rows layout
 passes these checks by construction.
 
 ### What guidelines provide to the engine

@@ -8,7 +8,7 @@ A layout is ``<search path>/<name>.yaml``, written as rows:
       - { role: kpi-row, height: 160, columns: 3 }
       - { role: main,    height: fill, columns: 3, visual: [line, column, table] }
 
-A row's optional ``visual:`` (one type, or one per column) is the type ``bp spec new`` writes in
+A row's optional ``visual:`` (one type, or one per column) is the type ``bp new spec`` writes in
 the row's regions when it scaffolds a page; placement never reads it (:attr:`Region.visual`).
 
 A layout says only its structure; the guidelines give it pixels (:func:`resolve`): the canvas
@@ -63,7 +63,7 @@ class Region:
     role: str
     rect: Rect
     key: str = ""  # "<role>#<n>": the n-th region of that role, in declaration order
-    # The visual type the layout suggests here (a row's ``visual:``). Only `bp spec new` reads
+    # The visual type the layout suggests here (a row's ``visual:``). Only `bp new spec` reads
     # it, to seed a page skeleton; placement never does, so a spec may put any visual here.
     visual: str | None = None
 
@@ -113,7 +113,7 @@ def find(name: str, search_path: tuple[Path, ...]) -> Path:
             return candidate
     if not search_path:
         raise LayoutError(f"layout {name!r} not found: layouts.search_path is empty. Layouts are files "
-                          "your guidelines point to (layouts: {search_path: [<folder>]}); `bp init` "
+                          "your guidelines point to (layouts: {search_path: [<folder>]}); `bp new project` "
                           "writes a starter guidelines file with seven layouts beside it")
     raise LayoutError(f"layout {name!r} not found in {', '.join(str(d) for d in search_path)}")
 
@@ -149,7 +149,7 @@ class Row:
     height: int | None  # None: fill
     columns: int
     # Suggested visual type per column (``visual:``, one name for every column or a list of one
-    # per column): a default for `bp spec new`, never a constraint on what a spec places here.
+    # per column): a default for `bp new spec`, never a constraint on what a spec places here.
     visual: tuple[str, ...] = ()
 
 
@@ -355,7 +355,7 @@ def cramped(layout: Layout) -> list[str]:
 
 def conflicts(layout: Layout, grid: int, margin: int, gutter: int = 0) -> list[str]:
     """Ways ``layout`` breaks the guidelines it's used with. A region off the grid or inside the
-    margin would make `bp apply` and `bp fmt` undo each other forever (behaviour audit); regions
+    margin would make `bp apply` and `bp apply --snap` undo each other forever (behaviour audit); regions
     closer than the gutter would build pages `bp check` flags."""
     from blueprint.grid import EPS, off_grid_edges  # local: grid imports model only, no cycle
     from blueprint.validate import gutter_gap
@@ -417,7 +417,7 @@ def unused(layout: Layout, placements: list[Placement]) -> list[Region]:
     return [r for r in layout.regions if r.key not in taken]
 
 
-# --- converting a fixed-coordinate layout to rows (`bp layout convert`) ---------------------
+# --- converting a fixed-coordinate layout to rows (`bp new layout --from`) ---------------------
 
 MAX_CONVERT_ROWS = 12  # every split of rows into fixed and fill is tried: 2**rows resolves
 

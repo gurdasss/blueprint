@@ -44,7 +44,9 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     dest = Path(sys.argv[1])
     make_probe(ROOT / "fixtures" / "02-card-and-chart", dest, STEPS, snap=True)
-    for args in (["apply", str(ROOT / "examples" / "sales-overview.yaml")], ["fmt"], ["theme"]):
+    # `bp fmt` and `bp theme` before v0.14; fmt swept both pages, so --snap names both.
+    for args in (["apply", str(ROOT / "examples" / "sales-overview.yaml")],
+                 ["apply", "--snap", "Overview", "--snap", "Sales Overview"], ["apply", "--theme"]):
         code = bp([*args, "--report", str(dest), "--guidelines", GUIDE])
         if code != 0:
             sys.exit(code)

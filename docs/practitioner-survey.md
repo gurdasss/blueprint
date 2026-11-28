@@ -110,8 +110,8 @@ questions: one that decides nothing shouldn't be asked.
 | A1 `model.bim` | No TMDL, so bindings can't resolve. Same conclusion as .pbix. |
 | A2 "copy an existing page" | The pitch is consistency, not speed; named layouts compete with copy-paste, which is already fast. |
 | A2 "from scratch" or "a design handed over" | Named layouts are the product. Prioritise layout breadth. |
-| A3 alignment, spacing, page size | Already built (`bp fmt`, `bp check`). Say so and move on. |
-| A3 colours or fonts | Already built (`bp check`, `bp theme`). |
+| A3 alignment, spacing, page size | Already built (`bp apply --snap`, `bp check`). Say so and move on. |
+| A3 colours or fonts | Already built (`bp check`, `bp apply --theme`). |
 | A3 anything else | A gap. Write down the exact words. |
 | A4 page and visual counts | Whether the six shipped layouts cover real pages, and whether `page.max_visuals` defaults are sane. |
 | A5 "no written standard" | `bp check` has no input. Guidelines would have to be *drafted* by the tool, which is a different product. |

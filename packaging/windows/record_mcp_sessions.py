@@ -29,20 +29,18 @@ from mcp import Client, StdioServerParameters
 HERE = Path(__file__).resolve().parent
 G = {"guidelines": "guidelines/example.yaml"}
 CALLS = [
-    ("describe", {"report": "report", **G}),
-    ("inspect", {"report": "report"}),
+    ("describe", {"report": "report", **G}),  # request 3: the extension's test reads its types
+    ("describe", {"report": "report", **G, "section": ["pages"]}),
     ("check", {"report": "report", **G}),
     ("apply", {"spec": ["sales-overview.yaml"], "report": "report", **G}),
-    ("fmt", {"report": "report", **G}),
-    ("theme", {"report": "report", **G, "dry_run": True}),
-    ("manifest", {"report": "report", **G, "dry_run": True}),
-    ("init", {"dir": "starter-{mode}"}),  # one folder per session: init never overwrites
+    ("apply", {"report": "report", **G, "snap": ["Overview"]}),
+    ("apply", {"report": "report", **G, "theme": True, "dry_run": True}),
+    ("new", {"kind": "project", "target": "starter-{mode}"}),  # one per session: never overwrites
     ("describe", {"report": "report", **G, "section": ["model"]}),
-    ("layout", {"action": "convert", "layouts": ["guidelines/layouts"], **G, "dry_run": True}),
-    ("layout", {"action": "new", "layouts": ["mcp-{mode}"], **G,
-                "rows": ["header:64", "main:fillx2:line,column"]}),
-    ("spec", {"action": "new", "out": "pages/mcp-{mode}.yaml", "layout": "mcp-{mode}", **G}),
-    ("inspect", {"report": "no-such-report"}),
+    ("new", {"kind": "layout", "target": "mcp-{mode}", **G,
+             "rows": ["header:64", "main:fillx2:line,column"]}),
+    ("new", {"kind": "spec", "target": "pages/mcp-{mode}.yaml", "layout": "mcp-{mode}", **G}),
+    ("describe", {"report": "no-such-report"}),
 ]
 
 

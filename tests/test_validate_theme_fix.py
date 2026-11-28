@@ -39,7 +39,7 @@ def test_every_theme_finding_names_bp_theme_and_bp_theme_clears_them(card_chart_
     assert all(f.message.endswith(THEME_FIX) for f in before), [f.message for f in before]
 
     sets = [a for s in EXTRA for a in ("--set", s)]
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE), *sets]) == 0
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE), *sets]) == 0
     assert _theme_findings(report) == []
 
 
@@ -66,7 +66,7 @@ def test_with_a_custom_theme_of_its_own_the_hint_names_replace_theme_and_that_wo
     before = _theme_findings(report)
     assert before and all(f.message.endswith(THEME_FIX_REPLACE) for f in before)
     sets = [a for s in EXTRA for a in ("--set", s)]
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE), *sets]) == 2  # refused
-    assert main(["theme", "--report", str(report), "--guidelines", str(GUIDE), *sets,
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE), *sets]) == 2  # refused
+    assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE), *sets,
                  "--replace-theme"]) == 0
     assert _theme_findings(report) == []

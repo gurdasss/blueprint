@@ -1,4 +1,4 @@
-"""`bp spec new <out.yaml> [--layout NAME] [--page TITLE]`: write a page spec skeleton.
+"""`bp new spec <out.yaml> [--layout NAME] [--page TITLE]`: write a page spec skeleton.
 
 The skeleton has one visual per region of the layout, in region order, with the layout's
 suggested types (``blueprint.scaffold`` says how a type is chosen) and every required slot left
@@ -17,8 +17,6 @@ from pathlib import Path
 
 from blueprint import guidelines, layouts, scaffold
 from blueprint.slots import contracts
-
-ACTIONS = ("new",)
 
 
 def _title(path: Path) -> str:

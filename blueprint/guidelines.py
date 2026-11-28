@@ -63,7 +63,7 @@ EXTENSION_KEYS = ("severity", "decorative_types", "max_resize", "typography", "c
 # Visual types allowed to contain other visuals (backgrounds, panels); exempt from margin/gutter.
 DEFAULT_DECORATIVE_TYPES = ("image", "shape", "basicShape")
 
-# `bp fmt` leaves a visual alone (with a warning) if snapping would change its width or height
+# `bp apply --snap` leaves a visual alone (with a warning) if snapping would change its width or height
 # by more than this fraction. extensions.max_resize overrides it; null disables the limit.
 DEFAULT_MAX_RESIZE = 0.25
 
@@ -317,7 +317,7 @@ def _setting_value(text: str, setting: str) -> Any:
 # still carries one is named.
 RETIRED: tuple[tuple[str, str], ...] = (
     ("grid.size", "spacing.grid"),
-    ("grid.snap", "nothing: bp fmt always snaps"),
+    ("grid.snap", "nothing: bp apply --snap always snaps"),
     ("grid.max_resize", "extensions.max_resize"),
     ("canvas.margin", "spacing.margin"),
     ("canvas.gutter", "spacing.gutter"),

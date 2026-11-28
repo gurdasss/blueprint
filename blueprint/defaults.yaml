@@ -64,7 +64,7 @@ layouts:
 #   extensions:
 #     severity: {grid: warning}        # override a rule's baked-in severity (error|warning|off)
 #     decorative_types: [image, shape] # types that may contain visuals; exempt from margin/gutter
-#     max_resize: 0.25                 # bp fmt skips a visual it would resize by more; null: no limit
+#     max_resize: 0.25                 # bp apply --snap skips a visual it would resize by more; null: no limit
 #     typography:                      # further text roles, checked like the core ones
 #       subtitle:   {font: Segoe UI, size: 12}
 #       callout:    {font: Segoe UI Light, size: 32}   # a card's value

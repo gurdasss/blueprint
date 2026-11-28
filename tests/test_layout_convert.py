@@ -1,4 +1,4 @@
-"""`bp layout convert`: fixed-coordinate layouts rewritten as rows, only when exact.
+"""`bp new layout NAME --from FILE`: a fixed-coordinate layout rewritten as rows, only when exact.
 
 The converted file must build the same page the old one did (every region's key and rectangle,
 on the old file's canvas); anything rows can't reproduce is refused, and then nothing is written.
@@ -36,8 +36,9 @@ def _body(text: str) -> str:
     return "".join(ln for ln in text.splitlines(keepends=True) if not ln.startswith("#"))
 
 
-def _convert(*paths: Path, extra: tuple[str, ...] = ()) -> int:
-    return main(["layout", "convert", *map(str, paths), "--guidelines", str(GUIDE), *extra])
+def _convert(path: Path, extra: tuple[str, ...] = ()) -> int:
+    """Rewrite ``path`` in place: NAME is the --from file itself, the one overwrite allowed."""
+    return main(["new", "layout", str(path), "--from", str(path), "--guidelines", str(GUIDE), *extra])
 
 
 @pytest.mark.parametrize("name", sorted(p.stem for p in SHIPPED.glob("*.yaml")))
@@ -92,7 +93,8 @@ def test_the_converted_layout_builds_the_same_page(tmp_path, capsys):
     args = ["apply", str(spec), "--report", str(proj), "--guidelines", str(guide)]
     assert main(args) == 0
     assert "deprecated" in capsys.readouterr().out
-    assert main(["layout", "convert", str(lay), "--guidelines", str(guide)]) == 0
+    house = lay / "house.yaml"
+    assert main(["new", "layout", str(house), "--from", str(house), "--guidelines", str(guide)]) == 0
     capsys.readouterr()
     assert main(args) == 0
     out = capsys.readouterr().out
@@ -116,15 +118,16 @@ def test_what_rows_cannot_reproduce_is_refused_and_nothing_is_written(tmp_path, 
     bad = tmp_path / "bad.yaml"
     bad.write_text("name: bad\ncanvas: {width: 1280, height: 720}\nregions:\n" + "".join(
         f"  - {{role: {r}, x: {x}, y: {y}, w: {w}, h: {h}}}\n" for r, x, y, w, h in regions))
-    good = tmp_path / "good.yaml"
-    good.write_text(fixed_text(layouts.load("one-up", (SHIPPED,), FRAME)).replace("one-up", "good"))
-    before = (bad.read_bytes(), good.read_bytes())
-    assert _convert(tmp_path) == 1
+    before = bad.read_bytes()
+    assert _convert(bad) == 2
     err = capsys.readouterr().err
-    assert "nothing was written" in err
-    import re
+    assert "Nothing was written" in err
     assert re.search(match, err), err
-    assert (bad.read_bytes(), good.read_bytes()) == before
+    assert bad.read_bytes() == before
+    # Under another name, too: nothing is written there either.
+    assert main(["new", "layout", str(tmp_path / "other.yaml"), "--from", str(bad),
+                 "--guidelines", str(GUIDE)]) == 2
+    assert not (tmp_path / "other.yaml").exists()
 
 
 def test_other_spacing_is_given_with_set(tmp_path, capsys):
@@ -133,7 +136,7 @@ def test_other_spacing_is_given_with_set(tmp_path, capsys):
     layout = layouts.load("dashboard-6", (SHIPPED,), Frame(1280, 720, 8, 16, 24))
     path = tmp_path / "dashboard-6.yaml"
     path.write_text(fixed_text(layout))
-    assert _convert(path) == 1
+    assert _convert(path) == 2
     assert "--set spacing.gutter" in capsys.readouterr().err
     assert _convert(path, extra=("--set", "spacing.gutter=24")) == 0
 
@@ -142,20 +145,32 @@ def test_already_rows_dry_run_and_errors(tmp_path, capsys):
     rows = tmp_path / "one-up.yaml"
     shutil.copy(SHIPPED / "one-up.yaml", rows)
     before = rows.read_bytes()
-    assert _convert(rows) == 0
-    assert rows.read_bytes() == before and "already rows" in capsys.readouterr().out
+    assert _convert(rows) == 2
+    assert rows.read_bytes() == before and "already a rows layout" in capsys.readouterr().err
 
     fixed = tmp_path / "two-up.yaml"
     fixed.write_text(fixed_text(layouts.load("two-up", (SHIPPED,), FRAME)))
     before = fixed.read_bytes()
     assert _convert(fixed, extra=("--dry-run",)) == 0
     out = capsys.readouterr().out
-    assert "would become" in out and "height: fill, columns: 2" in out
+    assert "Dry run: nothing was written" in out and "height: fill, columns: 2" in out
     assert fixed.read_bytes() == before
 
-    empty = tmp_path / "empty"
-    empty.mkdir()
-    assert _convert(empty) == 2
+    # A new name never overwrites another file.
+    other = tmp_path / "taken.yaml"
+    other.write_text("keep\n")
+    assert main(["new", "layout", str(other), "--from", str(fixed), "--guidelines", str(GUIDE)]) == 2
+    assert other.read_text() == "keep\n" and "exists; nothing was written" in capsys.readouterr().err
+
+
+def test_from_writes_a_new_name_and_keeps_the_old_file(tmp_path, capsys):
+    fixed = tmp_path / "old.yaml"
+    fixed.write_text(fixed_text(layouts.load("two-up", (SHIPPED,), FRAME)).replace("two-up", "old"))
+    before = fixed.read_bytes()
+    assert main(["new", "layout", str(tmp_path / "fresh.yaml"), "--from", str(fixed),
+                 "--guidelines", str(GUIDE)]) == 0
+    assert fixed.read_bytes() == before
+    assert yaml.safe_load((tmp_path / "fresh.yaml").read_text())["name"] == "fresh"
 
 
 def test_to_rows_says_which_rows_fill():

@@ -96,7 +96,7 @@ if __name__ == "__main__":
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "inputs: guidelines.yaml with the four structural colours (set E)")
 
-    if bp(["theme", "--report", str(dest), "--guidelines", str(dest / "guidelines.yaml"),
+    if bp(["apply", "--theme", "--report", str(dest), "--guidelines", str(dest / "guidelines.yaml"),
            "--replace-theme"]) != 0:
         sys.exit(1)
     git(dest, "add", "-A")

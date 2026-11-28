@@ -8,7 +8,7 @@ from blueprint import guidelines, manifest
 from blueprint.cli import main
 from blueprint.pbir import jsonfmt
 from blueprint.pbir.reader import read_report
-from tests.builders import write
+from tests.builders import snap_args, write
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "examples" / "sales-overview.yaml"
@@ -30,8 +30,20 @@ def _run(*args: str) -> int:
     return main(list(args))
 
 
+def _rebuild(report: Path, dry_run: bool = False):
+    """What every `bp apply` does after writing (the `bp manifest` command is gone)."""
+    from blueprint import guidelines
+    from blueprint.pbir import writer
+    from blueprint.pbir.reader import read_report
+
+    plan = manifest.plan_for(read_report(report), guidelines.load(None, report))
+    if not dry_run:
+        writer.apply(plan)
+    return plan
+
+
 def test_manifest_of_a_hand_built_report(report: Path, capsys):
-    assert _run("manifest", "--report", str(report)) == 0
+    _rebuild(report)
     m = _read(report)
     assert (m["guidelines"], m["generated_at"]) == ({"name": "Blueprint defaults", "version": 1},
                                                     "2026-01-01T00:00:00Z")
@@ -58,25 +70,23 @@ def test_apply_writes_manifest_with_spec_names_layout_and_regions(report: Path):
 
 
 def test_regenerating_unchanged_report_is_a_no_op_even_later(report: Path, capsys, monkeypatch):
-    _run("manifest", "--report", str(report))
+    _rebuild(report)
     before = (report / manifest.FILE).read_bytes()
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1798761600")  # a year later
-    capsys.readouterr()
-    _run("manifest", "--report", str(report))
-    assert "No changes." in capsys.readouterr().out
+    assert _rebuild(report).writes == []
     assert (report / manifest.FILE).read_bytes() == before
 
 
 def test_manifest_follows_the_report_and_dry_run_writes_nothing(report: Path, capsys, monkeypatch):
-    _run("manifest", "--report", str(report))
+    _rebuild(report)
     visual = next((report / "definition/pages").rglob("visual.json"))
     doc = jsonfmt.load(visual)
     write(visual, {**doc, "position": {**doc["position"], "x": 500}})
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1798761600")
     before = (report / manifest.FILE).read_bytes()
-    _run("manifest", "--report", str(report), "--dry-run")
+    assert _rebuild(report, dry_run=True).writes
     assert (report / manifest.FILE).read_bytes() == before
-    _run("manifest", "--report", str(report))
+    _rebuild(report)
     m = _read(report)
     assert m["generated_at"] == "2027-01-01T00:00:00Z"
     assert any(v["position"]["x"] == 500 for p in m["pages"] for v in p["visuals"])
@@ -133,11 +143,11 @@ def test_manifest_build_is_pure(report: Path):
     assert manifest.build(r, rules, "t") == manifest.build(read_report(report), rules, "t")
 
 
-def test_fmt_keeps_an_existing_manifest_current_but_never_creates_one(report: Path, capsys):
-    assert _run("fmt", "--report", str(report)) == 0
+def test_snap_keeps_an_existing_manifest_current_but_never_creates_one(report: Path, capsys):
+    assert _run("apply", "--report", str(report), *snap_args(str(report))) == 0
     assert not (report / manifest.FILE).exists()
-    _run("manifest", "--report", str(report))
-    _run("fmt", "--report", str(report), "--set", "spacing.grid=16")
+    _rebuild(report)
+    _run("apply", "--report", str(report), *snap_args(str(report)), "--set", "spacing.grid=16")
     capsys.readouterr()
     _run("check", "--report", str(report), "--json")
     assert not any("out of date" in n for n in json.loads(capsys.readouterr().out)["notes"])

@@ -3,7 +3,7 @@
 It maps every page and visual to its type, title, position and field bindings, so an agent
 doesn't have to re-derive the report's structure from PBIR on every turn (README "The manifest").
 It is **generated, never hand-edited**, and is built only from the report's current state, so
-``bp manifest`` can always rebuild it. What ``bp apply`` knew at build time (layout, region,
+every ``bp apply`` rebuilds it from disk after writing. What ``bp apply`` knew at build time (layout, region,
 guidelines) is read back from the annotations it left on its pages and visuals.
 
 ``generated_at`` is the only non-deterministic field, and it changes only when the rest of the
@@ -21,6 +21,7 @@ from typing import Any
 from blueprint import __version__
 from blueprint.guidelines import Guidelines
 from blueprint.model import Field, Page, Report, Visual
+from blueprint.plan import FileWrite, Plan
 from blueprint.slots import contracts
 
 FILE = ".blueprint.manifest.json"  # in the .Report folder, next to .blueprint.yaml
@@ -36,7 +37,8 @@ def _refs(fields: list[Field]) -> str | list[str]:
     return refs[0] if len(refs) == 1 else refs
 
 
-def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
+def visual_summary(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
+    """A visual as the manifest lists it (also `bp describe --section pages`)."""
     by_visual_type = {c.visual_type: c for c in contracts(visual_dirs).values()}
     contract = by_visual_type.get(v.visual_type or "") if v.spec_id else None
     role_to_slot = {s.role: name for name, s in contract.slots.items()} if contract else {}
@@ -68,7 +70,7 @@ def _page(p: Page, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
         out["built_with"] = p.guidelines
     out["size"] = None if p.width is None else {"w": _num(p.width), "h": _num(p.height or 0)}
     visuals = sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))
-    out["visuals"] = [_visual(v, visual_dirs) for v in visuals]
+    out["visuals"] = [visual_summary(v, visual_dirs) for v in visuals]
     return out
 
 
@@ -104,3 +106,17 @@ def render(report: Report, rules: Guidelines, previous: bytes | None) -> bytes:
         if isinstance(old, dict) and {**old, "generated_at": None} == {**fresh, "generated_at": None}:
             return dumps({**fresh, "generated_at": old.get("generated_at")})
     return dumps(fresh)
+
+
+def plan_for(report: Report, rules: Guidelines) -> Plan:
+    """The write that brings the manifest up to date with ``report`` (none when it already is)."""
+    target = report.root / FILE
+    previous = target.read_bytes() if target.exists() else None
+    data = render(report, rules, previous)
+    plan = Plan(root=report.root)
+    if data != previous:
+        pages = len(report.pages)
+        visuals = sum(len(p.visuals) for p in report.pages)
+        plan.writes.append(FileWrite(Path(FILE), previous, data,
+                                     (f"manifest: {pages} page(s), {visuals} visual(s)",)))
+    return plan

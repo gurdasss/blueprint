@@ -6,6 +6,31 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
 
 ## Unreleased
 
+**Breaking: four verbs.** `bp` is now `describe` (read), `new` (scaffold), `apply` (write) and
+`check` (verify), plus `bp mcp`, and the MCP server has those four tools instead of ten. One
+command per job had grown into ten commands; each verb now covers a family of related jobs with
+the same few flags, for agents (including local models) and people alike. Each old command is
+refused by name with its replacement (exit 2):
+
+| Before | Now |
+|---|---|
+| `bp init <dir>` | `bp new project <dir>` (the folder is now required: `.` for the current one) |
+| `bp spec new <file>` | `bp new spec <file>` |
+| `bp layout new <name> --row ...` | `bp new layout <name> --row ...` |
+| `bp layout convert <files or folders>` | `bp new layout <name> --from <file>`: one file; give its own name to rewrite it in place |
+| `bp inspect` | `bp describe --section pages`: every page with its visuals' type, region, title, fields and position |
+| `bp theme` | `bp apply --theme` |
+| `bp fmt` | `bp apply --snap PAGE`, repeatable. **Pages are named**: there is no all-pages form, because an agent ran `fmt` unasked and it moved a hand-built page |
+| `bp manifest` | nothing: every `bp apply` with specs rebuilds the manifest |
+
+- `bp apply` does one kind of write per run (specs, `--theme` or `--snap`) and refuses a flag
+  that belongs to another kind (`--take-over` with `--theme`, `--replace-theme` with specs).
+- Over MCP, `--set`, `--visuals` and `--force-schema` are left to the CLI (a lasting override or
+  contract belongs in the guidelines file), and the path note is said once in the instructions:
+  the tool list went from 16,557 to 6,567 bytes, the instructions from 1,926 to 1,418.
+- `check` findings name the new commands: `bp apply --theme`, and `bp apply --snap '<page>'` with
+  the page the finding is on. A stale manifest says to re-run `bp apply` on the page specs.
+
 Tell the agent where Blueprint's work ends. In a hand evaluation of GitHub Copilot
 (`docs/copilot-checklist.md`), every run of two tasks edited files Blueprint owns: to clear
 `bp check`'s findings it resized a hand-built page in its `page.json`, and asked for

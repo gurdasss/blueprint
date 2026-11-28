@@ -6,6 +6,7 @@ import yaml
 from blueprint import guidelines, layouts, spec
 from blueprint.layouts import LayoutError
 from blueprint.model import Rect
+from tests.builders import snap_args
 
 ROOT = Path(__file__).resolve().parent.parent
 LAYOUT = {"name": "two", "canvas": {"width": 1280, "height": 720}, "regions": [
@@ -256,7 +257,7 @@ def test_apply_refuses_a_layout_that_would_fight_fmt(tmp_path: Path, capsys):
     assert "would keep moving its visuals back and forth" in err and "region header#1 is off the 8px grid" in err
 
 
-def test_apply_fmt_apply_converges(tmp_path: Path, capsys):
+def test_apply_snap_apply_converges(tmp_path: Path, capsys):
     import shutil
 
     from blueprint.cli import main
@@ -264,11 +265,12 @@ def test_apply_fmt_apply_converges(tmp_path: Path, capsys):
     args = ["--report", str(tmp_path / "proj"), "--guidelines", str(ROOT / "guidelines" / "example.yaml")]
     spec_path = str(ROOT / "examples" / "sales-overview.yaml")
     assert main(["apply", spec_path, *args]) == 0
-    assert main(["fmt", *args]) == 0
+    snap = ["apply", *args, *snap_args(tmp_path / "proj")]
+    assert main(snap) == 0
     capsys.readouterr()
     assert main(["apply", spec_path, *args]) == 0
     assert "No changes." in capsys.readouterr().out
-    assert main(["fmt", *args]) == 0
+    assert main(snap) == 0
     assert "No changes." in capsys.readouterr().out
 
 
@@ -302,5 +304,5 @@ def test_changing_a_visuals_region_moves_it_on_re_apply(tmp_path: Path, capsys):
 
 
 def test_an_empty_search_path_says_where_layouts_come_from():
-    with pytest.raises(layouts.LayoutError, match="layouts.search_path is empty.*`bp init`"):
+    with pytest.raises(layouts.LayoutError, match="layouts.search_path is empty.*`bp new project`"):
         layouts.find("two-up", ())

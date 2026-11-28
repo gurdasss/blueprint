@@ -31,7 +31,8 @@ import sys
 from pathlib import Path
 
 from blueprint import guidelines, layouts, manifest, spec
-from blueprint.commands import manifest as manifest_cmd
+from blueprint.commands import snap as snap_cmd
+from blueprint.commands import theme as theme_cmd
 from blueprint.grid import EPS
 from blueprint.model import Page, Report, Visual
 from blueprint.pbir import ids, registry, render, semantic, writer
@@ -260,7 +261,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     layout = layouts.load(layout_name, rules.layouts.search_path, layouts.Frame.of(rules))
     clash = layouts.conflicts(layout, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter)
     if clash:
-        raise ApplyError(f"layout {layout.name!r} doesn't fit the guidelines: bp apply and bp fmt "
+        raise ApplyError(f"layout {layout.name!r} doesn't fit the guidelines: bp apply and bp apply --snap "
                          "would keep moving its visuals back and forth, or bp check would flag "
                          "the page it builds. Fix the layout:\n  "
                          + "\n  ".join(clash))
@@ -506,7 +507,38 @@ def _same_page_twice(paths: list[Path]) -> list[str]:
     return problems
 
 
+# One kind of write per run, and each flag only with its kind: three separate plans of the same
+# report can't be pre-flighted together (each would be built against the report before the
+# others' writes), so combining them is refused rather than half-done.
+SPEC_FLAGS = ("take_over", "overwrite_edits", "resize_pages")
+
+
+def _kind(args: argparse.Namespace) -> str:
+    given = [k for k, on in (("specs", bool(args.spec)), ("--theme", args.theme),
+                              ("--snap", bool(args.snap))) if on]
+    if not given:
+        raise ApplyError("nothing to apply: give page spec file(s) or folder(s), --theme (write "
+                         "the guidelines' theme) or --snap PAGE (snap a page's visuals to the "
+                         "grid)")
+    if len(given) > 1:
+        raise ApplyError(f"{' and '.join(given)} in one run: run them one after another "
+                         "(nothing was written)")
+    misplaced = [f"--{f.replace('_', '-')}" for f in SPEC_FLAGS
+                 if getattr(args, f, False) and given[0] != "specs"]
+    if args.replace_theme and given[0] != "--theme":
+        misplaced.append("--replace-theme")
+    if misplaced:
+        raise ApplyError(f"{', '.join(misplaced)} doesn't apply with "
+                         f"{'page specs' if given[0] == 'specs' else given[0]}")
+    return given[0]
+
+
 def run(args: argparse.Namespace) -> int:
+    kind = _kind(args)
+    if kind == "--theme":
+        return theme_cmd.run(args)
+    if kind == "--snap":
+        return snap_cmd.run(args)
     paths = spec_paths(args.spec)
     # Pre-flight: every spec against the report as it is now. Nothing is written unless all pass.
     problems = _same_page_twice(paths)
@@ -543,7 +575,7 @@ def run(args: argparse.Namespace) -> int:
             raise
     # The manifest describes the report after the writes, so it's rebuilt from disk.
     report = read_report(args.report)
-    follow = manifest_cmd.plan_for(report, guidelines.load(
+    follow = manifest.plan_for(report, guidelines.load(
         args.guidelines, report.root, guidelines.overrides_from(getattr(args, "overrides", None)),
         visuals=getattr(args, "visuals", None) or ()))
     writer.apply(follow)

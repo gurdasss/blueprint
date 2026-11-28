@@ -22,7 +22,7 @@ Order Date is the calculated column from probe 14, so the data needs Refresh now
 import sys
 from pathlib import Path
 
-from _probe import git, make_probe
+from _probe import git, make_probe, rebuild_manifest
 from probe_apply_charts import DATE_COLUMN
 from probe_chart_variants import REGION, spec_id
 
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     git(dest, "commit", "-q", "-m", "blueprint: apply specs/line-probe.yaml (verified types)")
 
     print("\n".join(make_candidates(dest / "Fixture.Report")))
-    if bp(["manifest", "--report", str(dest), "--guidelines", guide]) != 0:
+    if rebuild_manifest(str(dest), guide) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m", "probe: change visuals to the candidates")

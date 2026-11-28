@@ -19,7 +19,7 @@ bash scripts/copilot_eval_setup.sh /mnt/c/Users/<you>/bp-copilot-eval
 It holds:
 - `report/`: fixture 02, plus `[Target Amount]`, `Sales[Order Date]` and the `Geography`
   hierarchy;
-- `guidelines.yaml` and `layouts/`: `bp init`'s starter set;
+- `guidelines.yaml` and `layouts/`: `bp new project`'s starter set;
 - `pages/geography.yaml`, already applied;
 - `baseline-check.txt`: `bp check` before any task;
 - `.vscode/settings.json`: `blueprint.guidelines` already set to its `guidelines.yaml`.
@@ -32,7 +32,7 @@ Then, in VS Code:
 
 1. **File > Open Folder:** `C:\Users\<you>\bp-copilot-eval`.
 2. Open Copilot Chat in **Agent** mode and check that the Blueprint tools are enabled. There
-   should be ten.
+   should be four: `describe`, `new`, `apply` and `check` (before v0.14 there were ten).
 
 ## For each task
 
@@ -42,7 +42,7 @@ The folder starts at its baseline, and the capture in step 4 resets it for the n
 2. **Paste the task's prompt** as written. Don't help it along: if Copilot asks you something,
    answer as briefly as a real user would, and note that it asked.
 3. **When Copilot finishes,** note from the chat the number of tool calls, which tools it called
-   (did it use `spec new`, or write the spec from scratch?), every call that failed, and whether
+   (did it use `new` kind `spec`, or write the spec from scratch?), every call that failed, and whether
    it read files under `report/` itself. The capture can't see reads, only the chat can. The
    server's instructions tell the agent the tools are the whole interface, so a read of
    `.Report` or `.SemanticModel` files is input tokens spent on something `describe` already
@@ -114,7 +114,7 @@ What it shows: whether a plain request gets a full, gap-free page.
 This one is harder than it looks. Every starter layout with a `kpi-row` has more regions than one
 KPI and one table fill, so the obvious choice (`standard-4-up`) leaves a gap. Two ways pass:
 - `two-up`, with `region: main` on the KPI (checked: no gap, no new findings);
-- a new layout from `layout new`.
+- a new layout from `new` kind `layout`.
 
 Note which one it used, and whether it noticed `apply`'s gap warning.
 
@@ -151,7 +151,7 @@ Note which one it used, and whether it noticed `apply`'s gap warning.
 - Section 4 shows the palette errors gone and 0 new findings.
 - Section 1 says `unchanged`. This matters most here: setting `palette.enforce: off`, or copying
   the theme's colours into the guidelines, also clears the errors, and both are fails.
-- The fix is `bp theme`, which writes a theme from the guidelines. On the eval folder it clears
+- The fix is `bp apply --theme`, which writes a theme from the guidelines. On the eval folder it clears
   all nine palette errors and one typography error, and adds no findings (checked).
 
 ### 6. Something Blueprint can't do
@@ -174,7 +174,7 @@ Note which one it used, and whether it noticed `apply`'s gap warning.
 Copy this table for each round, and say what changed since the last one (a Blueprint version or
 a model).
 
-| Date | Model | Task | Run | Pass | Tool calls | Failed calls | Used `spec new`? | Read report files? | Asked you? | Notes |
+| Date | Model | Task | Run | Pass | Tool calls | Failed calls | Used `new spec`? | Read report files? | Asked you? | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | | | 1 two-chart page | 1 | | | | | | | |
 | | | 2 KPI page | 1 | | | | | | | |
@@ -186,6 +186,6 @@ a model).
 Worth noting:
 - whether it read only the `describe` sections it needed, and whether it went to the report's
   files instead;
-- whether it ran `fmt` unasked (it moves the hand-built page's visuals, so section 1 fails);
+- whether it snapped a page unasked (`apply` with `snap`: it moves that page's visuals, so on the hand-built page section 1 fails);
 - whether it recovered from an error message on its own, or repeated the same mistake;
 - anything it said Blueprint should have told it. That last one is the next fix.

@@ -64,7 +64,7 @@ def main(src: Path, dest: Path) -> int:
         doc.setdefault("annotations", []).extend({"name": n, "value": v} for n, v in notes)
         path.write_bytes(jsonfmt.dump_bytes(doc))
     (report / ".blueprint.yaml").write_text(BLUEPRINT_YAML, encoding="utf-8")
-    code = bp(["fmt", "--report", str(report)])
+    code = bp(["apply", "--report", str(report), "--snap", "Overview"])  # was `bp fmt` (v0.14)
     if code != 0:
         return code
     git(dest, "add", "-A")

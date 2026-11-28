@@ -1,7 +1,7 @@
 """Report folder on disk -> :mod:`blueprint.model`.
 
 Reading is lenient: anything surprising becomes a warning on the returned Report rather
-than an exception, so ``bp inspect`` works on reports Blueprint can't (yet) write to.
+than an exception, so ``bp describe`` works on reports Blueprint can't (yet) write to.
 Only things that make the folder unreadable raise :class:`ReportFormatError`.
 
 Facts this module relies on are recorded, with evidence, in ``schema.md``.

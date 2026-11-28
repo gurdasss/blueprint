@@ -81,7 +81,7 @@ hand.
 
 - Create pages from a declarative spec
 - Place visuals according to named layouts (`standard-4-up`, `kpi-row-plus-detail`, …)
-- Snap existing visuals to a grid (`bp fmt`; each edge to the nearest grid line)
+- Snap existing visuals to a grid (`bp apply --snap PAGE`; each edge to the nearest grid line)
 - Enforce palette, margins, title placement and page density from a guidelines file
 - Validate a report against guidelines without changing it (`bp check`)
 - Emit a manifest mapping visual IDs to types, pages, titles and field bindings
@@ -108,7 +108,7 @@ the spec; it never writes the PBIR.
 conform is another. The validator is a separate, dumb, deterministic pass. It is also
 available on its own (`bp check`) so it can run in CI over reports Blueprint didn't build.
 
-**3. Idempotent.** `bp fmt` run twice must produce no diff on the second run. This is a
+**3. Idempotent.** `bp apply --snap` run twice must produce no diff on the second run. This is a
 test, not an aspiration — see `tests/test_idempotence.py`.
 
 **4. Never destroy, never silently relocate.** Irreversible or surprising operations are
@@ -134,7 +134,7 @@ pip install blueprint-pbi
 ```
 
 That gives you the `bp` command, the 18 visual contracts and the vendored PBIR schemas.
-Layouts and guidelines are files you write: `bp init` writes a starter set to edit (the
+Layouts and guidelines are files you write: `bp new project` writes a starter set to edit (the
 repository's `template/` and `guidelines/layouts/`, copied into the folder you name).
 
 For agents, add the MCP server (`bp mcp`, see [Commands](#commands)) with
@@ -185,7 +185,7 @@ cp -r fixtures/02-card-and-chart /tmp/demo
 cd /tmp/demo && git init && git add -A && git commit -m "baseline" && cd -
 
 # 2. Look at what's there
-bp inspect --report /tmp/demo/Fixture.Report
+bp describe --report /tmp/demo/Fixture.Report --section pages
 
 # 3. Check it against the example guidelines (expect failures)
 bp check --report /tmp/demo/Fixture.Report --guidelines guidelines/example.yaml
@@ -198,9 +198,9 @@ bp apply examples/sales-overview.yaml \
 # 5. See exactly what changed (a new page, three visuals, pages.json and the manifest)
 cd /tmp/demo && git status --short && cd -
 
-# 6. Align the rest of the report: snap hand-placed visuals, apply the guidelines theme
-bp fmt   --report /tmp/demo/Fixture.Report --guidelines guidelines/example.yaml
-bp theme --report /tmp/demo/Fixture.Report --guidelines guidelines/example.yaml
+# 6. Align the rest of the report: snap the hand-built page, apply the guidelines theme
+bp apply --snap Overview --report /tmp/demo/Fixture.Report --guidelines guidelines/example.yaml
+bp apply --theme         --report /tmp/demo/Fixture.Report --guidelines guidelines/example.yaml
 
 # 7. Check: 0 errors. The two warnings left are judgement calls on the hand-built page
 #    (its 1920x1080 size, and a visual at the page edge), which Blueprint reports but never forces.
@@ -211,55 +211,66 @@ Then open the report in Power BI Desktop and look at it.
 
 ### Commands
 
+Four verbs: read, scaffold, write, verify. Each takes the same few flags, so one command does a
+family of related jobs instead of each job having a command of its own.
+
 | Command | What it does |
 |---|---|
-| `bp init [dir]` | Write a starter set to edit: guidelines with every core key, seven layouts and a page spec. Never overwrites. |
-| `bp inspect` | Print the report's pages, visuals, IDs and positions. Read-only. |
-| `bp check` | Validate against guidelines. Read-only. Non-zero exit on violations. |
-| `bp fmt` | Snap existing visuals to the grid (each edge to the nearest line). Idempotent. |
-| `bp describe` | Everything a spec can use: spec syntax, visual types and slots, layouts and regions, guideline limits, and with `--report`, the model's fields in spec syntax (with each field's type, sort-by column, summarization and format string, and the relationships) and the pages specs built. `--section` keeps only the named parts. Read-only. |
-| `bp apply <spec>...` | Create or update pages from page specs (files or folders of them). All are checked before anything is written. |
-| `bp layout new <name> --row ...` | Write a rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
-| `bp spec new <file.yaml> [--layout NAME]` | Write a page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Never overwrites; prints the skeleton. `bp apply` refuses it until every empty value is filled. |
-| `bp layout convert <file or folder>...` | Rewrite fixed-coordinate layouts as rows layouts, only where the rows reproduce every region exactly on the layout's own canvas. Checks every file first; writes none if any can't be converted. `--dry-run` prints the result. |
-| `bp manifest` | (Re)generate the manifest from the report's current state. |
-| `bp theme` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
-| `bp mcp` | Serve every command above as an MCP tool over stdio, for agents. Needs the optional extra: `pip install "blueprint-pbi[mcp]"`. See below. |
+| `bp describe` | **Read.** Everything a spec can use: spec syntax, visual types and slots, layouts (their roles and suggested types), guideline limits, and with `--report` the model's fields in spec syntax (each field's type, sort-by column, summarization and format string, and the relationships) and every page with its visuals (type, region, title, fields, position). `--section` keeps only the named parts. Read-only. |
+| `bp new project <dir>` | **Scaffold** a starter set to edit: guidelines with every core key, seven layouts and a page spec. |
+| `bp new spec <file.yaml> [--layout NAME]` | A page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Prints the skeleton. `bp apply` refuses it until every empty value is filled. |
+| `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
+| `bp new layout <name> --from <file>` | A fixed-coordinate layout rewritten as rows, only where the rows reproduce every region exactly on the layout's own canvas. Give the file's own name to rewrite it in place. |
+| `bp apply <spec>... --report R` | **Write** pages from page specs (files or folders of them). All are checked before anything is written. Rebuilds the manifest. |
+| `bp apply --theme --report R` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
+| `bp apply --snap PAGE --report R` | Snap the visuals on the named page(s) to the grid (each edge to the nearest line), hand-placed ones included. Idempotent. There is no all-pages form: name each page. |
+| `bp check` | **Verify** against the guidelines. Read-only. Non-zero exit on violations. |
+| `bp mcp` | Serve the four verbs as MCP tools over stdio, for agents. Needs the optional extra: `pip install "blueprint-pbi[mcp]"`. See below. |
 
-`--dry-run` is available on every mutating command and prints the planned file writes
-without performing them. `inspect`, `check` and `describe` take `--json`; `check` also takes `--github`.
+`bp new` never touches a report and never overwrites a file. `bp apply` does one kind of write per
+run (specs, `--theme` or `--snap`) and refuses a flag that belongs to another kind. `--dry-run`
+works on `new` and `apply` and prints the planned writes without performing them. `check` and
+`describe` take `--json`; `check` also takes `--github`.
+
+Commands from before v0.14 are refused with their replacement named: `init` (`new project`),
+`inspect` (`describe --section pages`), `spec new` and `layout new` (`new spec`, `new layout`),
+`layout convert` (`new layout --from`), `theme` (`apply --theme`), `fmt` (`apply --snap`), and
+`manifest` (every `apply` rebuilds it).
 
 Every command that reads guidelines takes **`--set KEY=VALUE`** (layer 4), repeatable: the key is
 a dotted path into the guidelines file and the value is read as YAML, so types survive.
 
 ```bash
 bp check --report ./Sales.Report --set spacing.grid=4 --set page.max_visuals=8
-bp fmt   --report ./Sales.Report --set spacing.grid=16
+bp apply --report ./Sales.Report --snap Overview --set spacing.grid=16
 ```
 
 A key outside the core is refused there as in a file, naming the closest real one
 (`--set spacing.margn=4` → `did you mean margin?`). `--grid` was the earlier, single-key form of
 this and now names its replacement.
 
-**For agents writing specs:** start with `bp init` in an empty folder for a working set of
-guidelines, layouts and a page spec to edit, then run `bp describe --report <report> --json`.
-That's the whole vocabulary in one call: which types, slots, layouts and fields exist, written the
-way a spec uses them. When the output is too large, ask for parts: `--section model` (repeatable;
-`spec`, `guidelines`, `types`, `layouts`, `model`, `pages`). The model section gives every field's
+**For agents writing specs:** start with `bp new project <dir>` for a working set of guidelines,
+layouts and a page spec to edit, then run `bp describe --report <report> --json`. That's the whole
+vocabulary in one call: which types, slots, layouts and fields exist, written the way a spec uses
+them, in compact JSON. Ask only for the parts you need with `--section` (repeatable; `spec`,
+`guidelines`, `types`, `layouts`, `model`, `pages`). The model section gives every field's
 `data_type`, `sort_by` (a month column sorted by its number shows as names), `summarize_by` and
 `format_string`, and the relationships. A property the model doesn't set is an explicit `null`,
-meaning "there is none", never a missing key. `bp apply` reports every problem with its location
-(`visuals[2].slots.value: …`), and says when a spec summarises a column, which is as far as a spec
-goes: year-over-year, % of total, running totals and Top N need a measure in the model.
-`bp check --json` validates the result. A finding about the report's theme says to run
-`bp theme`, since no spec can change a theme.
+meaning "there is none", never a missing key. It also says where a spec ends: a spec binds only
+the fields listed, and a request that needs another (year-over-year, % of total, running totals,
+a month column) needs the model changed in Desktop first. `bp apply` reports every problem with
+its location (`visuals[2].slots.value: …`). `bp check --json` validates the result. Each finding
+ends by saying where its fix is: `bp apply --theme` for the theme, `bp apply --snap <page>` for the
+grid, and for a page no spec built, its author in Power BI Desktop.
 
-**As an MCP server:** `bp mcp` serves the eight commands as MCP tools over stdio
-(`init`, `describe`, `inspect`, `check`, `apply`, `fmt`, `theme`, `manifest`). Each tool takes the
-command's flags as parameters, named after them (`dry_run`, `overwrite_edits`, `overrides` for
-`--set`), runs the command and returns `{exit_code, stdout, stderr, argv}`: exactly what the CLI
-prints, so exit 1 from `check` is a result (findings), while exit 2 comes back as a tool error
-with the CLI's message. `--json` is always on; `--github` (CI annotations) is not offered.
+**As an MCP server:** `bp mcp` serves the four verbs as MCP tools over stdio (`describe`, `new`,
+`apply`, `check`). Each tool takes the command's flags as parameters, named after them (`dry_run`,
+`overwrite_edits`, `snap`), runs the command and returns `{exit_code, stdout, stderr, argv}`:
+exactly what the CLI prints, so exit 1 from `check` is a result (findings), while exit 2 comes back
+as a tool error with the CLI's message. `--json` is always on. Left to the CLI: `--github` (CI
+annotations), `--set` and `--visuals` (a lasting override or contract belongs in the guidelines
+file) and `--force-schema` (a person's call). The server's instructions tell the agent the tools
+are the whole interface: the report's own files aren't for reading or editing by hand.
 Specs are file paths: a spec's identity is its file name, so pass the same file to update the
 page it built. The server's working directory is wherever the client starts it, so pass
 absolute paths (relative ones are made absolute against it, and the result's `argv` shows
@@ -441,7 +452,7 @@ extensions:
 
 `--visuals` is for trying a type in one run. A report that **keeps** visuals of your own type
 should opt in through its guidelines (or its own `.blueprint.yaml`), because the manifest is
-built from the contracts: a later `bp fmt` or `bp manifest` without the opt-in rewrites those
+built from the contracts: a later `bp apply` (any kind) without the opt-in rewrites those
 entries with the PBIR type and raw query roles instead of the spec type and slot names.
 
 Every core type takes its own options, e.g.:
@@ -551,13 +562,13 @@ Regions are numbered by role, top to bottom and left to right (`main#1`, `main#2
 
 A row may also say which visual it suggests: `visual: table` for every column, or
 `visual: [line, column]` with one per column. Placement never reads it, so a spec can still put
-any visual there; `bp spec new` uses it to write a page skeleton, so a writer (usually an LLM
+any visual there; `bp new spec` uses it to write a page skeleton, so a writer (usually an LLM
 agent) fills in fields instead of composing a spec from the syntax reference:
 
 ```bash
-bp layout new trend-detail --guidelines guidelines.yaml \
+bp new layout trend-detail --guidelines guidelines.yaml \
    --row header:64 --row kpi-row:160x4:kpi,kpi,card,card --row main:fillx2:line,column
-bp spec new pages/sales-trend.yaml --layout trend-detail --guidelines guidelines.yaml
+bp new spec pages/sales-trend.yaml --layout trend-detail --guidelines guidelines.yaml
 ```
 
 ```text
@@ -599,11 +610,11 @@ suggestions.
 
 The older form, a `canvas:` and a list of `regions:` with every `x`, `y`, `w` and `h` stated, still
 loads, so pages built from it keep working. It is **deprecated**: it fits one canvas and one set of
-spacing guidelines, so `bp apply` warns each time it uses one. `bp layout convert` rewrites such
-files as rows:
+spacing guidelines, so `bp apply` warns each time it uses one. `bp new layout --from` rewrites
+one as rows (give the file's own name to rewrite it in place):
 
 ```bash
-bp layout convert layouts/ --guidelines guidelines.yaml --dry-run   # then without --dry-run
+bp new layout layouts/house.yaml --from layouts/house.yaml --guidelines guidelines.yaml --dry-run
 ```
 
 A file is converted only when the rows reproduce every region exactly (key and rectangle) on its
@@ -611,7 +622,7 @@ own canvas, with the guidelines' grid, margin and gutter, so a page built from i
 Of the rows that do, the most rows become `fill`, then the tallest: the main area follows the
 canvas, while a header and a KPI row keep their pixels. A layout that rows can't reproduce
 (unequal columns, a region spanning rows, gaps the rows rule doesn't give) is refused, and the
-message names the first region that would move. If any file is refused, none is written. The
+message names the first region that would move, and nothing is written. The
 leading comments are kept as written.
 
 Visuals fill regions in that order. Each visual takes the next free region of its
@@ -715,7 +726,7 @@ layouts:
 The core file is small on purpose: `version`, `name`, `canvas` (width and height), `spacing`
 (`grid`, `margin`, `gutter`), `page`, `palette`, `typography` (`page_title`, `visual_title`,
 `body`) and `layouts`. Rule severities are fixed in code. `palette` also takes optional sentiment
-colours, `good`, `neutral` and `bad` (hex): `bp theme` writes them as the theme's own keys, a KPI
+colours, `good`, `neutral` and `bad` (hex): `bp apply --theme` writes them as the theme's own keys, a KPI
 draws `good` at or above its goal and `bad` below it (probes 42, 43; no probe has yet seen what
 draws `neutral`), and `bp check` compares them with the theme. Divergent colours `minimum`,
 `center` and `maximum` are written the same way: Desktop starts every new conditional-format
@@ -731,7 +742,7 @@ is opt-in under `extensions:`:
 extensions:
   severity: { grid: warning }          # override a rule's severity: error | warning | off
   decorative_types: [image, shape]     # may contain visuals; exempt from margin and gutter
-  max_resize: 0.25                     # bp fmt skips a visual it would resize by more
+  max_resize: 0.25                     # bp apply --snap skips a visual it would resize by more
   typography:                          # further text roles, checked like the core ones
     subtitle:   { font: Segoe UI, size: 12 }
     callout:    { font: Segoe UI Light, size: 32 }
@@ -743,7 +754,7 @@ extensions:
 **Upgrading from v0.5.x.** The old keys are refused, never ignored, and the error names the
 replacement: `grid.size` is `spacing.grid`; `canvas.margin` and `canvas.gutter` are
 `spacing.margin` and `spacing.gutter`; `grid.max_resize`, `check.severity` and
-`check.decorative_types` moved under `extensions`; `grid.snap` is gone (`bp fmt` always snaps);
+`check.decorative_types` moved under `extensions`; `grid.snap` is gone (`bp apply --snap` always snaps);
 typography roles `header`, `title` and `textbox` are `page_title`, `visual_title` and `body`;
 `subtitle`, `callout` and `card_label` moved to `extensions.typography`. The `bold` setting is
 gone: a weight is part of the face name (`Segoe UI Semibold`). The one check this drops is a
@@ -767,7 +778,7 @@ textbox run's own `fontWeight`.
 `.blueprint.manifest.json` (in the `.Report` folder, next to `.blueprint.yaml`) is the handoff
 artifact between the layout half of the stack and the semantic-model half. Without it, an agent
 has to re-derive the report structure by reading PBIR on every turn. `bp apply` rewrites it after
-every change, and `bp manifest` rebuilds it from the report at any time.
+every change, rebuilt from the report as it is on disk.
 
 ```json
 {
@@ -834,7 +845,7 @@ blueprint/
 │   │
 │   ├── commands/               # init, inspect, check, fmt, apply, describe, manifest, theme,
 │   │                           # and mcp_server.py (bp mcp: each command as an MCP tool)
-│   ├── starter/                # what `bp init` copies out: template/ + guidelines/layouts/
+│   ├── starter/                # what `bp new project` copies out: template/ + guidelines/layouts/
 │   │
 │   ├── pbir/                   # everything that knows the on-disk format
 │   │   ├── reader.py           # report dir -> in-memory model
@@ -1015,7 +1026,7 @@ Policy:
 ## Roadmap
 
 **v0.1 — read and align.** No generation at all.
-`bp inspect` and `bp fmt` on existing reports: snap to grid, normalise sizes. Idempotence
+`bp inspect` and `bp fmt` (now `bp describe --section pages` and `bp apply --snap`) on existing reports: snap to grid, normalise sizes. Idempotence
 test passing. This version de-risks everything else — if reading PBIR, changing a position,
 writing it back and reloading in Desktop doesn't work cleanly, nothing above it matters.
 
@@ -1080,7 +1091,7 @@ somebody gave up on. Until one of those arrives, adding surface would widen the 
 nobody has used.
 
 **Later, in no particular order.** Bookmarks. Relative layout positioning. A `bp new` scaffold.
-Theme file generation (done: `bp theme`). CI action for `bp check` (done: [In CI](#in-ci)).
+Theme file generation (done: `bp apply --theme`). CI action for `bp check` (done: [In CI](#in-ci)).
 
 **Deliberately unscheduled:** an interactive wizard. The declarative spec is the primary
 interface; a prompt-driven shell on top is a convenience, and conveniences come after the

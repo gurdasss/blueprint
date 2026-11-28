@@ -25,7 +25,7 @@
 # search path with its region counts — check that before writing a new
 # one. Write your own when none has the regions you need:
 #
-#   bp layout new my-layout --row header:64 --row kpi-row:160x4 \
+#   bp new layout my-layout --row header:64 --row kpi-row:160x4 \
 #                           --row main:fillx2:line,column
 #
 # writes it into the search path under the right name, and refuses it
@@ -74,7 +74,7 @@ name: standard-dashboard
 #            rounded up to the grid if it isn't a multiple of it), or
 #            `fill` to share what the other rows leave.
 #   columns  How many equal regions the row splits into (default 1).
-#   visual   Optional: the visual type `bp spec new` writes there when
+#   visual   Optional: the visual type `bp new spec` writes there when
 #            it scaffolds a page from this layout — one type for the
 #            row, or a list with one per column. Only a starting
 #            point: a page spec may put any visual of the role there.

@@ -76,7 +76,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 # scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
-from _probe import git, make_probe
+from _probe import git, make_probe, rebuild_manifest
 
 from blueprint.cli import main as bp
 from blueprint.pbir import jsonfmt
@@ -213,7 +213,7 @@ if __name__ == "__main__":
         "blueprint: apply specs/ (matrix and slicer on a column, column chart on the hierarchy)")
 
     print("\n".join(patch_hierarchy(dest / "Fixture.Report")))
-    if bp(["manifest", "--report", str(dest), "--guidelines", str(GUIDE)]) != 0:
+    if rebuild_manifest(str(dest), str(GUIDE)) != 0:
         sys.exit(1)
     git(dest, "add", "-A")
     git(dest, "commit", "-q", "-m",

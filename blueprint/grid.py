@@ -94,15 +94,17 @@ def resize_ratio(before: Rect, after: Rect) -> float:
                abs(after.height - before.height) / before.height if before.height else math.inf)
 
 
-def snap_report(report: Report, grid: int, max_resize: float | None = None) -> SnapResult:
-    """Snap every eligible visual in place and report what was skipped and why.
+def snap_report(report: Report, grid: int, max_resize: float | None = None,
+                pages: list[Page] | None = None) -> SnapResult:
+    """Snap every eligible visual in place and report what was skipped and why. ``pages``: only
+    these (``bp apply --snap`` names them, so a hand-built page is never swept up unasked).
 
     ``max_resize``: when snapping would change a visual's width or height by more than this
     fraction, the visual is left alone with a warning (coarse grids badly distort small
     visuals; refusing beats surprising). ``None`` disables the limit.
     """
     result = SnapResult()
-    for page in report.pages:
+    for page in report.pages if pages is None else pages:
         _snap_page(page, grid, max_resize, result)
     return result
 

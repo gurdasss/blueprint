@@ -54,7 +54,7 @@ five live here rather than in the core file — they are knobs, not contracts):
 extensions:
   severity: {grid: warning}         # override a rule's baked-in severity
   decorative_types: [image, shape]  # may contain visuals; exempt from margin/gutter
-  max_resize: 0.25                  # bp fmt skips a bigger resize; null: no limit
+  max_resize: 0.25                  # bp apply --snap skips a bigger resize; null: no limit
   typography:                       # text roles beyond the core three
     subtitle:   {font: Segoe UI, size: 12}
     callout:    {font: Segoe UI Light, size: 32}   # a card's value (probe 07)
