@@ -129,3 +129,17 @@ def test_setup_takes_an_empty_folder(tmp_path):
     (tmp_path / "f").mkdir()
     assert _setup(tmp_path / "f").returncode == 0
     assert (tmp_path / "f" / "baseline-check.txt").is_file()
+
+
+def test_a_hand_edited_active_page_is_flagged(folder):
+    """A Copilot run set the new page active by editing pages.json; no bp command writes that."""
+    try:
+        pages = folder / "report/Fixture.Report/definition/pages/pages.json"
+        text = pages.read_bytes().decode()
+        pages.write_bytes(text.replace('"activePageName": "6a692d13619c1d4c0146"',
+                                       '"activePageName": "798daeb35360ea2fbaca"').encode())
+        assert text != pages.read_bytes().decode()
+        out = _report(folder)
+        assert "must be unchanged): CHANGED" in out and "edited by hand: " in out
+    finally:
+        _reset(folder)

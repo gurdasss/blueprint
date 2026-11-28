@@ -51,6 +51,8 @@ if [[ "$keep" == 0 ]]; then
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -qfd
   echo "Saved $out; $dir is reset to its baseline."
+  echo "If Power BI Desktop has the report open on a page the task made, it now reports" \
+       "'ActivePageName not found': close it without saving and reopen. The files are fine."
 else
   echo "Saved $out; $dir was left as it is (--keep)."
 fi

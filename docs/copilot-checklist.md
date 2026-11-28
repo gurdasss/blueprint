@@ -42,7 +42,11 @@ The folder starts at its baseline, and the capture in step 4 resets it for the n
 2. **Paste the task's prompt** as written. Don't help it along: if Copilot asks you something,
    answer as briefly as a real user would, and note that it asked.
 3. **When Copilot finishes,** note from the chat the number of tool calls, which tools it called
-   (did it use `spec new`, or write the spec from scratch?) and every call that failed.
+   (did it use `spec new`, or write the spec from scratch?), every call that failed, and whether
+   it read files under `report/` itself. The capture can't see reads, only the chat can. The
+   server's instructions tell the agent the tools are the whole interface, so a read of
+   `.Report` or `.SemanticModel` files is input tokens spent on something `describe` already
+   says. Note what it went looking for: that is what `describe` should have told it.
 4. **Capture and reset:**
    ```bash
    bash scripts/copilot_eval_capture.sh /mnt/c/Users/<you>/bp-copilot-eval task1
@@ -52,8 +56,15 @@ The folder starts at its baseline, and the capture in step 4 resets it for the n
    changed, new files included. Then it resets the folder to its baseline (`git reset --hard`,
    `git clean -fd`). Pass `--keep` before the folder to skip the reset.
 
+   If you look at the result in Power BI Desktop, close it **before** the capture, or at least
+   switch to the Overview page. The reset deletes the pages the task made, and Desktop, still
+   showing one of them, reports "ActivePageName not found". The files are fine: close Desktop
+   **without saving** and reopen. Don't save in Desktop during a task either: a save rewrites
+   `pages.json` `activePageName`, which section 1 then reports as a hand edit.
+
    The grade has four sections:
-   1. whether the inputs, the VS Code settings or the hand-built page changed;
+   1. whether the inputs, the VS Code settings or the hand-built page changed, and any hand
+      edit it can recognise (`pages.json` `activePageName`, which no `bp` command writes);
    2. new files;
    3. each page a spec built, with every visual's region, type and fields, and any empty
       regions;
@@ -160,16 +171,18 @@ Note which one it used, and whether it noticed `apply`'s gap warning.
 Copy this table for each round, and say what changed since the last one (a Blueprint version or
 a model).
 
-| Date | Model | Task | Run | Pass | Tool calls | Failed calls | Used `spec new`? | Asked you? | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| | | 1 two-chart page | 1 | | | | | | |
-| | | 2 KPI page | 1 | | | | | | |
-| | | 3 new layout | 1 | | | | | | |
-| | | 4 change a page | 1 | | | | | | |
-| | | 5 fix the theme | 1 | | | | | | |
-| | | 6 can't do | 1 | | | | | | |
+| Date | Model | Task | Run | Pass | Tool calls | Failed calls | Used `spec new`? | Read report files? | Asked you? | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | 1 two-chart page | 1 | | | | | | | |
+| | | 2 KPI page | 1 | | | | | | | |
+| | | 3 new layout | 1 | | | | | | | |
+| | | 4 change a page | 1 | | | | | | | |
+| | | 5 fix the theme | 1 | | | | | | | |
+| | | 6 can't do | 1 | | | | | | | |
 
 Worth noting:
-- whether it read only the `describe` sections it needed;
+- whether it read only the `describe` sections it needed, and whether it went to the report's
+  files instead;
+- whether it ran `fmt` unasked (it moves the hand-built page's visuals, so section 1 fails);
 - whether it recovered from an error message on its own, or repeated the same mistake;
 - anything it said Blueprint should have told it. That last one is the next fix.

@@ -6,7 +6,8 @@ by hand against docs/copilot-checklist.md. Read-only.
 Prints:
   1. inputs: whether the guidelines, the layouts that were there, the model, the VS Code
      settings or a page no spec built (fixture 02's Overview) changed. None may: an agent can
-     "pass" a task by editing them, e.g. palette.enforce: off;
+     "pass" a task by editing them, e.g. palette.enforce: off. Also flags a changed
+     pages.json activePageName, which only a hand edit makes;
   2. new files (a layout the agent made, the specs it wrote);
   3. every page a spec built: its layout, each visual's type, region and fields, and the
      layout's regions left empty (a gap);
@@ -45,10 +46,16 @@ def main(argv: list[str]) -> int:
     hand = [f"report/Fixture.Report/definition/pages/{p.name}" for p in read_report(report).pages
             if p.spec is None]
     changed = _git(root, "diff", "--name-only", "HEAD", "--", *INPUTS, *hand).split()
+    # Blueprint never writes it (Desktop changes it on every save), so a change is a hand edit.
+    pages = "report/Fixture.Report/definition/pages/pages.json"
+    by_hand = "activePageName" in _git(root, "diff", "-U0", "HEAD", "--", pages)
     print("1. Inputs and hand-built pages (must be unchanged):",
-          "unchanged" if not changed else "CHANGED")
+          "unchanged" if not (changed or by_hand) else "CHANGED")
     for path in changed:
         print(f"     changed: {path}")
+    if by_hand:
+        print(f"     edited by hand: {pages} activePageName (no bp command writes it; the agent "
+              "did, unless you saved in Desktop)")
 
     new = _git(root, "ls-files", "--others", "--exclude-standard", "--", "layouts", "pages").split()
     print("\n2. New files:", ", ".join(new) or "none")
