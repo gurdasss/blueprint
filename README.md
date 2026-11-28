@@ -231,11 +231,6 @@ run (specs, `--theme` or `--snap`) and refuses a flag that belongs to another ki
 works on `new` and `apply` and prints the planned writes without performing them. `check` and
 `describe` take `--json`; `check` also takes `--github`.
 
-Commands from before v0.14 are refused with their replacement named: `init` (`new project`),
-`inspect` (`describe --section pages`), `spec new` and `layout new` (`new spec`, `new layout`),
-`theme` (`apply --theme`), `fmt` (`apply --snap`), and
-`manifest` (every `apply` rebuilds it).
-
 Every command that reads guidelines takes **`--set KEY=VALUE`** (layer 4), repeatable: the key is
 a dotted path into the guidelines file and the value is read as YAML, so types survive.
 
@@ -1007,7 +1002,7 @@ Policy:
 ## Roadmap
 
 **v0.1 — read and align.** No generation at all.
-`bp inspect` and `bp fmt` (now `bp describe --section pages` and `bp apply --snap`) on existing reports: snap to grid, normalise sizes. Idempotence
+Reading existing reports and snapping them to the grid (today `bp describe --section pages` and `bp apply --snap`): snap to grid, normalise sizes. Idempotence
 test passing. This version de-risks everything else — if reading PBIR, changing a position,
 writing it back and reloading in Desktop doesn't work cleanly, nothing above it matters.
 

@@ -94,7 +94,7 @@ for s in "${SPECS[@]}"; do
   out=$(bp apply "examples/demo/$s.yaml" --report "$R")
   [[ "$out" == "No changes."* ]] || { echo "apply $s changed something:"; echo "$out"; exit 1; }
 done
-# Every page that exists (the old `bp fmt` swept them all; with SPEC_PAGES_ONLY there is no Overview).
+# Every page that exists, by id (with SPEC_PAGES_ONLY there is no Overview).
 snap_all=$(python -c 'import sys; from pathlib import Path; from blueprint.pbir.reader import read_report
 print(" ".join(f"--snap {p.name}" for p in read_report(Path(sys.argv[1])).pages))' "$R")
 for kind in "$snap_all" "--theme"; do

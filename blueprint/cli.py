@@ -140,24 +140,7 @@ def _run_mcp(args: argparse.Namespace) -> int:
     return mcp_server.run(args)
 
 
-# Commands the four verbs replaced (v0.14), refused by name with what to run instead, never
-# silently aliased: an agent or a script must learn the new command, not keep the old one alive.
-RETIRED = {
-    "init": "bp new project <dir>",
-    "inspect": "bp describe --report <report> --section pages",
-    "manifest": "nothing: every bp apply rebuilds the manifest",
-    "theme": "bp apply --theme --report <report>",
-    "fmt": "bp apply --snap <page> --report <report> (name each page to snap)",
-    "layout": "bp new layout <name> --row ...",
-    "spec": "bp new spec <file> --layout <name>",
-}
-
-
 def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] in RETIRED:
-        print(f"bp: error: `bp {argv[0]}` was replaced; use {RETIRED[argv[0]]}", file=sys.stderr)
-        return 2
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)

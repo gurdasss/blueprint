@@ -1,8 +1,5 @@
-"""The four verbs (describe, new, apply, check) and the commands they replaced.
-
-A retired command is refused by name with its replacement (as a retired guidelines key is),
-and no text Blueprint shows names a command that doesn't exist: agents follow hints, and a stale
-one sends them to a refusal."""
+"""The four verbs (describe, new, apply, check), and no text Blueprint shows naming a command
+that doesn't exist: agents follow hints, and a stale one sends them to an error."""
 
 from __future__ import annotations
 
@@ -11,11 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from blueprint.cli import RETIRED, build_parser, main
+from blueprint.cli import build_parser, main
 
 ROOT = Path(__file__).resolve().parent.parent
 VERBS = {"describe", "new", "apply", "check", "mcp"}
-# Where a `bp <word>` may name a retired command: the refusal table itself, and history.
+# The commands before v0.14's four verbs: no shipped text may send anyone to them.
+GONE = {"init", "inspect", "manifest", "theme", "fmt", "layout", "spec"}
+# Where a `bp <word>` may name one: history.
 HISTORY = {"blueprint/pbir/schema.md"}  # probe records: what each command did when it ran
 
 
@@ -28,13 +27,10 @@ def test_the_cli_is_four_verbs_and_the_server():
     assert _subcommands() == VERBS
 
 
-@pytest.mark.parametrize("old", sorted(RETIRED))
-def test_a_retired_command_is_refused_with_its_replacement(old, capsys):
-    assert main([old, "--report", "x"]) == 2
-    err = capsys.readouterr().err
-    assert f"`bp {old}` was replaced; use " in err
-    named = re.findall(r"\bbp ([a-z]+)", RETIRED[old])
-    assert named and set(named) <= VERBS, RETIRED[old]
+def test_a_command_that_is_gone_is_an_ordinary_usage_error(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["fmt", "--report", "x"])
+    assert exc.value.code == 2 and "invalid choice: 'fmt'" in capsys.readouterr().err
 
 
 def _shipped_text() -> list[Path]:
@@ -47,14 +43,12 @@ def _shipped_text() -> list[Path]:
 
 
 def test_no_shipped_text_names_a_command_that_is_gone():
-    """`bp <word>` in code, hints, templates and docs is one of the verbs, except in a sentence
-    that says what replaced it."""
+    """`bp <word>` in code, hints, templates and docs is one of the verbs."""
     stale = []
     for f in _shipped_text():
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             for word in re.findall(r"\bbp ([a-z][a-z-]*)", line):
-                if word in RETIRED and not re.search(r"replaced|now `bp|old `bp|before v0\.14|"
-                                                     r"\(now ", line):
+                if word in GONE:
                     stale.append(f"{f.relative_to(ROOT)}:{n}: bp {word}")
     assert stale == []
 

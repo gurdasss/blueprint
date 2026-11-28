@@ -18,6 +18,9 @@ only for older files and commands is removed rather than carried.
   old typography role names) are no longer answered with their replacement: they are unknown
   keys like any other, refused with the keys allowed there and the closest one named. The hidden
   `--grid` flag is gone (`--set spacing.grid=8`).
+- **The commands before 0.14** (`init`, `inspect`, `manifest`, `theme`, `fmt`, `layout`, `spec`)
+  are no longer answered with their replacement: they are argparse's `invalid choice`, which
+  lists the four verbs.
 
 ## v0.14.2 (2026-11-28)
 

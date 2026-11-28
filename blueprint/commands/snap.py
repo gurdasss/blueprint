@@ -1,7 +1,7 @@
 """`bp apply --snap PAGE`: snap the visuals on the named pages to the grid. Idempotent.
 
-Only the pages named: a Copilot eval ran the old `bp fmt` unasked and it moved the visuals of a
-hand-built page, because it swept every page. Snapping a hand-placed visual is still allowed, when
+Only the pages named: in a Copilot eval, an agent snapped every page unasked and moved the
+visuals of a hand-built page. Snapping a hand-placed visual is still allowed, when
 someone names its page.
 """
 
