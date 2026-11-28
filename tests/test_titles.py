@@ -18,7 +18,8 @@ LAYOUTS = ROOT / "guidelines" / "layouts"
 def _setup(tmp_path: Path, page_rules: str) -> tuple[Path, Path]:
     shutil.copytree(ROOT / "fixtures" / "02-card-and-chart", tmp_path / "proj")
     g = tmp_path / "g.yaml"
-    g.write_text(f"page: {page_rules}\nlayouts: {{search_path: ['{LAYOUTS}']}}\n")
+    g.write_text(f"canvas: {{width: 1280, height: 720}}\npage: {page_rules}\n"
+                 f"layouts: {{search_path: ['{LAYOUTS}']}}\n")
     return tmp_path / "proj", g
 
 

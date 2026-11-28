@@ -55,7 +55,7 @@ def test_the_written_starter_set_works_together(tmp_path: Path):
     names = sorted(p.stem for p in (tmp_path / "layouts").glob("*.yaml"))
     assert len(names) == 7 and g.layouts.default in names
     for name in names:
-        layout = layouts.load(name, g.layouts.search_path)
+        layout = layouts.load(name, g.layouts.search_path, layouts.Frame.of(g))
         assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height), name
         assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == [], name
     spec_layout = next(line.split(":", 1)[1].strip() for line in

@@ -26,7 +26,7 @@ def test_example_layout_and_spec_place_in_declaration_order(monkeypatch, tmp_pat
     monkeypatch.chdir(tmp_path)  # search_path must not depend on the current directory
     g = guidelines.load(ROOT / "guidelines" / "example.yaml")
     s = spec.load(ROOT / "examples" / "sales-overview.yaml")
-    placed = layouts.place(s, layouts.load(s.layout, g.layouts.search_path))
+    placed = layouts.place(s, layouts.load(s.layout, g.layouts.search_path, layouts.Frame.of(g)))
     assert [(p.visual.type, p.region.role, p.region.rect.x) for p in placed] == [
         ("header", "header", 16), ("card", "main", 16), ("column", "main", 648)]
 
@@ -56,7 +56,7 @@ SHIPPED = sorted(p.stem for p in (ROOT / "guidelines" / "layouts").glob("*.yaml"
 @pytest.mark.parametrize("name", SHIPPED)
 def test_shipped_layouts_fit_the_example_guidelines(name):
     g = guidelines.load(ROOT / "guidelines" / "example.yaml")
-    layout = layouts.load(name, g.layouts.search_path)
+    layout = layouts.load(name, g.layouts.search_path, layouts.Frame.of(g))
     assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height)
     assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
     assert sum(r.role == "header" for r in layout.regions) == 1
@@ -67,7 +67,7 @@ def test_the_shipped_template_layout_fits_the_template_guidelines():
     starts from: the layout must parse and break none of the guidelines it ships beside."""
     g = guidelines.load(ROOT / "template" / "guidelines.template.yaml")
     data = yaml.safe_load((ROOT / "template" / "layout.template.yaml").read_text())
-    layout = layouts.parse(data, "layout.template.yaml", "standard-dashboard")
+    layout = layouts.parse(data, "layout.template.yaml", "standard-dashboard", layouts.Frame.of(g))
     assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height)
     assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
     assert [r.key for r in layout.regions] == [
@@ -84,7 +84,7 @@ def test_the_three_shipped_templates_fit_each_other():
     page = spec.parse(yaml.safe_load((ROOT / "template" / "page.template.yaml").read_text(
         encoding="utf-8")), "page.template.yaml")
     layout = layouts.parse(yaml.safe_load((ROOT / "template" / "layout.template.yaml").read_text()),
-                           "layout.template.yaml", "standard-dashboard")
+                           "layout.template.yaml", "standard-dashboard", layouts.Frame.of(g))
     assert page.layout == layout.name, "the page template must name the layout template"
     placements = layouts.place(page, layout)
     assert [(p.visual.type, p.region.key) for p in placements] == [
@@ -101,7 +101,7 @@ def test_no_shipped_layout_has_a_cramped_kpi_row(name):
     """Every shipped KPI row is 160px, and the reason was a comment in six layout files until
     layouts.KPI_ROW_MIN_HEIGHT held it."""
     g = guidelines.load(ROOT / "guidelines" / "example.yaml")
-    assert layouts.cramped(layouts.load(name, g.layouts.search_path)) == []
+    assert layouts.cramped(layouts.load(name, g.layouts.search_path, layouts.Frame.of(g))) == []
 
 
 def test_a_short_kpi_row_warns_but_is_not_refused():
@@ -144,7 +144,7 @@ def test_copying_the_layout_template_the_way_the_readme_says_works(tmp_path):
     g = guidelines.load(tmp_path / "my-guidelines.yaml")
     assert g.layouts.search_path == (tmp_path / "layouts",), "search_path anchors to its own file"
     assert g.layouts.default == "standard-dashboard"
-    layout = layouts.load(g.layouts.default, g.layouts.search_path)
+    layout = layouts.load(g.layouts.default, g.layouts.search_path, layouts.Frame.of(g))
     assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
 
     # Under its own name it is not found, which is the error the README warns about.

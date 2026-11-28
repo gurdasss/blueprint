@@ -20,7 +20,8 @@ name: "<Client> Reporting Standard"
 
 # ── Canvas ───────────────────────────────────────────────────────────
 # Fixed page dimensions in pixels. Every page in the report must match.
-# Power BI default is 1280×720; widescreen is 1920×1080.
+# Every layout takes this size: change it and the layouts follow, with
+# no layout file to edit. A new page in Desktop is 1920×1080 by default.
 
 canvas:
   width: 1280

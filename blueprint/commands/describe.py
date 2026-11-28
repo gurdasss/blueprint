@@ -154,7 +154,7 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
     for name in layouts.available(rules.layouts.search_path):
         entry: dict[str, Any] = {"default": name == rules.layouts.default}
         try:
-            layout = layouts.load(name, rules.layouts.search_path)
+            layout = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
         except layouts.LayoutError as exc:
             out[name] = {**entry, "usable": False, "problems": [str(exc)]}
             continue
@@ -164,6 +164,8 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
         for r in layout.regions:
             roles[r.role] = roles.get(r.role, 0) + 1
         out[name] = {**entry, "usable": not problems, "problems": problems,
+                     "form": "rows" if layout.rows else "fixed (deprecated)",
+                     "notes": list(layout.notes),
                      "canvas": [layout.width, layout.height], "roles": roles,
                      "regions": [{"key": r.key, "role": r.role, "x": r.rect.x, "y": r.rect.y,
                                   "w": r.rect.width, "h": r.rect.height} for r in layout.regions]}
@@ -311,8 +313,10 @@ def _text_layouts(lays: dict[str, Any]) -> list[str]:
             continue
         roles = ", ".join(f"{n} {r}" for r, n in lay["roles"].items())
         w, h = lay["canvas"]
-        lines.append(f"  {name}{flag}: {w}x{h}; {roles}")
+        form = "" if lay["form"] == "rows" else f" [{lay['form']}]"
+        lines.append(f"  {name}{flag}: {w}x{h}; {roles}{form}")
         lines += [f"    unusable with these guidelines: {p}" for p in lay["problems"]]
+        lines += [f"    note: {n}" for n in lay["notes"]]
     lines.append("")
     return lines
 

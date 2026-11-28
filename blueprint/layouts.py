@@ -1,12 +1,33 @@
 """Named layouts (data, not code) and placing a page spec's visuals into their regions.
 
-A layout is ``<search path>/<name>.yaml``:
+A layout is ``<search path>/<name>.yaml``, written as rows:
 
-    name: standard-4-up
-    canvas: { width: 1280, height: 720 }
-    regions:
-      - { role: header, x: 16, y: 16, w: 1248, h: 64 }
-      - { role: main,   x: 16, y: 232, w: 616, h: 472 }
+    name: dashboard-6
+    rows:
+      - { role: header,  height: 64 }
+      - { role: kpi-row, height: 160, columns: 3 }
+      - { role: main,    height: fill, columns: 3 }
+
+A layout says only its structure; the guidelines give it pixels (:func:`resolve`): the canvas
+from ``canvas``, and the margin, gaps and grid from ``spacing``. Change the canvas or the
+spacing and every layout follows, with no file to edit. The rules are fixed and stated:
+
+- The content area starts at the margin (rounded up to the grid) and ends at the largest grid
+  line that leaves at least the margin. A canvas the grid doesn't divide puts its leftover
+  pixels (less than one grid step) in the right and bottom margins, and ``apply`` notes it.
+- Rows are ``spacing.gutter`` apart (rounded up to the grid). A fixed ``height`` is pixels and
+  never scales with the canvas: 64 is a title, 160 is what a KPI needs (measured). It is a
+  minimum, so a grid it isn't a multiple of rounds it up (noted). ``fill`` rows share what is
+  left equally, each rounded down to the grid; the remainder goes to the bottom margin.
+- A row's columns are equal, and so are the gaps between them; every edge is on the grid, each
+  gap is at least the gutter, and the columns are the widest that fill the row exactly. A gap
+  wider than the gutter is how equal columns fill the width (3 columns of 400 with 24px gaps
+  on 1248px).
+- Regions are numbered ``<role>#<n>`` top to bottom, left to right.
+
+The older form states every pixel (``canvas:`` plus ``regions:`` of ``x, y, w, h``). It still
+loads, so pages built from it keep working, but it is deprecated (:data:`DEPRECATED`): it is
+tied to one canvas and one set of spacing guidelines.
 
 Visuals fill regions **in declaration order**: each takes the next unused region whose role
 matches the visual's role: its spec's ``region:`` if it has one, else its type's region (from
@@ -47,6 +68,29 @@ class Layout:
     height: int
     regions: tuple[Region, ...]
     source: str = ""
+    rows: bool = False          # written as rows, resolved against the guidelines
+    notes: tuple[str, ...] = ()  # what resolving it decided that the client should hear
+
+
+@dataclass(frozen=True)
+class Frame:
+    """What a rows layout takes from the guidelines: the canvas and the spacing."""
+    width: int | None
+    height: int | None
+    grid: int
+    margin: int
+    gutter: int
+
+    @classmethod
+    def of(cls, rules: Any) -> Frame:
+        """The frame a :class:`blueprint.guidelines.Guidelines` gives (no import: no cycle)."""
+        return cls(rules.canvas.width, rules.canvas.height, rules.spacing.grid,
+                   rules.spacing.margin, rules.spacing.gutter)
+
+
+DEPRECATED = ("is written with fixed coordinates (canvas: and regions:), which are deprecated: "
+              "they fit one canvas and one set of spacing guidelines. Write it as rows (role, "
+              "height in px or fill, columns) and it follows the guidelines (README \"Layouts\")")
 
 
 @dataclass(frozen=True)
@@ -73,27 +117,43 @@ def available(search_path: tuple[Path, ...]) -> list[str]:
     return sorted({p.stem for d in search_path if d.is_dir() for p in d.glob("*.yaml")})
 
 
-def load(name: str, search_path: tuple[Path, ...]) -> Layout:
+def load(name: str, search_path: tuple[Path, ...], frame: Frame | None = None) -> Layout:
+    """Load a layout. A rows layout is resolved against ``frame`` (:meth:`Frame.of` the
+    guidelines in force); a fixed-coordinate one ignores it."""
     path = find(name, search_path)
     try:
         data = yaml.safe_load(path.read_bytes())  # bytes: PyYAML detects UTF-8, BOM and UTF-16
     except (OSError, yaml.YAMLError) as exc:
         raise LayoutError(f"{path}: {exc}") from exc
-    return parse(data, str(path), expected_name=name)
+    return parse(data, str(path), expected_name=name, frame=frame)
 
 
 def _num(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def parse(data: Any, source: str = "<layout>", expected_name: str | None = None) -> Layout:
+ROW_KEYS = ("role", "height", "columns")
+FILL = "fill"
+
+
+@dataclass(frozen=True)
+class Row:
+    role: str
+    height: int | None  # None: fill
+    columns: int
+
+
+def parse(data: Any, source: str = "<layout>", expected_name: str | None = None,
+          frame: Frame | None = None) -> Layout:
     problems: list[str] = []
     if not isinstance(data, dict):
-        raise LayoutError(f"{source}: top level must be a mapping with name, canvas and regions")
+        raise LayoutError(f"{source}: top level must be a mapping with name and rows")
     name = data.get("name")
     if not isinstance(name, str) or (expected_name is not None and name != expected_name):
         problems.append(f"name: must be {expected_name!r} (the file name)" if expected_name
                         else "name: required")
+    if "rows" in data:
+        return _parse_rows(data, name, problems, source, frame)
     canvas = data.get("canvas")
     canvas = canvas if isinstance(canvas, dict) else {}
     width, height = canvas.get("width"), canvas.get("height")
@@ -122,6 +182,126 @@ def parse(data: Any, source: str = "<layout>", expected_name: str | None = None)
     if problems:
         raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
     return Layout(name, width, height, tuple(regions), source)
+
+
+def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
+                frame: Frame | None) -> Layout:
+    extra = sorted(set(data) - {"name", "rows"}, key=str)
+    if extra:
+        problems.append(f"{', '.join(map(str, extra))}: a rows layout takes only name and rows "
+                        "(its size and spacing come from the guidelines)")
+    raw_rows = data.get("rows")
+    if not isinstance(raw_rows, list) or not raw_rows:
+        problems.append("rows: required, a non-empty list")
+        raw_rows = []
+    rows: list[Row] = []
+    for i, r in enumerate(raw_rows):
+        at = f"rows[{i}]"
+        if not isinstance(r, dict) or not isinstance(r.get("role"), str) or not r["role"]:
+            problems.append(f"{at}: needs a role, a height and optionally columns")
+            continue
+        unknown = sorted(set(r) - set(ROW_KEYS), key=str)
+        if unknown:
+            problems.append(f"{at} ({r['role']}): unknown key(s) {', '.join(map(str, unknown))}; "
+                            f"a row takes {', '.join(ROW_KEYS)}")
+        height = r.get("height")
+        if height != FILL and not (isinstance(height, int) and not isinstance(height, bool)
+                                   and height > 0):
+            problems.append(f"{at} ({r['role']}): height must be pixels (an integer > 0) or "
+                            f"{FILL!r}")
+            continue
+        columns = r.get("columns", 1)
+        if not (isinstance(columns, int) and not isinstance(columns, bool) and columns > 0):
+            problems.append(f"{at} ({r['role']}): columns must be an integer > 0")
+            continue
+        rows.append(Row(r["role"], None if height == FILL else height, columns))
+    if problems:
+        raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
+    if frame is None:
+        raise LayoutError(f"{source}: layout {name!r} is written as rows, so it needs the "
+                          "guidelines to size it")
+    return resolve(name, tuple(rows), frame, source)
+
+
+def _up(v: int, grid: int) -> int:
+    return -(-v // grid) * grid
+
+
+def _down(v: int, grid: int) -> int:
+    return v // grid * grid
+
+
+def _columns(span: int, n: int, gap: int, grid: int) -> tuple[int, int] | None:
+    """Equal columns and equal gaps that fill ``span`` exactly, every size a multiple of the
+    grid, each gap at least ``gap``: the widest such columns, or None if they'd be under a
+    grid cell. ``span`` is a multiple of the grid, so a solution exists while columns fit."""
+    if n == 1:
+        return (span, 0) if span >= grid else None
+    for width in range(_down((span - (n - 1) * gap) // n, grid), 0, -grid):
+        slack = span - n * width
+        if slack % (n - 1) == 0 and (g := slack // (n - 1)) % grid == 0 and g >= gap:
+            return width, g
+    return None
+
+
+def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layout>") -> Layout:
+    """Pixels for a rows layout under ``frame`` (the module docstring states the rules)."""
+    w, h, grid = frame.width, frame.height, frame.grid
+    if not (w and h):
+        raise LayoutError(f"{source}: layout {name!r} takes its size from the guidelines, which "
+                          "set no canvas: set canvas.width and canvas.height (Desktop's default "
+                          "page is 1920x1080; the starter guidelines use 1280x720)")
+    fail = f"{source}: layout {name!r} doesn't fit a {w}x{h} canvas with grid {grid}, margin " \
+           f"{frame.margin} and gutter {frame.gutter}"
+    start = _up(frame.margin, grid)
+    right, bottom = _down(w - frame.margin, grid), _down(h - frame.margin, grid)
+    gap = _up(frame.gutter, grid)
+    notes: list[str] = []
+    if start != frame.margin:
+        notes.append(f"layout {name!r}: content starts at {start}px, the first {grid}px grid line "
+                     f"outside the {frame.margin}px margin")
+    if right - start < grid or bottom - start < grid:
+        raise LayoutError(f"{fail}: the margins leave no room")
+
+    off = [f"{r.role} {r.height} -> {_up(r.height, grid)}" for r in rows
+           if r.height is not None and r.height % grid]
+    if off:
+        notes.append(f"layout {name!r}: fixed row heights rounded up to the {grid}px grid "
+                     f"({', '.join(off)})")
+    rows = tuple(r if r.height is None else Row(r.role, _up(r.height, grid), r.columns)
+                 for r in rows)
+    fixed = sum(r.height for r in rows if r.height is not None)
+    fills = sum(r.height is None for r in rows)
+    room = bottom - start - fixed - gap * (len(rows) - 1)
+    fill = _down(room // fills, grid) if fills else 0
+    if room < 0 or (fills and fill < grid):
+        need = fixed + gap * (len(rows) - 1) + grid * fills
+        raise LayoutError(f"{fail}: its rows need {need}px of height and the margins leave "
+                          f"{bottom - start}px")
+
+    regions: list[Region] = []
+    per_role: dict[str, int] = {}
+    y = start
+    for row in rows:
+        height = fill if row.height is None else row.height
+        cols = _columns(right - start, row.columns, gap, grid)
+        if cols is None:
+            raise LayoutError(f"{fail}: {row.columns} {row.role} columns don't fit in "
+                              f"{right - start}px")
+        width, col_gap = cols
+        for c in range(row.columns):
+            per_role[row.role] = per_role.get(row.role, 0) + 1
+            rect = Rect(start + c * (width + col_gap), y, width, height)
+            regions.append(Region(row.role, rect, f"{row.role}#{per_role[row.role]}"))
+        y += height + gap
+    if w - right != frame.margin:
+        notes.append(f"layout {name!r}: the right margin is {w - right}px, not {frame.margin}px: "
+                     f"{w} - 2x{frame.margin} isn't a multiple of the {grid}px grid")
+    end = y - gap
+    if fills and h - end != frame.margin:
+        notes.append(f"layout {name!r}: the bottom margin is {h - end}px, not {frame.margin}px, "
+                     f"to keep every row on the {grid}px grid")
+    return Layout(name, w, h, tuple(regions), source, rows=True, notes=tuple(notes))
 
 
 # A `kpi-row` region shorter than this clips what the visuals meant for it draw: measured on the

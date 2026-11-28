@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -145,7 +146,7 @@ def test_a_value_the_contract_does_not_declare_is_still_refused(tmp_path: Path):
         spec.parse({"page": "P", "visuals": [visual]}, "p.yaml", visual_dirs=(mine,))
 
 
-# --- section 5: layout regions, and the engine that was deliberately not built ---------------
+# --- section 5: layout regions, and the rows engine ---------------------------------------
 
 def test_extra_keys_in_a_region_are_ignored_not_refused():
     """The asymmetry docs/extensions.md section 5 states, and warns about: a layout region
@@ -158,11 +159,10 @@ def test_extra_keys_in_a_region_are_ignored_not_refused():
     assert layout.regions[0].rect.width == 616
 
 
-def test_the_pixel_core_accepts_a_grid_that_does_not_divide_the_margin():
-    """docs/extensions.md says the `margin % grid == 0` precondition belongs to the *relative*
-    engine that computes regions flush to the margin, not to the pixel core — "a grid of 10 with
-    a margin of 16 is fine, as long as the regions start at 20". Both halves checked, because the
-    claim is only interesting if flush-to-margin really does fail there."""
+def test_a_grid_that_does_not_divide_the_margin_starts_at_the_next_grid_line():
+    """A grid of 10 with a margin of 16 is fine as long as the regions start at 20, and flush to
+    the margin (16) is off the grid. The rows engine starts at 20 for that reason. All three
+    checked, because the rule is only interesting if flush-to-margin really does fail."""
     at_20 = layouts.parse({"name": "x", "canvas": {"width": 1280, "height": 720},
                            "regions": [{"role": "main", "x": 20, "y": 20, "w": 1240, "h": 680}]})
     assert layouts.conflicts(at_20, grid=10, margin=16, gutter=16) == []
@@ -171,9 +171,12 @@ def test_the_pixel_core_accepts_a_grid_that_does_not_divide_the_margin():
                            "regions": [{"role": "main", "x": 16, "y": 16, "w": 1248, "h": 688}]})
     assert layouts.conflicts(flush, grid=10, margin=16, gutter=16), "flush to a 16px margin on a grid of 10 should be off-grid"
 
+    rows = layouts.resolve("x", (layouts.Row("main", None, 1),), layouts.Frame(1280, 720, 10, 16, 16))
+    assert rows.regions[0].rect == at_20.regions[0].rect
 
-# (2 columns, width, gap) — the table docs/extensions.md records as what a relative engine would
-# have to produce, and template/layout.template.yaml hands to a client doing the arithmetic.
+
+# (columns, width, gap) at 1280 wide, margin and gutter 16, grid 8: the column rule the rows engine
+# applies (README "Layouts"), which the six hand-calculated layouts followed.
 COLUMNS = [(1, 1248, 0), (2, 616, 16), (3, 400, 24), (4, 288, 32), (5, 224, 32), (6, 168, 48)]
 
 
@@ -188,21 +191,24 @@ def test_the_recorded_column_table_fills_the_canvas_on_the_grid(count, width, ga
     assert gap == 0 or gap >= 16  # the gutter is a minimum
 
 
-def test_equal_division_is_why_the_relative_engine_waits():
-    """The concrete reason docs/extensions.md gives for not computing regions: equal division
-    rarely lands on the grid, and snapping afterwards pushes a region past the margin or pulls
-    two inside the gutter — exactly what `conflicts()` refuses."""
-    usable = 1280 - 2 * 16
-    assert round((usable - 2 * 16) / 3, 2) == 405.33   # three columns, 16px gaps
-    assert (usable - 3 * 16) / 4 == 300 and 300 % 8 != 0  # four columns: a whole number, off-grid
+@pytest.mark.parametrize("count, width, gap", COLUMNS)
+def test_the_resolver_produces_the_recorded_column_table(count, width, gap):
+    """The rows engine applies exactly the rule the table records, so a client who did the
+    arithmetic by hand and the resolver agree."""
+    frame = layouts.Frame(1280, 720, 8, 16, 16)
+    layout = layouts.resolve("x", (layouts.Row("main", None, count),), frame)
+    assert {r.rect.width for r in layout.regions} == {width}
+    xs = [r.rect.x for r in layout.regions]
+    assert all(b - a == width + gap for a, b in pairwise(xs))
 
 
 def test_the_shipped_layouts_use_the_recorded_numbers():
-    """And the rule reproduces the shipped layouts' own widths, which is the document's claim
-    that it "could land without changing a byte of output"."""
+    """And the rule reproduces the shipped layouts' own widths: converting them to rows changed
+    no byte of output."""
     widths = {w for _, w, _ in COLUMNS}
     for name in layouts.available((ROOT / "guidelines" / "layouts",)):
-        layout = layouts.load(name, (ROOT / "guidelines" / "layouts",))
+        layout = layouts.load(name, (ROOT / "guidelines" / "layouts",),
+                              layouts.Frame(1280, 720, 8, 16, 16))
         assert {r.rect.width for r in layout.regions} <= widths, name
 
 

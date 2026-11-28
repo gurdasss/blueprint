@@ -185,7 +185,7 @@ def test_resized_page_is_an_error_not_a_rescale(tmp_path: Path, capsys):
     doc = jsonfmt.load(report / page.source.path)
     write(report / page.source.path, {**doc, "width": 1920, "height": 1080})
     assert _apply(report) == 2
-    assert "is 1920x1080 but layout 'two-up' is 1280x720" in capsys.readouterr().err
+    assert "is 1920x1080 but the guidelines' canvas is 1280x720 (layout 'two-up'" in capsys.readouterr().err
 
 
 def test_overlap_with_hand_placed_visual_warns(tmp_path: Path, capsys):

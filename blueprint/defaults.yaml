@@ -7,7 +7,7 @@ version: 1
 name: Blueprint defaults
 
 canvas:
-  width: null    # null: page size is not checked
+  width: null    # null: page size is not checked, and a rows layout can't be sized (refused)
   height: null
 
 spacing:

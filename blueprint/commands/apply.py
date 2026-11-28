@@ -221,7 +221,7 @@ def _gap_warnings(page_spec: spec.PageSpec, layout: layouts.Layout,
         if name == layout.name:
             continue
         try:
-            other = layouts.load(name, rules.layouts.search_path)
+            other = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
             if ((other.width, other.height) != (layout.width, layout.height)
                     or layouts.conflicts(other, rules.spacing.grid, rules.spacing.margin,
                                          rules.spacing.gutter)):
@@ -252,7 +252,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     layout_name = page_spec.layout or rules.layouts.default
     if not layout_name:
         raise ApplyError(f"{page_spec.source}: no layout (set `layout:` or layouts.default in guidelines)")
-    layout = layouts.load(layout_name, rules.layouts.search_path)
+    layout = layouts.load(layout_name, rules.layouts.search_path, layouts.Frame.of(rules))
     clash = layouts.conflicts(layout, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter)
     if clash:
         raise ApplyError(f"layout {layout.name!r} doesn't fit the guidelines: bp apply and bp fmt "
@@ -267,6 +267,9 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(_title_warnings(placements, rules))
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules))
     plan.warnings.extend(layouts.cramped(layout))
+    if not layout.rows:
+        plan.warnings.append(f"layout {layout.name!r} {layouts.DEPRECATED}")
+    plan.notes.extend(layout.notes)
     built_with = f"{rules.name}@{rules.version}"
     rule = rules.typography.get("header")
     header_style = render.text_style(rule.fonts[0] if rule and rule.fonts else None,
@@ -288,9 +291,12 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     else:
         pid = page.name
         if (page.width, page.height) != (layout.width, layout.height):
-            raise ApplyError(f"page {page.display_name!r} is {page.width}x{page.height} but layout "
-                             f"{layout.name!r} is {layout.width}x{layout.height}; Blueprint doesn't "
-                             "scale layouts. Resize the page in Desktop or choose a matching layout.")
+            size = (f"the guidelines' canvas is {layout.width}x{layout.height} (layout "
+                    f"{layout.name!r} follows it)" if layout.rows else
+                    f"layout {layout.name!r} is {layout.width}x{layout.height}")
+            raise ApplyError(f"page {page.display_name!r} is {page.width}x{page.height} but {size}; "
+                             "Blueprint doesn't resize pages. Resize the page in Desktop or "
+                             "choose a matching canvas.")
         have = (page.spec_page, page.spec, page.layout, page.guidelines)
         want = (page_spec.page, page_spec.id, layout.name, built_with)
         if have != want:
