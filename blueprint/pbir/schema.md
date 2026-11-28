@@ -129,8 +129,27 @@ entirely by `bp apply` on fixture 02; evidence `docs/probes/52-canvas-sizes.diff
   a page whose `page.json` sets none, while `report.json` has `objects.section.verticalAlignment =
   'Top'`. Blueprint writes neither. Not investigated.
 
-**Still open:** changing an **existing** page's `width`/`height`, which is what a resize of pages
-built at an old canvas would write. Every page here was created at its size.
+### Resizing a page Blueprint built (probe 53)
+
+**Verified 2026-11-28, probe 53** (`scripts/probe_resize_pages.py`, acceptance probe, built
+entirely by `bp apply` on fixture 02; evidence `docs/probes/53-resize-pages.diff`; captures in
+`blueprint-probes\_screenshots\53\`). Two pages were built at 1280x720 and opened in Desktop.
+With the report still open, `bp apply --resize-pages` rewrote **Grow** to 1920x1080
+(`dashboard-6`) and **Shrink** to 960x720 (`kpi-row-plus-detail`): each `page.json` changed only
+in `width`/`height`, and each Blueprint visual was re-placed. Desktop reloaded it through the
+bridge and the user saved.
+
+- **Desktop takes a changed size on an existing page** (R1). Canvas settings show Grow as **Type
+  16:9, "1920 x 1080 (Full HD)"** and Shrink as **Type 4:3, "960 x 720 (Power BI)"**. A size
+  that matches a preset shows as that preset, with no other key written; 1366x768 (probe 52)
+  shows as Custom the same way.
+- The re-placed visuals drew where Blueprint put them, and Desktop didn't scale or move them (R2).
+  Shrink's 208px KPIs drew their goal line, as in probe 52.
+- **The save kept both `page.json` files and every `visual.json` byte for byte** (R3). It changed
+  only `pages.json` `activePageName` and `report.json`, the same `$schema` 3.4.0 and
+  `linguisticSchemaSyncVersion` change as probe 52's save.
+- Re-applying at the new canvas gives "No changes" with and without `--resize-pages`, and `bp check`
+  finds nothing on either page (R4).
 
 ## Visuals
 

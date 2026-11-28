@@ -1,0 +1,2117 @@
+######## blueprint: apply specs/ at 1280x720
+
+diff --git a/Fixture.Report/.blueprint.manifest.json b/Fixture.Report/.blueprint.manifest.json
+new file mode 100644
+index 0000000..dcc420d
+--- /dev/null
++++ b/Fixture.Report/.blueprint.manifest.json
+@@ -0,0 +1,348 @@
++{
++  "blueprint_version": "0.12.0",
++  "guidelines": {
++    "name": "Example Corp Reporting Standard",
++    "version": 1
++  },
++  "pbir_schema": {
++    "page": [
++      "2.1.0"
++    ],
++    "pagesMetadata": [
++      "1.1.0"
++    ],
++    "report": [
++      "3.3.0"
++    ],
++    "versionMetadata": [
++      "1.0.0"
++    ],
++    "visualContainer": [
++      "2.13.0",
++      "2.14.0 (validated as 2.13.0)"
++    ]
++  },
++  "generated_at": "2026-11-28T08:22:32Z",
++  "pages": [
++    {
++      "id": "6a692d13619c1d4c0146",
++      "name": "Overview",
++      "size": {
++        "w": 1920,
++        "h": 1080
++      },
++      "visuals": [
++        {
++          "id": "c62803c0b4a8a11ac705",
++          "type": "cardVisual",
++          "visual_type": "cardVisual",
++          "title": "Total",
++          "managed": false,
++          "position": {
++            "x": 10.29,
++            "y": 0,
++            "w": 695.71,
++            "h": 741
++          },
++          "slots": {
++            "Data": "[Total Amount]"
++          }
++        },
++        {
++          "id": "ca909884eb63347a3230",
++          "type": "clusteredColumnChart",
++          "visual_type": "clusteredColumnChart",
++          "title": null,
++          "managed": false,
++          "position": {
++            "x": 903.61,
++            "y": 236.71,
++            "w": 696,
++            "h": 329
++          },
++          "slots": {
++            "Category": [
++              "Sales[Country]",
++              "Sales[Region]"
++            ],
++            "Y": "[Total Amount]"
++          }
++        }
++      ]
++    },
++    {
++      "id": "72e984fb176fc70aeb38",
++      "name": "Grow",
++      "spec": "grow",
++      "spec_page": "Grow",
++      "layout": "dashboard-6",
++      "built_with": "Example Corp Reporting Standard@1",
++      "size": {
++        "w": 1280,
++        "h": 720
++      },
++      "visuals": [
++        {
++          "id": "bbca3734a78ea0df3f40",
++          "type": "header",
++          "visual_type": "textbox",
++          "title": "Grow",
++          "managed": true,
++          "spec_id": "header-1",
++          "region": "header#1",
++          "position": {
++            "x": 16,
++            "y": 16,
++            "w": 1248,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "e59775ac9d062e91db73",
++          "type": "kpi",
++          "visual_type": "kpi",
++          "title": "KPI one",
++          "managed": true,
++          "spec_id": "kpi-1",
++          "region": "kpi-row#1",
++          "position": {
++            "x": 16,
++            "y": 96,
++            "w": 400,
++            "h": 160
++          },
++          "slots": {
++            "target": "[Total Amount]",
++            "value": "[Total Amount]",
++            "trend": "Sales[Country]"
++          }
++        },
++        {
++          "id": "dfdd4cb73a86874db18f",
++          "type": "kpi",
++          "visual_type": "kpi",
++          "title": "KPI two",
++          "managed": true,
++          "spec_id": "kpi-2",
++          "region": "kpi-row#2",
++          "position": {
++            "x": 440,
++            "y": 96,
++            "w": 400,
++            "h": 160
++          },
++          "slots": {
++            "target": "[Total Amount]",
++            "value": "[Total Amount]",
++            "trend": "Sales[Country]"
++          }
++        },
++        {
++          "id": "cf6700f4c5720c336b76",
++          "type": "card",
++          "visual_type": "cardVisual",
++          "title": "Card one",
++          "managed": true,
++          "spec_id": "card-1",
++          "region": "kpi-row#3",
++          "position": {
++            "x": 864,
++            "y": 96,
++            "w": 400,
++            "h": 160
++          },
++          "slots": {
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "a409df260d64d5e4cd4d",
++          "type": "column",
++          "visual_type": "clusteredColumnChart",
++          "title": "First chart",
++          "managed": true,
++          "spec_id": "column-1",
++          "region": "main#1",
++          "position": {
++            "x": 16,
++            "y": 272,
++            "w": 400,
++            "h": 432
++          },
++          "slots": {
++            "category": "Sales[Country]",
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "2c18619fa1b18ef38c40",
++          "type": "table",
++          "visual_type": "tableEx",
++          "title": "Amount by Country",
++          "managed": true,
++          "spec_id": "table-1",
++          "region": "main#2",
++          "position": {
++            "x": 440,
++            "y": 272,
++            "w": 400,
++            "h": 432
++          },
++          "slots": {
++            "columns": [
++              "Sales[Country]",
++              "[Total Amount]"
++            ]
++          }
++        },
++        {
++          "id": "54a4e4c3014104ffe679",
++          "type": "column",
++          "visual_type": "clusteredColumnChart",
++          "title": "Second chart",
++          "managed": true,
++          "spec_id": "column-2",
++          "region": "main#3",
++          "position": {
++            "x": 864,
++            "y": 272,
++            "w": 400,
++            "h": 432
++          },
++          "slots": {
++            "category": "Sales[Country]",
++            "value": "[Total Amount]"
++          }
++        }
++      ]
++    },
++    {
++      "id": "6f4bb58e595d202cd42e",
++      "name": "Shrink",
++      "spec": "shrink",
++      "spec_page": "Shrink",
++      "layout": "kpi-row-plus-detail",
++      "built_with": "Example Corp Reporting Standard@1",
++      "size": {
++        "w": 1280,
++        "h": 720
++      },
++      "visuals": [
++        {
++          "id": "0185a8fe7a0dec9ac410",
++          "type": "header",
++          "visual_type": "textbox",
++          "title": "Shrink",
++          "managed": true,
++          "spec_id": "header-1",
++          "region": "header#1",
++          "position": {
++            "x": 16,
++            "y": 16,
++            "w": 1248,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "85ee915d7e6c3c1e661a",
++          "type": "kpi",
++          "visual_type": "kpi",
++          "title": "KPI one",
++          "managed": true,
++          "spec_id": "kpi-1",
++          "region": "kpi-row#1",
++          "position": {
++            "x": 16,
++            "y": 96,
++            "w": 288,
++            "h": 160
++          },
++          "slots": {
++            "target": "[Total Amount]",
++            "value": "[Total Amount]",
++            "trend": "Sales[Country]"
++          }
++        },
++        {
++          "id": "0bffa2a56f2359441477",
++          "type": "kpi",
++          "visual_type": "kpi",
++          "title": "KPI two",
++          "managed": true,
++          "spec_id": "kpi-2",
++          "region": "kpi-row#2",
++          "position": {
++            "x": 336,
++            "y": 96,
++            "w": 288,
++            "h": 160
++          },
++          "slots": {
++            "target": "[Total Amount]",
++            "value": "[Total Amount]",
++            "trend": "Sales[Country]"
++          }
++        },
++        {
++          "id": "ce4aff9642a249a0e3ca",
++          "type": "card",
++          "visual_type": "cardVisual",
++          "title": "Card one",
++          "managed": true,
++          "spec_id": "card-1",
++          "region": "kpi-row#3",
++          "position": {
++            "x": 656,
++            "y": 96,
++            "w": 288,
++            "h": 160
++          },
++          "slots": {
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "01eedbacdbca1ef36b12",
++          "type": "card",
++          "visual_type": "cardVisual",
++          "title": "Card two",
++          "managed": true,
++          "spec_id": "card-2",
++          "region": "kpi-row#4",
++          "position": {
++            "x": 976,
++            "y": 96,
++            "w": 288,
++            "h": 160
++          },
++          "slots": {
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "32204e0078ccb6286c53",
++          "type": "table",
++          "visual_type": "tableEx",
++          "title": "Amount by Country",
++          "managed": true,
++          "spec_id": "table-1",
++          "region": "main#1",
++          "position": {
++            "x": 16,
++            "y": 272,
++            "w": 1248,
++            "h": 432
++          },
++          "slots": {
++            "columns": [
++              "Sales[Country]",
++              "[Total Amount]"
++            ]
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json
+new file mode 100644
+index 0000000..cc15319
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json
+@@ -0,0 +1,26 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "6f4bb58e595d202cd42e",
++  "displayName": "Shrink",
++  "displayOption": "FitToPage",
++  "height": 720,
++  "width": 1280,
++  "annotations": [
++    {
++      "name": "blueprint.page",
++      "value": "Shrink"
++    },
++    {
++      "name": "blueprint.spec",
++      "value": "shrink"
++    },
++    {
++      "name": "blueprint.layout",
++      "value": "kpi-row-plus-detail"
++    },
++    {
++      "name": "blueprint.guidelines",
++      "value": "Example Corp Reporting Standard@1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json
+new file mode 100644
+index 0000000..34e4424
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json
+@@ -0,0 +1,46 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "0185a8fe7a0dec9ac410",
++  "position": {
++    "x": 16,
++    "y": 16,
++    "z": 0,
++    "height": 64,
++    "width": 1248,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "textbox",
++    "objects": {
++      "general": [
++        {
++          "properties": {
++            "paragraphs": [
++              {
++                "textRuns": [
++                  {
++                    "value": "Shrink",
++                    "textStyle": {
++                      "fontFamily": "Segoe UI Semibold",
++                      "fontSize": "20pt"
++                    }
++                  }
++                ]
++              }
++            ]
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "header-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json
+new file mode 100644
+index 0000000..edc0eed
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json
+@@ -0,0 +1,73 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "01eedbacdbca1ef36b12",
++  "position": {
++    "x": 976,
++    "y": 96,
++    "z": 4000,
++    "height": 160,
++    "width": 288,
++    "tabOrder": 4000
++  },
++  "visual": {
++    "visualType": "cardVisual",
++    "query": {
++      "queryState": {
++        "Data": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Card two'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "card-2"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#4"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "a54015438507c5ae"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json
+new file mode 100644
+index 0000000..695b9b1
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json
+@@ -0,0 +1,109 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "0bffa2a56f2359441477",
++  "position": {
++    "x": 336,
++    "y": 96,
++    "z": 2000,
++    "height": 160,
++    "width": 288,
++    "tabOrder": 2000
++  },
++  "visual": {
++    "visualType": "kpi",
++    "query": {
++      "queryState": {
++        "Goal": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "Indicator": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "TrendLine": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'KPI two'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "kpi-2"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#2"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "ce77b24f458d31ab"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json
+new file mode 100644
+index 0000000..1ce31b6
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json
+@@ -0,0 +1,87 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "32204e0078ccb6286c53",
++  "position": {
++    "x": 16,
++    "y": 272,
++    "z": 5000,
++    "height": 432,
++    "width": 1248,
++    "tabOrder": 5000
++  },
++  "visual": {
++    "visualType": "tableEx",
++    "query": {
++      "queryState": {
++        "Values": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            },
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Amount by Country'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "table-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "057744a2cc5e7b8c"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json
+new file mode 100644
+index 0000000..054f714
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json
+@@ -0,0 +1,109 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "85ee915d7e6c3c1e661a",
++  "position": {
++    "x": 16,
++    "y": 96,
++    "z": 1000,
++    "height": 160,
++    "width": 288,
++    "tabOrder": 1000
++  },
++  "visual": {
++    "visualType": "kpi",
++    "query": {
++      "queryState": {
++        "Goal": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "Indicator": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "TrendLine": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'KPI one'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "kpi-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "ce77b24f458d31ab"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json
+new file mode 100644
+index 0000000..68bc169
+--- /dev/null
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json
+@@ -0,0 +1,73 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "ce4aff9642a249a0e3ca",
++  "position": {
++    "x": 656,
++    "y": 96,
++    "z": 3000,
++    "height": 160,
++    "width": 288,
++    "tabOrder": 3000
++  },
++  "visual": {
++    "visualType": "cardVisual",
++    "query": {
++      "queryState": {
++        "Data": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Card one'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "card-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#3"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "a54015438507c5ae"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json
+new file mode 100644
+index 0000000..f58089c
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json
+@@ -0,0 +1,26 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "72e984fb176fc70aeb38",
++  "displayName": "Grow",
++  "displayOption": "FitToPage",
++  "height": 720,
++  "width": 1280,
++  "annotations": [
++    {
++      "name": "blueprint.page",
++      "value": "Grow"
++    },
++    {
++      "name": "blueprint.spec",
++      "value": "grow"
++    },
++    {
++      "name": "blueprint.layout",
++      "value": "dashboard-6"
++    },
++    {
++      "name": "blueprint.guidelines",
++      "value": "Example Corp Reporting Standard@1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json
+new file mode 100644
+index 0000000..36eaa5d
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json
+@@ -0,0 +1,87 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "2c18619fa1b18ef38c40",
++  "position": {
++    "x": 440,
++    "y": 272,
++    "z": 5000,
++    "height": 432,
++    "width": 400,
++    "tabOrder": 5000
++  },
++  "visual": {
++    "visualType": "tableEx",
++    "query": {
++      "queryState": {
++        "Values": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            },
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Amount by Country'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "table-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#2"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "057744a2cc5e7b8c"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json
+new file mode 100644
+index 0000000..d5f4418
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json
+@@ -0,0 +1,92 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "54a4e4c3014104ffe679",
++  "position": {
++    "x": 864,
++    "y": 272,
++    "z": 6000,
++    "height": 432,
++    "width": 400,
++    "tabOrder": 6000
++  },
++  "visual": {
++    "visualType": "clusteredColumnChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country",
++              "active": true
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Second chart'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "column-2"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#3"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "96d2ade18e90a7c1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json
+new file mode 100644
+index 0000000..80a07ad
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json
+@@ -0,0 +1,92 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "a409df260d64d5e4cd4d",
++  "position": {
++    "x": 16,
++    "y": 272,
++    "z": 4000,
++    "height": 432,
++    "width": 400,
++    "tabOrder": 4000
++  },
++  "visual": {
++    "visualType": "clusteredColumnChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country",
++              "active": true
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'First chart'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "column-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "96d2ade18e90a7c1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json
+new file mode 100644
+index 0000000..72173a8
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json
+@@ -0,0 +1,46 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "bbca3734a78ea0df3f40",
++  "position": {
++    "x": 16,
++    "y": 16,
++    "z": 0,
++    "height": 64,
++    "width": 1248,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "textbox",
++    "objects": {
++      "general": [
++        {
++          "properties": {
++            "paragraphs": [
++              {
++                "textRuns": [
++                  {
++                    "value": "Grow",
++                    "textStyle": {
++                      "fontFamily": "Segoe UI Semibold",
++                      "fontSize": "20pt"
++                    }
++                  }
++                ]
++              }
++            ]
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "header-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json
+new file mode 100644
+index 0000000..72072dd
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json
+@@ -0,0 +1,73 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "cf6700f4c5720c336b76",
++  "position": {
++    "x": 864,
++    "y": 96,
++    "z": 3000,
++    "height": 160,
++    "width": 400,
++    "tabOrder": 3000
++  },
++  "visual": {
++    "visualType": "cardVisual",
++    "query": {
++      "queryState": {
++        "Data": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Card one'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "card-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#3"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "a54015438507c5ae"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json
+new file mode 100644
+index 0000000..2cae606
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json
+@@ -0,0 +1,109 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "dfdd4cb73a86874db18f",
++  "position": {
++    "x": 440,
++    "y": 96,
++    "z": 2000,
++    "height": 160,
++    "width": 400,
++    "tabOrder": 2000
++  },
++  "visual": {
++    "visualType": "kpi",
++    "query": {
++      "queryState": {
++        "Goal": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "Indicator": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "TrendLine": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'KPI two'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "kpi-2"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#2"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "ce77b24f458d31ab"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json
+new file mode 100644
+index 0000000..20070c0
+--- /dev/null
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json
+@@ -0,0 +1,109 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "e59775ac9d062e91db73",
++  "position": {
++    "x": 16,
++    "y": 96,
++    "z": 1000,
++    "height": 160,
++    "width": 400,
++    "tabOrder": 1000
++  },
++  "visual": {
++    "visualType": "kpi",
++    "query": {
++      "queryState": {
++        "Goal": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "Indicator": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
++        "TrendLine": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'KPI one'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "kpi-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "kpi-row#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "ce77b24f458d31ab"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index e28de5a..b9d788d 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -1,7 +1,9 @@
+ {
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+   "pageOrder": [
+-    "6a692d13619c1d4c0146"
++    "6a692d13619c1d4c0146",
++    "72e984fb176fc70aeb38",
++    "6f4bb58e595d202cd42e"
+   ],
+   "activePageName": "6a692d13619c1d4c0146"
+ }
+\ No newline at end of file
+diff --git a/specs/grow.yaml b/specs/grow.yaml
+new file mode 100644
+index 0000000..cda4420
+--- /dev/null
++++ b/specs/grow.yaml
+@@ -0,0 +1,10 @@
++page: Grow
++layout: dashboard-6
++visuals:
++  - {type: header, title: Grow}
++  - {type: kpi, title: KPI one, slots: {value: '[Total Amount]', trend: 'Sales[Country]', target: '[Total Amount]'}}
++  - {type: kpi, title: KPI two, slots: {value: '[Total Amount]', trend: 'Sales[Country]', target: '[Total Amount]'}}
++  - {type: card, region: kpi-row, title: Card one, slots: {value: '[Total Amount]'}}
++  - {type: column, title: First chart, slots: {category: 'Sales[Country]', value: '[Total Amount]'}}
++  - {type: table, title: Amount by Country, slots: {columns: ['Sales[Country]', '[Total Amount]']}}
++  - {type: column, title: Second chart, slots: {category: 'Sales[Country]', value: '[Total Amount]'}}
+diff --git a/specs/shrink.yaml b/specs/shrink.yaml
+new file mode 100644
+index 0000000..958f44a
+--- /dev/null
++++ b/specs/shrink.yaml
+@@ -0,0 +1,9 @@
++page: Shrink
++layout: kpi-row-plus-detail
++visuals:
++  - {type: header, title: Shrink}
++  - {type: kpi, title: KPI one, slots: {value: '[Total Amount]', trend: 'Sales[Country]', target: '[Total Amount]'}}
++  - {type: kpi, title: KPI two, slots: {value: '[Total Amount]', trend: 'Sales[Country]', target: '[Total Amount]'}}
++  - {type: card, region: kpi-row, title: Card one, slots: {value: '[Total Amount]'}}
++  - {type: card, region: kpi-row, title: Card two, slots: {value: '[Total Amount]'}}
++  - {type: table, title: Amount by Country, slots: {columns: ['Sales[Country]', '[Total Amount]']}}
+
+######## blueprint: --resize-pages Grow to 1920x1080, Shrink to 960x720
+
+diff --git a/Fixture.Report/.blueprint.manifest.json b/Fixture.Report/.blueprint.manifest.json
+index dcc420d..c650f22 100644
+--- a/Fixture.Report/.blueprint.manifest.json
++++ b/Fixture.Report/.blueprint.manifest.json
+@@ -22,7 +22,7 @@
+       "2.14.0 (validated as 2.13.0)"
+     ]
+   },
+-  "generated_at": "2026-11-28T08:22:32Z",
++  "generated_at": "2026-11-28T08:23:45Z",
+   "pages": [
+     {
+       "id": "6a692d13619c1d4c0146",
+@@ -78,8 +78,8 @@
+       "layout": "dashboard-6",
+       "built_with": "Example Corp Reporting Standard@1",
+       "size": {
+-        "w": 1280,
+-        "h": 720
++        "w": 1920,
++        "h": 1080
+       },
+       "visuals": [
+         {
+@@ -93,7 +93,7 @@
+           "position": {
+             "x": 16,
+             "y": 16,
+-            "w": 1248,
++            "w": 1888,
+             "h": 64
+           },
+           "slots": {}
+@@ -109,7 +109,7 @@
+           "position": {
+             "x": 16,
+             "y": 96,
+-            "w": 400,
++            "w": 608,
+             "h": 160
+           },
+           "slots": {
+@@ -127,9 +127,9 @@
+           "spec_id": "kpi-2",
+           "region": "kpi-row#2",
+           "position": {
+-            "x": 440,
++            "x": 656,
+             "y": 96,
+-            "w": 400,
++            "w": 608,
+             "h": 160
+           },
+           "slots": {
+@@ -147,9 +147,9 @@
+           "spec_id": "card-1",
+           "region": "kpi-row#3",
+           "position": {
+-            "x": 864,
++            "x": 1296,
+             "y": 96,
+-            "w": 400,
++            "w": 608,
+             "h": 160
+           },
+           "slots": {
+@@ -167,8 +167,8 @@
+           "position": {
+             "x": 16,
+             "y": 272,
+-            "w": 400,
+-            "h": 432
++            "w": 608,
++            "h": 792
+           },
+           "slots": {
+             "category": "Sales[Country]",
+@@ -184,10 +184,10 @@
+           "spec_id": "table-1",
+           "region": "main#2",
+           "position": {
+-            "x": 440,
++            "x": 656,
+             "y": 272,
+-            "w": 400,
+-            "h": 432
++            "w": 608,
++            "h": 792
+           },
+           "slots": {
+             "columns": [
+@@ -205,10 +205,10 @@
+           "spec_id": "column-2",
+           "region": "main#3",
+           "position": {
+-            "x": 864,
++            "x": 1296,
+             "y": 272,
+-            "w": 400,
+-            "h": 432
++            "w": 608,
++            "h": 792
+           },
+           "slots": {
+             "category": "Sales[Country]",
+@@ -225,7 +225,7 @@
+       "layout": "kpi-row-plus-detail",
+       "built_with": "Example Corp Reporting Standard@1",
+       "size": {
+-        "w": 1280,
++        "w": 960,
+         "h": 720
+       },
+       "visuals": [
+@@ -240,7 +240,7 @@
+           "position": {
+             "x": 16,
+             "y": 16,
+-            "w": 1248,
++            "w": 928,
+             "h": 64
+           },
+           "slots": {}
+@@ -256,7 +256,7 @@
+           "position": {
+             "x": 16,
+             "y": 96,
+-            "w": 288,
++            "w": 208,
+             "h": 160
+           },
+           "slots": {
+@@ -274,9 +274,9 @@
+           "spec_id": "kpi-2",
+           "region": "kpi-row#2",
+           "position": {
+-            "x": 336,
++            "x": 256,
+             "y": 96,
+-            "w": 288,
++            "w": 208,
+             "h": 160
+           },
+           "slots": {
+@@ -294,9 +294,9 @@
+           "spec_id": "card-1",
+           "region": "kpi-row#3",
+           "position": {
+-            "x": 656,
++            "x": 496,
+             "y": 96,
+-            "w": 288,
++            "w": 208,
+             "h": 160
+           },
+           "slots": {
+@@ -312,9 +312,9 @@
+           "spec_id": "card-2",
+           "region": "kpi-row#4",
+           "position": {
+-            "x": 976,
++            "x": 736,
+             "y": 96,
+-            "w": 288,
++            "w": 208,
+             "h": 160
+           },
+           "slots": {
+@@ -332,7 +332,7 @@
+           "position": {
+             "x": 16,
+             "y": 272,
+-            "w": 1248,
++            "w": 928,
+             "h": 432
+           },
+           "slots": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json
+index cc15319..7e5bb83 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/page.json
+@@ -4,7 +4,7 @@
+   "displayName": "Shrink",
+   "displayOption": "FitToPage",
+   "height": 720,
+-  "width": 1280,
++  "width": 960,
+   "annotations": [
+     {
+       "name": "blueprint.page",
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json
+index 34e4424..43b7990 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0185a8fe7a0dec9ac410/visual.json
+@@ -6,7 +6,7 @@
+     "y": 16,
+     "z": 0,
+     "height": 64,
+-    "width": 1248,
++    "width": 928,
+     "tabOrder": 0
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json
+index edc0eed..71ca547 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/01eedbacdbca1ef36b12/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "01eedbacdbca1ef36b12",
+   "position": {
+-    "x": 976,
++    "x": 736,
+     "y": 96,
+     "z": 4000,
+     "height": 160,
+-    "width": 288,
++    "width": 208,
+     "tabOrder": 4000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json
+index 695b9b1..b8f407d 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/0bffa2a56f2359441477/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "0bffa2a56f2359441477",
+   "position": {
+-    "x": 336,
++    "x": 256,
+     "y": 96,
+     "z": 2000,
+     "height": 160,
+-    "width": 288,
++    "width": 208,
+     "tabOrder": 2000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json
+index 1ce31b6..ffa4d5d 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/32204e0078ccb6286c53/visual.json
+@@ -6,7 +6,7 @@
+     "y": 272,
+     "z": 5000,
+     "height": 432,
+-    "width": 1248,
++    "width": 928,
+     "tabOrder": 5000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json
+index 054f714..6ab8a54 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/85ee915d7e6c3c1e661a/visual.json
+@@ -6,7 +6,7 @@
+     "y": 96,
+     "z": 1000,
+     "height": 160,
+-    "width": 288,
++    "width": 208,
+     "tabOrder": 1000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json
+index 68bc169..1f97c8c 100644
+--- a/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json
++++ b/Fixture.Report/definition/pages/6f4bb58e595d202cd42e/visuals/ce4aff9642a249a0e3ca/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "ce4aff9642a249a0e3ca",
+   "position": {
+-    "x": 656,
++    "x": 496,
+     "y": 96,
+     "z": 3000,
+     "height": 160,
+-    "width": 288,
++    "width": 208,
+     "tabOrder": 3000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json
+index f58089c..edc3a1a 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/page.json
+@@ -3,8 +3,8 @@
+   "name": "72e984fb176fc70aeb38",
+   "displayName": "Grow",
+   "displayOption": "FitToPage",
+-  "height": 720,
+-  "width": 1280,
++  "height": 1080,
++  "width": 1920,
+   "annotations": [
+     {
+       "name": "blueprint.page",
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json
+index 36eaa5d..bf382c0 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/2c18619fa1b18ef38c40/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "2c18619fa1b18ef38c40",
+   "position": {
+-    "x": 440,
++    "x": 656,
+     "y": 272,
+     "z": 5000,
+-    "height": 432,
+-    "width": 400,
++    "height": 792,
++    "width": 608,
+     "tabOrder": 5000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json
+index d5f4418..6c85177 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/54a4e4c3014104ffe679/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "54a4e4c3014104ffe679",
+   "position": {
+-    "x": 864,
++    "x": 1296,
+     "y": 272,
+     "z": 6000,
+-    "height": 432,
+-    "width": 400,
++    "height": 792,
++    "width": 608,
+     "tabOrder": 6000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json
+index 80a07ad..4b228d4 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/a409df260d64d5e4cd4d/visual.json
+@@ -5,8 +5,8 @@
+     "x": 16,
+     "y": 272,
+     "z": 4000,
+-    "height": 432,
+-    "width": 400,
++    "height": 792,
++    "width": 608,
+     "tabOrder": 4000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json
+index 72173a8..aba298e 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/bbca3734a78ea0df3f40/visual.json
+@@ -6,7 +6,7 @@
+     "y": 16,
+     "z": 0,
+     "height": 64,
+-    "width": 1248,
++    "width": 1888,
+     "tabOrder": 0
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json
+index 72072dd..feebb54 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/cf6700f4c5720c336b76/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "cf6700f4c5720c336b76",
+   "position": {
+-    "x": 864,
++    "x": 1296,
+     "y": 96,
+     "z": 3000,
+     "height": 160,
+-    "width": 400,
++    "width": 608,
+     "tabOrder": 3000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json
+index 2cae606..0af3ded 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/dfdd4cb73a86874db18f/visual.json
+@@ -2,11 +2,11 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+   "name": "dfdd4cb73a86874db18f",
+   "position": {
+-    "x": 440,
++    "x": 656,
+     "y": 96,
+     "z": 2000,
+     "height": 160,
+-    "width": 400,
++    "width": 608,
+     "tabOrder": 2000
+   },
+   "visual": {
+diff --git a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json
+index 20070c0..096471a 100644
+--- a/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json
++++ b/Fixture.Report/definition/pages/72e984fb176fc70aeb38/visuals/e59775ac9d062e91db73/visual.json
+@@ -6,7 +6,7 @@
+     "y": 96,
+     "z": 1000,
+     "height": 160,
+-    "width": 400,
++    "width": 608,
+     "tabOrder": 1000
+   },
+   "visual": {
+
+######## 01 canvas settings and save
+
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index b9d788d..7e95475 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -5,5 +5,5 @@
+     "72e984fb176fc70aeb38",
+     "6f4bb58e595d202cd42e"
+   ],
+-  "activePageName": "6a692d13619c1d4c0146"
++  "activePageName": "6f4bb58e595d202cd42e"
+ }
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/report.json b/Fixture.Report/definition/report.json
+index 6b0944f..2f4fada 100644
+--- a/Fixture.Report/definition/report.json
++++ b/Fixture.Report/definition/report.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+   "themeCollection": {
+     "baseTheme": {
+       "name": "Fluent2-CY26SU10",
+@@ -46,5 +46,6 @@
+     "allowChangeFilterTypes": true,
+     "useEnhancedTooltips": true,
+     "useDefaultAggregateDisplayName": true
+-  }
++  },
++  "linguisticSchemaSyncVersion": 2
+ }
+\ No newline at end of file
+

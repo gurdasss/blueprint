@@ -30,8 +30,15 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   `bp apply` warns each time it uses one.
 - `bp describe` gives each layout's `form` and `notes`, and its regions in pixels for the
   guidelines in force (`--set canvas.width=...` shows another canvas).
-- The page-size error on re-apply now names the guidelines' canvas. Existing pages aren't
-  resized.
+- **`bp apply --resize-pages`**: a page built at another canvas is resized to the guidelines'
+  canvas. Its `page.json` changes only in `width`/`height`, and its Blueprint visuals are placed
+  where the layout puts them at the new size, exactly as a fresh build would place them. Nothing
+  is scaled. Hand-placed, ignored and dropped visuals stay where they are. A resize that would
+  leave one of them outside the page is refused, and nothing is written. Without the flag, a
+  size mismatch is still an error, and it now names the guidelines' canvas and the flag. Over
+  MCP, it is the `apply` tool's `resize_pages`. **Probe 53** (acceptance, built entirely by
+  `bp apply`) resized pages while Desktop had them open. Desktop drew them and saved them byte
+  for byte, and showed the sizes as its own presets (16:9 1920x1080, 4:3 960x720).
 
 ## v0.12.0 (2026-11-19)
 

@@ -98,8 +98,10 @@ passes these checks by construction.
 | `rows[].columns` | How many equal regions the row splits into (default 1). |
 
 A page keeps the size it was built at. On a re-run `bp apply` errors if the
-page it finds isn't the guidelines' canvas size: Blueprint doesn't resize
-existing pages.
+page it finds isn't the guidelines' canvas size, unless `--resize-pages` is
+passed. Then the page takes the canvas, and its Blueprint visuals are placed
+again; hand-placed ones stay where they are (and one the new page would cut
+off is refused).
 
 ### What neither file provides
 

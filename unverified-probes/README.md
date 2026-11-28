@@ -19,8 +19,9 @@ the one part of the loop that doesn't need Desktop.
 
 ## What is here: nothing
 
-**Probe 52** (`canvas-sizes/`) ran on 2026-11-28 and is now `scripts/probe_canvas_sizes.py`
-(evidence `docs/probes/52-canvas-sizes.diff`, facts in `schema.md` "Page sizes Blueprint chose").
+**Probes 52 and 53** (`canvas-sizes/`, `resize-pages/`) ran on 2026-11-28 and are now
+`scripts/probe_canvas_sizes.py` and `scripts/probe_resize_pages.py` (evidence in `docs/probes/`,
+facts in `schema.md` "Page sizes Blueprint chose" and "Resizing a page Blueprint built").
 
 ## Earlier, all run
 

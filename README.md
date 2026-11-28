@@ -475,6 +475,8 @@ Re-running `bp apply` with an edited spec updates the visuals it built, in place
 - **Edited in Desktop?** If someone changed a Blueprint visual's fields in Desktop since Blueprint
   wrote them, `apply` refuses rather than undo their work, and says what's bound now. Put the
   change in the spec, or pass `--overwrite-edits`.
+- **Page size** follows the guidelines' canvas only with `--resize-pages` (see "Layouts"); without
+  it, a page of another size is refused.
 - **Type changes** (a `column` that becomes a `bar`) are refused: delete the visual in Desktop and
   re-apply. Visuals dropped from the spec are kept, with a warning.
 
@@ -580,7 +582,15 @@ inside `spacing.margin`, or closer together than `spacing.gutter`. A rows layout
 because they are what its pixels are worked out from. A deprecated fixed-coordinate layout can.
 
 A page keeps the size it was built at. After a canvas change, `bp apply` refuses to re-apply a spec
-to a page of the old size and names both sizes. Blueprint doesn't resize existing pages yet.
+to a page of the old size and names both sizes. Pass `--resize-pages` to resize it: the page takes
+the guidelines' canvas, and its Blueprint visuals go where the layout puts them at the new size,
+as a fresh build would place them. Nothing is scaled. Hand-placed, ignored and dropped visuals stay
+where they are, and a resize that would leave one of them outside the page is refused.
+Desktop takes the result as written (probe 53).
+
+```bash
+bp apply pages --report my.Report --guidelines guidelines.yaml --resize-pages   # after a canvas change
+```
 
 ---
 
