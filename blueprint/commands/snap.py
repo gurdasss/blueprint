@@ -33,18 +33,12 @@ def select(report: Report, wanted: list[str]) -> list[Page]:
 
 def build_plan(args: argparse.Namespace) -> Plan:
     report = read_report(args.report)
-    rules = _rules(args, report)
+    rules = guidelines.for_command(args, report.root)
     result = grid.snap_report(report, rules.spacing.grid, rules.max_resize,
                               pages=select(report, args.snap))
     plan = writer.plan_writes(report, force_schema=args.force_schema)
     plan.warnings = report.warnings + result.warnings + plan.warnings
     return plan
-
-
-def _rules(args: argparse.Namespace, report: Report) -> guidelines.Guidelines:
-    return guidelines.load(args.guidelines, report.root,
-                           guidelines.overrides_from(getattr(args, "overrides", None)),
-                           visuals=getattr(args, "visuals", None) or ())
 
 
 def run(args: argparse.Namespace) -> int:
@@ -56,7 +50,7 @@ def run(args: argparse.Namespace) -> int:
     if plan.writes and (plan.root / manifest.FILE).exists():
         # Keep an existing manifest describing the report (positions changed).
         report = read_report(args.report)
-        follow = manifest.plan_for(report, _rules(args, report))
+        follow = manifest.plan_for(report, guidelines.for_command(args, report.root))
         writer.apply(follow)
         plan.writes.extend(follow.writes)
     print(plan.render())

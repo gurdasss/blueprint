@@ -120,8 +120,7 @@ def _spec(args: argparse.Namespace) -> int:
     if path.exists():
         raise ScaffoldError(f"{path} exists; nothing was written. Edit it, or choose "
                                      "another name")
-    rules = guidelines.load(args.guidelines, None, guidelines.overrides_from(args.overrides),
-                            visuals=getattr(args, "visuals", None) or ())
+    rules = guidelines.for_command(args)
     name = args.layout or rules.layouts.default
     if not name:
         available = layouts.available(rules.layouts.search_path)
@@ -181,8 +180,7 @@ def _layout(args: argparse.Namespace) -> int:
     the two things a hand-written layout most often gets wrong."""
     if not getattr(args, "rows", None):
         raise ScaffoldError(f"`bp new layout` needs its rows: --row {scaffold.ROW_SYNTAX}")
-    rules = guidelines.load(args.guidelines, None, guidelines.overrides_from(args.overrides),
-                            visuals=getattr(args, "visuals", None) or ())
+    rules = guidelines.for_command(args)
     search_path = rules.layouts.search_path
     path = _target(args.target, search_path)
     name = path.stem

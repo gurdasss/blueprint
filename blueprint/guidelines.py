@@ -269,6 +269,15 @@ def load(
                   tuple(Path(d).resolve() for d in visuals))
 
 
+def for_command(args: Any, report_dir: Path | None = None) -> Guidelines:
+    """The guidelines a command runs with, from its flags: ``--guidelines`` (or the environment),
+    the report's own layer, ``--set`` and ``--visuals``. Every command loads them this way, so a
+    flag can't be honoured by one command and dropped by another."""
+    return load(getattr(args, "guidelines", None), report_dir,
+                overrides_from(getattr(args, "overrides", None)),
+                visuals=getattr(args, "visuals", None) or ())
+
+
 def overrides_from(settings: Sequence[str] | None) -> dict[str, Any] | None:
     """Layer 4 (``--set KEY=VALUE``, repeatable) as a guidelines layer.
 

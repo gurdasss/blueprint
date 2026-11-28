@@ -117,8 +117,7 @@ def run(args: argparse.Namespace) -> int:
     if needs_report and not args.report and getattr(args, "section", None):
         raise DescribeError(f"--section {', '.join(needs_report)} needs --report")
     report = read_report(args.report) if args.report else None
-    rules = guidelines.load(args.guidelines, report.root if report else None, guidelines.overrides_from(getattr(args, "overrides", None)),
-                            visuals=getattr(args, "visuals", None) or ())
+    rules = guidelines.for_command(args, report.root if report else None)
     data = describe(rules, report, tuple(wanted))
     # Compact: --json is read by programs and agents, and indentation was half of its size.
     print(json.dumps(data, ensure_ascii=False, separators=(",", ":")) if args.json
