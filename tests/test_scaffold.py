@@ -210,8 +210,11 @@ def test_a_filled_skeleton_builds_a_page(tmp_path, capsys):
     text = text.replace("      category:", '      category: "Sales[Country]"', 2)
     text = text.replace("      value:", '      value: "[Total Amount]"', 2)
     out.write_text(text)
+    capsys.readouterr()
     assert main(["apply", str(out), "--report", str(report), "--guidelines", str(GUIDE)]) == 0
-    assert "unused" not in capsys.readouterr().err
+    printed = capsys.readouterr()
+    assert "A definition/pages/" in printed.out  # a new page was written
+    assert "a gap" not in printed.out + printed.err  # apply's layouts.unused warning
 
 
 # --- bp layout new ---------------------------------------------------------------------------
