@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.15.1 (2026-11-28)
 
 - `layouts.conflicts`, the check that a layout's regions are on the grid, inside the margin and a
   gutter apart, is gone from `apply`, `describe` and `new layout`. A rows layout can't fail it,
