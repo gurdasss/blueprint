@@ -196,11 +196,6 @@ def _contract(data: dict, where: str, stem: str) -> Contract:
     return contract
 
 
-def _load(path: Path) -> Contract:
-    """One contract file on its own (no ``inherits:`` to resolve)."""
-    return _contract(_read(path), path.name, path.stem)
-
-
 @cache
 def contracts(extra: tuple[Path, ...] = ()) -> dict[str, Contract]:
     """The loaded contracts by spec type: the core (``CORE_TYPES``), plus any directory in ``extra``.

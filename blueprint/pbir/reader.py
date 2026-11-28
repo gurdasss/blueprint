@@ -224,7 +224,6 @@ class _Reader:
         return Report(
             root=self.dir,
             pages=ordered,
-            active_page=active,
             schema_versions={k: sorted(v) for k, v in sorted(self.versions.items())},
             warnings=self.warnings,
             themes=themes,

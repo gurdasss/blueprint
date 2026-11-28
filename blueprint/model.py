@@ -146,7 +146,6 @@ class Page:
 class Report:
     root: Path
     pages: list[Page]
-    active_page: str | None
     # e.g. {"visualContainer": ["2.14.0 (validated as 2.13.0)"]}
     schema_versions: dict[str, list[str]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)

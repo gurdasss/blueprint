@@ -152,7 +152,7 @@ def test_title_is_owned_only_when_the_model_sets_one(tmp_path: Path):
     v = visual("v1")
     v["visual"]["visualContainerObjects"] = title
     r = read_report(make_report(tmp_path, {"p": [v]}))
-    assert writer.plan_writes(r).empty  # fmt never sets titles
+    assert writer.plan_writes(r).empty  # snapping never sets titles
     r.page("p").visuals[0].title = "New"
     [w] = writer.plan_writes(r).writes
     assert w.changes == ("v1: title 'Old' -> 'New'",)

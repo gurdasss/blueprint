@@ -816,11 +816,11 @@ blueprint/
 ├── action.yml                  # composite GitHub Action: bp check over reports
 ├── blueprint/
 │   ├── __init__.py
-│   ├── cli.py                  # argparse entry points; one module per command in commands/
+│   ├── cli.py                  # argparse entry points; one module per verb in commands/
 │   ├── defaults.yaml           # built-in guideline defaults (layer 1)
 │   │
-│   ├── commands/               # init, inspect, check, fmt, apply, describe, manifest, theme,
-│   │                           # and mcp_server.py (bp mcp: each command as an MCP tool)
+│   ├── commands/               # describe, new, apply (with its theme and snap helpers), check,
+│   │                           # and mcp_server.py (bp mcp: the four verbs as MCP tools)
 │   ├── starter/                # what `bp new project` copies out: template/ + guidelines/layouts/
 │   │
 │   ├── pbir/                   # everything that knows the on-disk format
@@ -866,6 +866,7 @@ blueprint/
 │   ├── interactions.md         # how guidelines, layout and page spec constrain each other
 │   ├── visuals.md              # the visual contract format, and adding a type of your own
 │   ├── extensions.md           # extension points by layer (mostly not built)
+│   ├── copilot-checklist.md    # evaluating Copilot with Blueprint by hand, and the results
 │   └── plan.md                 # history: how the v0.6 template rewrite was planned
 │
 ├── scripts/                    # probe builders (probe_*.py), demo.sh, desktop.sh, ci_check.sh

@@ -43,7 +43,7 @@ def test_every_file_round_trips_and_validates(blank_fixture: Path, card_chart_fi
             assert jsonfmt.dump_bytes(jsonfmt.loads_bytes(raw)) == raw, f
 
 
-def test_fmt_idempotent_and_valid_on_fixture(card_chart_fixture: Path, tmp_path: Path, capsys):
+def test_snap_idempotent_and_valid_on_fixture(card_chart_fixture: Path, tmp_path: Path, capsys):
     copy = tmp_path / "02" / card_chart_fixture.name
     shutil.copytree(card_chart_fixture.parent, copy.parent)
     original = _snapshot(copy)

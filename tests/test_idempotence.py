@@ -1,4 +1,4 @@
-"""`bp fmt` twice must equal `bp fmt` once. README design principle 3: a test, not an aspiration."""
+"""`bp apply --snap` twice must equal it once. README design principle 3: a test, not an aspiration."""
 
 import shutil
 from pathlib import Path
@@ -23,7 +23,7 @@ def _fmt_twice(report: Path, capsys) -> tuple[dict, dict, dict]:
     return original, once, _snapshot(report)
 
 
-def test_fmt_idempotent_synthetic(tmp_path: Path, capsys):
+def test_snap_idempotent_synthetic(tmp_path: Path, capsys):
     rd = make_report(tmp_path, {"p": [visual("a", 3.3, 7.7, 101.1, 49.9), visual("b", 200, 5, 64, 64)]})
     original, once, twice = _fmt_twice(rd, capsys)
     assert once != original
@@ -38,7 +38,7 @@ def test_dry_run_writes_nothing(tmp_path: Path, capsys):
     assert _snapshot(rd) == before
 
 
-def test_fmt_idempotent_and_valid_on_sample(real_report: Path, tmp_path: Path, capsys):
+def test_snap_idempotent_and_valid_on_sample(real_report: Path, tmp_path: Path, capsys):
     copy = tmp_path / real_report.name
     shutil.copytree(real_report, copy)
     original, once, twice = _fmt_twice(copy, capsys)

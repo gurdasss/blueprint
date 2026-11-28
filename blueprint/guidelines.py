@@ -171,7 +171,6 @@ CORE_ROLES = {"page_title": "header", "visual_title": "title", "body": "textbox"
 # Further internal roles, opt-in under `extensions.typography` (docs/extensions.md):
 # subtitle, the old card's value and the new card's value (callout) and its Category label.
 EXTENSION_ROLES = ("subtitle", "callout", "card_label")
-TYPOGRAPHY_ROLES = tuple(CORE_ROLES) + EXTENSION_ROLES
 # Internal role -> the client's name for it, for messages: a finding or note must name a key the
 # client can actually write (the internal names are refused by the loader).
 ROLE_LABEL = {**{internal: client for client, internal in CORE_ROLES.items()},

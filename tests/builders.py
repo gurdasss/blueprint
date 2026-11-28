@@ -75,7 +75,7 @@ def theme_color(color_id: int, percent: float = 0) -> dict:
 
 
 def snap_args(report) -> list[str]:
-    """`--snap` for every page of ``report``: what the old `bp fmt` swept (it took no pages)."""
+    """`--snap` for every page of ``report``, for tests that snap a whole report."""
     from blueprint.pbir.reader import read_report
 
     return [a for p in read_report(Path(report)).pages for a in ("--snap", p.name)]

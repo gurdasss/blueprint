@@ -1,4 +1,4 @@
-"""`bp init`: a starter set copied out of the package, that works together and never overwrites."""
+"""`bp new project`: a starter set copied out of the package, that works together and never overwrites."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from blueprint import guidelines, layouts
 from blueprint.cli import main
-from blueprint.commands import init
+from blueprint.commands import new
 from tests.builders import layout_problems
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,13 +22,13 @@ SOURCES = {
 
 
 def test_the_starter_set_is_exactly_the_template_and_the_shipped_layouts():
-    assert sorted(f.as_posix() for f in init.starter_files()) == sorted(SOURCES)
+    assert sorted(f.as_posix() for f in new.starter_files()) == sorted(SOURCES)
     for rel, source in SOURCES.items():
-        assert (init.STARTER_DIR / rel).read_bytes() == source.read_bytes(), (
+        assert (new.STARTER_DIR / rel).read_bytes() == source.read_bytes(), (
             f"blueprint/starter/{rel} differs from {source.relative_to(ROOT)}: copy it again")
 
 
-def test_init_writes_the_starter_set_and_says_what_next(tmp_path: Path, capsys):
+def test_new_project_writes_the_starter_set_and_says_what_next(tmp_path: Path, capsys):
     assert main(["new", "project", str(tmp_path / "new")]) == 0
     out = capsys.readouterr().out
     for rel, source in SOURCES.items():
@@ -36,7 +36,7 @@ def test_init_writes_the_starter_set_and_says_what_next(tmp_path: Path, capsys):
     assert "bp describe --report" in out and "git init" in out
 
 
-def test_init_never_overwrites(tmp_path: Path, capsys):
+def test_new_project_never_overwrites(tmp_path: Path, capsys):
     (tmp_path / "pages").mkdir()
     (tmp_path / "pages" / "overview.yaml").write_text("mine")
     assert main(["new", "project", str(tmp_path)]) == 2
@@ -64,7 +64,7 @@ def test_the_written_starter_set_works_together(tmp_path: Path):
 
 
 def test_new_project_into_the_current_folder(tmp_path: Path, monkeypatch):
-    """`bp init` defaulted to the current folder; `bp new project` names it (`.` for that), so an
+    """`bp new project` names its folder (`.` for this one), so an
     MCP call, whose working folder isn't the user's, can't write into the wrong one."""
     monkeypatch.chdir(tmp_path)
     assert main(["new", "project", "."]) == 0

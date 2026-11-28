@@ -125,7 +125,7 @@ def _registry() -> Registry:
 
     Lookups are then in-memory. Retrieving on demand re-read and re-parsed the (large,
     heavily cross-referenced) schema files on every lookup, which made validation about 40 ms
-    per document and dominated `check` and `fmt` on large reports (stress audit).
+    per document and dominated `check` and `apply --snap` on large reports (stress audit).
     """
     resources = []
     for path in sorted(SCHEMA_DIR.rglob("*.json")):

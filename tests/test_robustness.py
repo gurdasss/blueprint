@@ -201,8 +201,8 @@ def test_broken_custom_contract_is_a_clear_error(tmp_path: Path, capsys, text, e
 
 
 def test_describe_pages_shows_a_group_and_its_children(tmp_path: Path, capsys):
-    """`inspect` guarded a group's missing visual type; `describe --section pages` replaced it and
-    must too. A grouped child's position is group-relative (unverified), so it isn't shown as if
+    """A group has no visual type of its own, and `describe --section pages` must say so rather
+    than crash. A grouped child's position is group-relative (unverified), so it isn't shown as if
     it were absolute: the child names its group instead."""
     import json
 

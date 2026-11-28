@@ -16,9 +16,8 @@ def test_ids_have_desktop_format_and_are_deterministic():
 
 
 def test_ids_distinguish_object_kinds_and_scopes():
-    names = {ids.page_id("x", set()), ids.visual_id("p", "x", set()), ids.visual_id("q", "x", set()),
-             ids.filter_id("v", "x", set())}
-    assert len(names) == 4
+    names = {ids.page_id("x", set()), ids.visual_id("p", "x", set()), ids.visual_id("q", "x", set())}
+    assert len(names) == 3
 
 
 def test_collision_gets_a_deterministic_variant():

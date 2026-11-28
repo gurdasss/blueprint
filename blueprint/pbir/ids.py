@@ -44,6 +44,3 @@ def page_id(page_name: str, taken: set[str]) -> str:
 def visual_id(page: str, spec_id: str, taken: set[str]) -> str:
     return unique(("visual", page, spec_id), taken)
 
-
-def filter_id(visual: str, field: str, taken: set[str]) -> str:
-    return unique(("filter", visual, field), taken)

@@ -17,7 +17,7 @@ Angles, each over every probe or step it applies to:
 - what the user saw: fonts, theme defaults and well contents the user reported;
 - Desktop saves: Blueprint's annotations survive every one, and re-applying the specs afterwards
   changes nothing;
-- fmt: idempotent on every probe, moves only positions, and `check` passes its grid;
+- snap: idempotent on every probe, moves only positions, and `check` passes its grid;
 - theme: `bp theme` reproduces the theme file Desktop accepted, byte for byte.
 """
 
@@ -413,7 +413,7 @@ def test_probe_53_a_page_blueprint_resized_survives_desktop(replays, spec, width
             if f.page == page.name] == []
 
 
-# --- fmt -----------------------------------------------------------------------------------
+# --- snap ----------------------------------------------------------------------------------
 
 
 def _without_positions(report: Path) -> dict[str, object]:
@@ -429,15 +429,15 @@ def _without_positions(report: Path) -> dict[str, object]:
 
 
 @pytest.mark.parametrize("probe", REPLAYED)
-def test_fmt_only_moves_is_idempotent_and_passes_check(replays, probe, tmp_path, capsys):
+def test_snap_only_moves_is_idempotent_and_passes_check(replays, probe, tmp_path, capsys):
     proj = _copy(_last(replays, probe), tmp_path)
     report = proj / "Fixture.Report"
     before = _without_positions(report)
     assert main(["apply", "--report", str(proj), *snap_args(str(proj)), "--guidelines", str(GUIDE)]) == 0
-    assert _without_positions(report) == before, "fmt changed something other than position"
+    assert _without_positions(report) == before, "snap changed something other than position"
     capsys.readouterr()
     assert main(["apply", "--report", str(proj), *snap_args(str(proj)), "--guidelines", str(GUIDE), "--dry-run"]) == 0
-    assert capsys.readouterr().out.startswith("No changes."), "fmt is not idempotent"
+    assert capsys.readouterr().out.startswith("No changes."), "snap is not idempotent"
     found = check_report(read_report(report), _rules()).findings
     assert [f.message for f in found if f.rule == "grid"] == []
 

@@ -380,8 +380,8 @@ def _report_with_a_pie(tmp_path: Path) -> Path:
     return report
 
 
-def test_fmt_keeps_the_manifests_spec_types(tmp_path: Path):
-    """The manifest is built from contracts: for a type no contract describes, `bp fmt` rewrites
+def test_snap_keeps_the_manifests_spec_types(tmp_path: Path):
+    """The manifest is built from contracts: for a type no contract describes, `bp apply --snap` rewrites
     the entry as its PBIR type with raw query roles ("pieChart", Category/Y) and `bp check` then
     calls the manifest stale. Every probe-verified type is core now, so a plain run keeps them."""
     report = _report_with_a_pie(tmp_path)

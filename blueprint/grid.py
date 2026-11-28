@@ -46,7 +46,7 @@ EPS = 1e-6
 def off_grid_edges(rect: Rect, grid: int, page_w: float, page_h: float) -> dict[str, float]:
     """Edges not on a grid line, by name. Page edges count as grid lines (as in snapping).
 
-    This is the single definition of "on grid" shared by ``fmt`` and ``check``: any rect
+    This is the single definition of "on grid" shared by ``apply --snap`` and ``check``: any rect
     ``snap_rect`` returns has no off-grid edges.
     """
     def on(v: float, limit: float | None) -> bool:

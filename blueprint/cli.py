@@ -10,7 +10,6 @@ from blueprint import __version__
 from blueprint.commands import apply as apply_cmd
 from blueprint.commands import check as check_cmd
 from blueprint.commands import describe as describe_cmd
-from blueprint.commands import init as init_cmd
 from blueprint.commands import new as new_cmd
 from blueprint.commands.snap import SnapError
 from blueprint.guidelines import GuidelinesError
@@ -146,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except (ReportFormatError, GuidelinesError, WriteError, SpecError, LayoutError, ModelError,
             RegistryError, ThemeError, ContractError, apply_cmd.ApplyError,
-            init_cmd.InitError, describe_cmd.DescribeError, ScaffoldError, SnapError) as exc:
+            describe_cmd.DescribeError, ScaffoldError, SnapError) as exc:
         print(f"bp: error: {exc}", file=sys.stderr)
         return 2
     except OSError as exc:  # e.g. permission denied, read-only folder, disk full

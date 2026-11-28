@@ -94,4 +94,4 @@ def test_contract_option_keys_must_be_strings(tmp_path, monkeypatch):
     (tmp_path / "x.yaml").write_text("type: x\nvisual_type: x\nregion: main\nslots: {}\n"
                                      "options: {labels: {object: labels, property: show, values: {on: 'true'}}}\n")
     with pytest.raises(slots.ContractError, match="values keys must be strings"):
-        slots._load(tmp_path / "x.yaml")
+        slots.contracts((tmp_path,))
