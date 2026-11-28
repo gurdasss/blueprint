@@ -219,6 +219,7 @@ Then open the report in Power BI Desktop and look at it.
 | `bp fmt` | Snap existing visuals to the grid (each edge to the nearest line). Idempotent. |
 | `bp describe` | Everything a spec can use: spec syntax, visual types and slots, layouts and regions, guideline limits, and with `--report`, the model's fields in spec syntax (with each field's type, sort-by column, summarization and format string, and the relationships) and the pages specs built. `--section` keeps only the named parts. Read-only. |
 | `bp apply <spec>...` | Create or update pages from page specs (files or folders of them). All are checked before anything is written. |
+| `bp layout convert <file or folder>...` | Rewrite fixed-coordinate layouts as rows layouts, only where the rows reproduce every region exactly on the layout's own canvas. Checks every file first; writes none if any can't be converted. `--dry-run` prints the result. |
 | `bp manifest` | (Re)generate the manifest from the report's current state. |
 | `bp theme` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
 | `bp mcp` | Serve every command above as an MCP tool over stdio, for agents. Needs the optional extra: `pip install "blueprint-pbi[mcp]"`. See below. |
@@ -546,7 +547,20 @@ Regions are numbered by role, top to bottom and left to right (`main#1`, `main#2
 
 The older form, a `canvas:` and a list of `regions:` with every `x`, `y`, `w` and `h` stated, still
 loads, so pages built from it keep working. It is **deprecated**: it fits one canvas and one set of
-spacing guidelines, so `bp apply` warns each time it uses one.
+spacing guidelines, so `bp apply` warns each time it uses one. `bp layout convert` rewrites such
+files as rows:
+
+```bash
+bp layout convert layouts/ --guidelines guidelines.yaml --dry-run   # then without --dry-run
+```
+
+A file is converted only when the rows reproduce every region exactly (key and rectangle) on its
+own canvas, with the guidelines' grid, margin and gutter, so a page built from it doesn't move.
+Of the rows that do, the most rows become `fill`, then the tallest: the main area follows the
+canvas, while a header and a KPI row keep their pixels. A layout that rows can't reproduce
+(unequal columns, a region spanning rows, gaps the rows rule doesn't give) is refused, and the
+message names the first region that would move. If any file is refused, none is written. The
+leading comments are kept as written.
 
 Visuals fill regions in that order. Each visual takes the next free region of its
 type's role (`region:` in its slot contract: `kpi` → `kpi-row`, `header` → `header`, everything

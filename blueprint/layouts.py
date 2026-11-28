@@ -40,6 +40,7 @@ other regions into it.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -388,3 +389,96 @@ def unused(layout: Layout, placements: list[Placement]) -> list[Region]:
     """Regions no visual was placed in, in declaration order: each is a gap on the page."""
     taken = {p.region.key for p in placements}
     return [r for r in layout.regions if r.key not in taken]
+
+
+# --- converting a fixed-coordinate layout to rows (`bp layout convert`) ---------------------
+
+MAX_CONVERT_ROWS = 12  # every split of rows into fixed and fill is tried: 2**rows resolves
+
+
+def _region_text(r: Region) -> str:
+    return f"{r.key} {r.rect.x:g},{r.rect.y:g} {r.rect.width:g}x{r.rect.height:g}"
+
+
+def to_rows(layout: Layout, frame: Frame) -> tuple[tuple[Row, ...], Layout]:
+    """The rows that reproduce ``layout``'s regions **exactly** under ``frame``, and the layout
+    they resolve to. Nothing approximate: every region's key and rectangle must come out the same,
+    or this raises LayoutError saying what differs.
+
+    Regions sharing a top edge and a height form a row; a row needs one role and equal widths.
+    Which rows become ``fill`` is the one choice the fixed form doesn't state, so every split is
+    resolved and, of those that reproduce the layout, the one with the most fill rows wins, then
+    the one whose fill rows are tallest: a page's main area follows the canvas, a header and a KPI
+    row keep their pixels.
+    """
+    rows_by_edge: dict[tuple[float, float], list[Region]] = {}
+    for r in layout.regions:
+        rows_by_edge.setdefault((r.rect.y, r.rect.height), []).append(r)
+    edges = sorted(rows_by_edge)
+    for upper, lower in pairwise(edges):
+        if upper[0] + upper[1] > lower[0]:
+            a, b = rows_by_edge[upper][0], rows_by_edge[lower][0]
+            raise LayoutError(f"layout {layout.name!r}: regions {a.key} and {b.key} overlap "
+                              "vertically without sharing a row, so they don't form rows (a region "
+                              "spanning several rows, such as a side panel, has no rows form)")
+    shape: list[tuple[str, float, int]] = []
+    for edge in edges:
+        regions = rows_by_edge[edge]
+        roles = sorted({r.role for r in regions})
+        if len(roles) > 1:
+            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} mixes roles "
+                              f"({', '.join(roles)}); a row holds one role")
+        widths = sorted({r.rect.width for r in regions})
+        if len(widths) > 1:
+            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} has columns of "
+                              f"different widths ({', '.join(f'{w:g}' for w in widths)}); a row's "
+                              "columns are equal")
+        if any(not float(v).is_integer() for v in (edge[1], *widths)):
+            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} isn't whole pixels")
+        shape.append((roles[0], edge[1], len(regions)))
+    if len(shape) > MAX_CONVERT_ROWS:
+        raise LayoutError(f"layout {layout.name!r}: {len(shape)} rows; at most {MAX_CONVERT_ROWS} "
+                          "are converted")
+
+    want = [(r.key, r.rect) for r in layout.regions]
+    best: tuple[tuple[int, float], tuple[Row, ...], Layout] | None = None
+    closest: Layout | None = None
+    for mask in range(1 << len(shape)):
+        rows = tuple(Row(role, None if mask >> i & 1 else int(h), n)
+                     for i, (role, h, n) in enumerate(shape))
+        try:
+            got = resolve(layout.name, rows, frame, layout.source)
+        except LayoutError:
+            continue
+        if [(r.key, r.rect) for r in got.regions] == want:
+            score = (mask.bit_count(), sum(h for i, (_, h, _) in enumerate(shape) if mask >> i & 1))
+            if best is None or score > best[0]:
+                best = (score, rows, got)
+        elif mask == 0:
+            closest = got
+    if best is not None:
+        return best[1], best[2]
+    reason = ""
+    if closest is not None:
+        diff = next(((a, b) for a, b in zip(layout.regions, closest.regions)
+                     if (a.key, a.rect) != (b.key, b.rect)), None)
+        if diff:
+            reason = (f": {_region_text(diff[0])} is drawn there, but as rows it would be "
+                      f"{_region_text(diff[1])}")
+    raise LayoutError(f"layout {layout.name!r} can't be written as rows that reproduce it exactly "
+                      f"on its {layout.width}x{layout.height} canvas with grid {frame.grid}, margin "
+                      f"{frame.margin} and gutter {frame.gutter}{reason}. Rows give equal columns "
+                      "with equal gaps filling the width, one gutter between rows; keep this "
+                      "layout in the fixed form or redraw it as rows")
+
+
+def rows_text(name: str, rows: tuple[Row, ...], comments: str = "") -> str:
+    """A rows layout file, laid out like the shipped ones. ``comments`` (the original file's
+    leading comment lines) go first, unchanged."""
+    width = max(len(r.role) for r in rows) + 1
+    lines = [f"name: {name}", "rows:"]
+    for r in rows:
+        height = FILL if r.height is None else str(r.height)
+        cols = f", columns: {r.columns}" if r.columns != 1 else ""
+        lines.append(f"  - {{ role: {r.role + ',':<{width}} height: {height}{cols} }}")
+    return comments + "\n".join(lines) + "\n"

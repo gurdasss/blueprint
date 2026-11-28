@@ -38,6 +38,7 @@ CALLS = [
     ("manifest", {"report": "report", **G, "dry_run": True}),
     ("init", {"dir": "starter-{mode}"}),  # one folder per session: init never overwrites
     ("describe", {"report": "report", **G, "section": ["model"]}),
+    ("layout", {"action": "convert", "layouts": ["guidelines/layouts"], **G, "dry_run": True}),
     ("inspect", {"report": "no-such-report"}),
 ]
 

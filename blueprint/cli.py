@@ -13,6 +13,7 @@ from blueprint.commands import describe as describe_cmd
 from blueprint.commands import fmt as fmt_cmd
 from blueprint.commands import init as init_cmd
 from blueprint.commands import inspect as inspect_cmd
+from blueprint.commands import layout as layout_cmd
 from blueprint.commands import manifest as manifest_cmd
 from blueprint.commands import theme as theme_cmd
 from blueprint.guidelines import GuidelinesError
@@ -121,6 +122,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--force-schema", action="store_true",
                    help="write even when a file's schema major version is unknown")
     p.set_defaults(func=fmt_cmd.run)
+
+    p = sub.add_parser("layout", help="layout files: `convert` rewrites fixed-coordinate layouts as "
+                                      "rows layouts, only where the rows reproduce every region")
+    p.add_argument("action", choices=layout_cmd.ACTIONS,
+                   help="convert: rewrite canvas+regions layouts as rows that reproduce them exactly")
+    p.add_argument("layouts", type=Path, nargs="+",
+                   help="layout YAML file(s), or folders of them; all are checked before any is written")
+    _guideline_flags(p, visuals=False)
+    p.add_argument("--dry-run", action="store_true", help="print the converted files; change nothing")
+    p.set_defaults(func=layout_cmd.run)
 
     p = sub.add_parser("mcp", help="serve every command above as an MCP tool over stdio "
                                    "(needs the optional extra: pip install blueprint-pbi[mcp])")

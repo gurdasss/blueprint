@@ -43,7 +43,7 @@ EXCLUDED = {
 
 # Parameters that are file or folder paths: made absolute before the CLI sees them, because the
 # server's working directory is wherever the client started it, not the user's shell.
-PATH_PARAMS = {"report", "guidelines", "visuals", "spec", "dir"}
+PATH_PARAMS = {"report", "guidelines", "visuals", "spec", "dir", "layouts"}
 
 # Parameters a tool requires although the CLI defaults them, and why. The CLI's `bp init`
 # writes into the current folder, but a server's working directory is whatever the client
@@ -57,7 +57,9 @@ a page spec to edit. `describe` lists what a spec can use; ask for parts with `s
 (`types` and `layouts`, then `model` with `report` for the fields), since the whole output is
 large. In the model section a null means "the model has none" (e.g. no sort-by column). Write
 or edit the page spec, `apply` it (`dry_run` first to see the planned writes), then `check` the
-report. A check finding about the theme can't be fixed in a spec: it says to run `theme`. Every
+report. A check finding about the theme can't be fixed in a spec: it says to run `theme`.
+A layout written as canvas + regions is deprecated: `layout` with action `convert` rewrites it
+as rows (`dry_run` first). Every
 tool runs the matching `bp` command and returns its exit code and output. Use absolute paths:
 the server's working directory is not necessarily yours. `guidelines` defaults to
 $BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, the user must accept 'Apply
@@ -164,6 +166,16 @@ def build_server() -> MCPServer:
         dir: Annotated[str, _p("init", "dir", ...)],  # named after the CLI's dest
     ) -> dict[str, Any]:
         return run_tool("init", locals())
+
+    @server.tool(name="layout", description=_sub_help("layout"), annotations=_writes(True))
+    def layout(
+        action: Annotated[str, _p("layout", "action", ...)],
+        layouts: Annotated[list[str], _p("layout", "layouts", ...)],
+        guidelines: Annotated[Str, _p("layout", "guidelines")] = None,
+        overrides: Annotated[Strs, _p("layout", "overrides")] = None,
+        dry_run: Annotated[bool, _p("layout", "dry_run", False)] = False,
+    ) -> dict[str, Any]:
+        return run_tool("layout", locals())
 
     @server.tool(name="describe", description=_sub_help("describe"), annotations=READ_ONLY)
     def describe(

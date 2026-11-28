@@ -28,6 +28,10 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   guidelines set both.
 - **Deprecated**: a layout with `canvas:` and `regions:` of `x, y, w, h`. It still loads, and
   `bp apply` warns each time it uses one.
+- **`bp layout convert <file or folder>...`** rewrites deprecated layouts as rows, only where the
+  rows reproduce every region exactly on the layout's own canvas (with the guidelines' spacing;
+  `--set` for other spacing). Otherwise it refuses, names the first region that would move, and
+  writes nothing. It is also the MCP `layout` tool.
 - `bp describe` gives each layout's `form` and `notes`, and its regions in pixels for the
   guidelines in force (`--set canvas.width=...` shows another canvas).
 - **`bp apply --resize-pages`**: a page built at another canvas is resized to the guidelines'

@@ -8,7 +8,7 @@ Passes only if
   * every command's stdout, stderr and exit code match the reference byte for byte, and
   * the report the exe wrote is byte-identical to the one the reference wrote, and
   * `bp mcp` answered every request of each recorded client session (both protocol eras):
-    all seven tools listed and each one called successfully, with the reference's exit codes,
+    every tool listed and each one called successfully, with the reference's exit codes,
     `describe` listing every visual type, and a missing report coming back as a tool error.
 Run it from the repository root, after gate.sh has run both ways.
 """
