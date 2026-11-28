@@ -212,9 +212,6 @@ class Guidelines:
     sources: tuple[str, ...]
     raw: dict[str, Any] = field(repr=False)
 
-    def has(self, dotted: str) -> bool:
-        return _get(self.raw, dotted, _MISSING) is not _MISSING
-
 
 def merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     out = dict(base)
@@ -398,9 +395,6 @@ def _build(raw: dict[str, Any], sources: tuple[str, ...],
     )
 
 
-_MISSING = object()
-
-
 def _get(raw: dict[str, Any], dotted: str, default: Any = None) -> Any:
     node: Any = raw
     for part in dotted.split("."):
@@ -559,15 +553,11 @@ def _typography(raw: dict[str, Any], ext: dict[str, Any]) -> dict[str, FontRule]
 def _font_rule(spec: Any, key: str) -> FontRule:
     if not isinstance(spec, dict):
         raise GuidelinesError(f"{key} must be a mapping with font and/or size")
-    for banned, why in (
-        ("weight", ("Power BI has no separate weight; a weight is part of the font face. Use "
-                    "the exact name from Desktop's font list, e.g. font: Segoe UI Semibold")),
-        ("bold", ("the core typography rule doesn't check bold. For a visual's text a weight "
-                   "is part of the face name (font: Segoe UI Semibold); a textbox run's own "
-                   "fontWeight is no longer checked")),
-    ):
+    for banned in ("weight", "bold"):
         if banned in spec:
-            raise GuidelinesError(f"{key}.{banned}: {why}")
+            raise GuidelinesError(f"{key}.{banned}: Power BI has no separate weight or bold; it is "
+                                  "part of the font face. Use the exact name from Desktop's font "
+                                  "list, e.g. font: Segoe UI Semibold")
     unknown = set(spec) - {"font", "size"}
     if unknown:
         raise GuidelinesError(f"{key}: unknown keys {', '.join(sorted(map(str, unknown)))}")

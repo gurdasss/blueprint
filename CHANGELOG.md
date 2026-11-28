@@ -10,6 +10,18 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   gutter apart, is gone from `apply`, `describe` and `new layout`. A rows layout can't fail it,
   because those are what its pixels are worked out from, so it could never refuse anything. The
   property is still tested, for every shipped layout on many canvases and spacings.
+- An audit for what was left over:
+  - **Gone:** `check`'s "not checked yet" note and the list behind it (a guideline key is
+    implemented or refused, so it was always empty), and the template's and starter guidelines'
+    sketches of extension keys nothing reads.
+  - **`describe`** builds only the sections asked for: `--section types` no longer reads the
+    model or walks every visual.
+  - **A typography rule's `bold:` or `weight:`** gets one message, that Power BI has no separate
+    weight and it is part of the font face.
+  - **In the code:** `init`, `spec` and `layout` were folded into the one `new` command, a single
+    helper now loads every command's guidelines from its flags, unused functions are removed, and
+    the docs and test names no longer use the old command names. `docs/plan.md`, a history record,
+    is removed.
 
 ## v0.15.0 (2026-11-28)
 
