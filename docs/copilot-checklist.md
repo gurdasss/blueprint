@@ -47,13 +47,16 @@ The folder starts at its baseline, and the capture in step 4 resets it for the n
    server's instructions tell the agent the tools are the whole interface, so a read of
    `.Report` or `.SemanticModel` files is input tokens spent on something `describe` already
    says. Note what it went looking for: that is what `describe` should have told it.
-4. **Capture and reset:**
+4. **Copy the chat, then capture and reset.** In VS Code, copy the whole Copilot chat (tool calls,
+   reasoning and reply), then:
    ```bash
-   bash scripts/copilot_eval_capture.sh /mnt/c/Users/<you>/bp-copilot-eval task1
+   bash scripts/copilot_eval_capture.sh --chat /mnt/c/Users/<you>/bp-copilot-eval task1_run1
    ```
-   It saves one file, `bp-copilot-eval-runs/<date-time>-task1.txt` beside the eval folder (not in
-   it, so the next run can't read it), with the grade below and the full diff of what the task
-   changed, new files included. Then it resets the folder to its baseline (`git reset --hard`,
+   It saves one file, `bp-copilot-eval-runs/<date-time>-task1_run1.txt` beside the eval folder
+   (not in it, so the next run can't read it), with the grade below, the chat from the clipboard
+   and the full diff of what the task changed, new files included. To add a chat to a run
+   already saved, or another part of one, copy it and run
+   `python scripts/copilot_eval_chat.py /mnt/c/Users/<you>/bp-copilot-eval task1_run1`. Then it resets the folder to its baseline (`git reset --hard`,
    `git clean -fd`). Pass `--keep` before the folder to skip the reset.
 
    If you look at the result in Power BI Desktop, close it **before** the capture, or at least

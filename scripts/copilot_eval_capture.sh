@@ -2,18 +2,27 @@
 # Save what an agent did to a Copilot eval folder (scripts/copilot_eval_setup.sh), then reset the
 # folder for the next task:
 #
-#   bash scripts/copilot_eval_capture.sh /mnt/c/Users/<you>/bp-copilot-eval task1
+#   bash scripts/copilot_eval_capture.sh [--chat] /mnt/c/Users/<you>/bp-copilot-eval task1
 #
 # Writes one file, <folder>-runs/<YYYYmmdd-HHMMSS>-<label>.txt, holding
 # scripts/copilot_eval_report.py's grade and the full diff against the baseline, new files
 # included. The runs folder sits beside the eval folder, not in it, so an agent can't read an
 # earlier run. Then `git reset --hard && git clean -fd`, unless --keep is given.
+# --chat also adds the chat you copied from Copilot (the Windows clipboard) to the file, as
+# scripts/copilot_eval_chat.py does; that script adds one to a run already saved.
 # Uses the repository's .venv when no virtualenv is active.
 set -euo pipefail
-keep=0
-if [[ "${1:-}" == "--keep" ]]; then keep=1; shift; fi
-dir="${1:?usage: copilot_eval_capture.sh [--keep] <eval folder> <label>}"
-label="${2:?usage: copilot_eval_capture.sh [--keep] <eval folder> <label>}"
+keep=0; chat=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --keep) keep=1 ;;
+    --chat) chat=1 ;;
+    *) echo "unknown option $1 (nothing was written)" >&2; exit 2 ;;
+  esac
+  shift
+done
+dir="${1:?usage: copilot_eval_capture.sh [--keep] [--chat] <eval folder> <label>}"
+label="${2:?usage: copilot_eval_capture.sh [--keep] [--chat] <eval folder> <label>}"
 dir="$(cd "$dir" && pwd)"
 if [[ ! -f "$dir/baseline-check.txt" || ! -d "$dir/.git" ]]; then
   echo "$dir isn't an eval folder (no baseline-check.txt or .git); nothing was written" >&2
@@ -46,6 +55,10 @@ GIT_INDEX_FILE="$index" git -C "$dir" add -A
   echo "## Diff"
   GIT_INDEX_FILE="$index" git -C "$dir" diff --cached HEAD
 } > "$out"
+if [[ "$chat" == 1 ]]; then
+  python3 "$here/scripts/copilot_eval_chat.py" "$dir" "$(basename "$out")" </dev/null ||
+    echo "The run is saved without the chat; add it with scripts/copilot_eval_chat.py." >&2
+fi
 
 if [[ "$keep" == 0 ]]; then
   git -C "$dir" reset -q --hard

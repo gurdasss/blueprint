@@ -143,3 +143,24 @@ def test_a_hand_edited_active_page_is_flagged(folder):
         assert "must be unchanged): CHANGED" in out and "edited by hand: " in out
     finally:
         _reset(folder)
+
+
+def test_a_chat_goes_into_the_newest_matching_run_before_the_diff(tmp_path):
+    runs = tmp_path / "eval-runs"
+    runs.mkdir()
+    for name in ("20261128-100000-task2_run1.txt", "20261128-110000-task3_run1.txt"):
+        (runs / name).write_text("# grade\n\n## Diff\n+diff\n", encoding="utf-8")
+
+    def chat(text: str, *match: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(ROOT / "scripts" / "copilot_eval_chat.py"),
+                               str(tmp_path / "eval"), *match], input=text, capture_output=True,
+                              text=True, encoding="utf-8", check=False)
+
+    assert chat("Read pages.json\r\nI’ll add it\r\n", "task2").returncode == 0
+    assert chat("second paste\n", "task2").returncode == 0
+    text = (runs / "20261128-100000-task2_run1.txt").read_text(encoding="utf-8")
+    assert text.index("Read pages.json\nI’ll add it") < text.index("second paste") < \
+        text.index("## Diff\n+diff")
+    assert "\r" not in text and text.count("## Chat (added ") == 2
+    assert "## Chat" not in (runs / "20261128-110000-task3_run1.txt").read_text()
+    assert chat("x\n", "task9").returncode == 2
