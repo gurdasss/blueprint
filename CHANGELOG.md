@@ -29,7 +29,9 @@ refused by name with its replacement (exit 2):
   contract belongs in the guidelines file), and the path note is said once in the instructions:
   the tool list went from 16,557 to 6,567 bytes, the instructions from 1,926 to 1,418.
 - `check` findings name the new commands: `bp apply --theme`, and `bp apply --snap '<page>'` with
-  the page the finding is on. A stale manifest says to re-run `bp apply` on the page specs.
+  the page the finding is on. A stale manifest is a note only (the next `bp apply` of the
+  specs rebuilds it): there is no command that rebuilds just the manifest, and a re-apply would
+  undo a Desktop edit, so nothing tells you to run one.
 
 Tell the agent where Blueprint's work ends. In a hand evaluation of GitHub Copilot
 (`docs/copilot-checklist.md`), every run of two tasks edited files Blueprint owns: to clear

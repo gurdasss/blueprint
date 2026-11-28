@@ -57,3 +57,26 @@ def test_no_shipped_text_names_a_command_that_is_gone():
                                                      r"\(now ", line):
                     stale.append(f"{f.relative_to(ROOT)}:{n}: bp {word}")
     assert stale == []
+
+
+@pytest.mark.parametrize("argv, flag", [
+    (["apply", "--report", "r", "--theme", "--take-over"], "--take-over"),
+    (["apply", "--report", "r", "--theme", "--visuals", "v"], "--visuals"),
+    (["apply", "--report", "r", "--snap", "Overview", "--replace-theme"], "--replace-theme"),
+    (["apply", "spec.yaml", "--report", "r", "--replace-theme"], "--replace-theme"),
+    (["new", "project", "p", "--guidelines", "g.yaml"], "--guidelines"),
+    (["new", "project", "p", "--set", "spacing.grid=4"], "--set"),
+])
+def test_a_flag_that_does_nothing_here_is_refused(argv, flag, tmp_path, capsys, monkeypatch):
+    """Refuse rather than ignore: a flag given with a kind it doesn't belong to."""
+    monkeypatch.chdir(tmp_path)
+    assert main(argv) == 2
+    assert flag in capsys.readouterr().err
+    assert not (tmp_path / "p").exists()
+
+
+def test_apply_takes_one_kind_per_run(capsys):
+    assert main(["apply", "--report", "r"]) == 2
+    assert "nothing to apply" in capsys.readouterr().err
+    assert main(["apply", "s.yaml", "--report", "r", "--theme"]) == 2
+    assert "specs and --theme in one run" in capsys.readouterr().err

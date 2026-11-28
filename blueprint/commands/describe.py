@@ -148,13 +148,17 @@ def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
     built (else the PBIR type), its region, title and fields by slot, and its position as
     [x, y, w, h]. Keys that don't apply are left out: no region means Blueprint didn't place it."""
     m = manifest.visual_summary(v, visual_dirs)
-    out: dict[str, Any] = {"id": m["id"], "type": m["type"]}
+    # A group container has no visual type of its own.
+    out: dict[str, Any] = {"id": m["id"], "type": m["type"] or ("group" if v.is_group else "-")}
     for key in ("region", "title"):
         if m.get(key):
             out[key] = m[key]
     if m["slots"]:
         out["slots"] = m["slots"]
-    if m["position"]:
+    if v.parent_group:
+        # Its position is relative to the group (unverified, so not shown as if absolute).
+        out["in_group"] = v.parent_group
+    elif m["position"]:
         pos = m["position"]
         out["position"] = [pos["x"], pos["y"], pos["w"], pos["h"]]
     if m.get("ignored"):
@@ -430,6 +434,7 @@ def _text_pages(pages: list[dict[str, Any]]) -> list[str]:
             lines.append(f"    {v['id']:<22} {v.get('region', '-'):<10} {v['type']:<16} {pos}"
                          + (f"  {v['title']!r}" if "title" in v else "")
                          + (f"  {slots}" if slots else "")
+                         + (f"  [in group {v['in_group']}]" if "in_group" in v else "")
                          + ("  [ignored]" if v.get("ignored") else ""))
     lines.append("")
     return lines

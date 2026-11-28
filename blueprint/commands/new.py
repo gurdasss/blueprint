@@ -31,6 +31,11 @@ def run(args: argparse.Namespace) -> int:
                             f"{FLAGS[next(d for d, n in FLAG_NAMES.items() if n == wrong[0])]}`, "
                             f"not `bp new {args.kind}`")
     if args.kind == "project":
+        given = [f for f, on in (("--guidelines", args.guidelines), ("--set", args.overrides),
+                                 ("--visuals", getattr(args, "visuals", None))) if on]
+        if given:
+            raise ScaffoldError(f"{', '.join(given)} is not for `bp new project`: it copies the "
+                                "starter guidelines rather than reading any")
         if args.dry_run:
             raise ScaffoldError("`bp new project` has no --dry-run: it only writes into a folder "
                                 "that has none of its files")

@@ -50,10 +50,12 @@ def _manifest_state(report: Report, rules: Guidelines) -> str | None:
     path = report.root / manifest.FILE
     if not path.exists():
         return None if not any(p.spec_page for p in report.pages) else (
-            f"no {manifest.FILE}; re-run `bp apply` on your page specs to write it")
+            f"no {manifest.FILE} yet; the next `bp apply` of the page specs writes it")
     if manifest.render(report, rules, path.read_bytes()) != path.read_bytes():
-        return (f"{manifest.FILE} is out of date (the report changed since it was generated); re-run "
-                "`bp apply` on your page specs to rebuild it (unchanged specs change nothing else)")
+        # Informational only: a stale manifest usually means a Desktop edit, which a re-apply
+        # would undo (positions) or refuse (bindings), so this must not send anyone to apply.
+        return (f"{manifest.FILE} is out of date (the report changed since it was generated); the "
+                "next `bp apply` of the page specs rebuilds it")
     return None
 
 

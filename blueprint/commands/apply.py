@@ -527,6 +527,8 @@ def _kind(args: argparse.Namespace) -> str:
                  if getattr(args, f, False) and given[0] != "specs"]
     if args.replace_theme and given[0] != "--theme":
         misplaced.append("--replace-theme")
+    if getattr(args, "visuals", None) and given[0] == "--theme":
+        misplaced.append("--visuals")  # a theme reads no visual contracts
     if misplaced:
         raise ApplyError(f"{', '.join(misplaced)} doesn't apply with "
                          f"{'page specs' if given[0] == 'specs' else given[0]}")

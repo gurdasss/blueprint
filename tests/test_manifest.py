@@ -108,7 +108,9 @@ def test_full_workflow(report: Path, capsys):
     out = json.loads(capsys.readouterr().out)
     grid = [f for f in out["findings"] if f["rule"] == "grid" and f["page"] == page.name]
     assert [f["visual"] for f in grid] == [card.name]
-    assert any("out of date" in n for n in out["notes"])
+    [note] = [n for n in out["notes"] if "out of date" in n]
+    # Informational: a re-apply would undo the Desktop edit that made it stale.
+    assert "the next `bp apply` of the page specs rebuilds it" in note and "re-run" not in note
 
     assert _run(*apply) == 0
     capsys.readouterr()

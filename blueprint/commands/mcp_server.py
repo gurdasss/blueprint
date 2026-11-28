@@ -61,7 +61,8 @@ report, `check` verifies it. They are the whole interface: don't read or edit th
 files (the .Report and .SemanticModel folders). `describe` already says what they hold (sections
 `model` and `pages`), and a hand edit is one `check` and a re-`apply` know nothing about.
 Flow: `describe` with the `section`s you need (`types`, `layouts`, then `model` and `pages` with
-`report`). Start a page with `new` kind `spec` (a skeleton: one visual per region of a layout,
+`report`); in `types`, a slot without `required` or `list` is optional and takes one field.
+Start a page with `new` kind `spec` (a skeleton: one visual per region of a layout,
 every field empty), fill in its fields, `apply` it (`dry_run` first), then `check`. For a layout
 none fits: `new` kind `layout` with `rows` (e.g. `header:64`, `kpi-row:160x4:kpi`,
 `main:fillx2:line,column`). A theme finding can't be fixed in a spec: `apply` with `theme`.

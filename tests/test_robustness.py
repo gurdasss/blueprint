@@ -198,3 +198,24 @@ def test_broken_custom_contract_is_a_clear_error(tmp_path: Path, capsys, text, e
     assert main(["describe", "--guidelines", str(GUIDE), "--visuals", str(mine)]) == 2
     err = capsys.readouterr().err
     assert err.startswith("bp: error: waterfall.yaml:") and expect in err, err
+
+
+def test_describe_pages_shows_a_group_and_its_children(tmp_path: Path, capsys):
+    """`inspect` guarded a group's missing visual type; `describe --section pages` replaced it and
+    must too. A grouped child's position is group-relative (unverified), so it isn't shown as if
+    it were absolute: the child names its group instead."""
+    import json
+
+    from tests.builders import make_report, visual
+    group = {**visual("grp", 10, 10, 300, 200), "visualGroup": {"displayName": "G",
+                                                                 "groupMode": "ScaleMode"}}
+    del group["visual"]
+    rd = make_report(tmp_path, {"p": [group, visual("child", 3, 3, 50, 50, parentGroupName="grp")]})
+    assert main(["describe", "--report", str(rd), "--section", "pages"]) == 0
+    out = capsys.readouterr().out
+    assert "grp" in out and "group" in out and "[in group grp]" in out
+    assert main(["describe", "--report", str(rd), "--section", "pages", "--json"]) == 0
+    [page] = json.loads(capsys.readouterr().out)["pages"]
+    by_id = {v["id"]: v for v in page["visuals"]}
+    assert by_id["grp"]["type"] == "group" and by_id["grp"]["position"] == [10, 10, 300, 200]
+    assert by_id["child"]["in_group"] == "grp" and "position" not in by_id["child"]
