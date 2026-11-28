@@ -43,7 +43,6 @@ EXCLUDED = {
     "visuals": "--visuals, a one-run contracts folder; extensions.custom_visuals is the lasting one",
     "force_schema": "--force-schema writes past an unknown schema version; a person's call",
     "github": "GitHub Actions annotations; for CI, not for an agent",
-    "grid": "retired; the CLI refuses it and names --set spacing.grid",
     "help": "argparse's own",
 }
 

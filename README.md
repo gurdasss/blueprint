@@ -245,8 +245,7 @@ bp apply --report ./Sales.Report --snap Overview --set spacing.grid=16
 ```
 
 A key outside the core is refused there as in a file, naming the closest real one
-(`--set spacing.margn=4` → `did you mean margin?`). `--grid` was the earlier, single-key form of
-this and now names its replacement.
+(`--set spacing.margn=4` → `did you mean margin?`).
 
 **For agents writing specs:** start with `bp new project <dir>` for a working set of guidelines,
 layouts and a page spec to edit, then run `bp describe --report <report> --json`. That's the whole
@@ -845,7 +844,7 @@ blueprint/
 │   │
 │   ├── model.py                # Report / Page / Visual dataclasses
 │   ├── spec.py                 # page spec parsing + validation
-│   ├── guidelines.py           # layered config resolution; retired keys refused by name
+│   ├── guidelines.py           # layered config resolution; unknown keys refused by name
 │   ├── layouts.py              # named layout -> regions
 │   ├── slots.py                # visual contracts (blueprint/visuals/*.yaml), inherits:
 │   ├── grid.py                 # the one definition of "on grid"

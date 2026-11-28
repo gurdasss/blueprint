@@ -14,6 +14,10 @@ only for older files and commands is removed rather than carried.
   and rows"), and `bp new layout --from`, which converted it, is gone. The layout probes 9, 14,
   17 and 19 built (a 120px KPI row) is now a rows file that gives the same regions, checked
   region for region before the converter went.
+- **Guideline keys from before v0.6** (`grid:`, `canvas.margin`, `canvas.gutter`, `check:`, the
+  old typography role names) are no longer answered with their replacement: they are unknown
+  keys like any other, refused with the keys allowed there and the closest one named. The hidden
+  `--grid` flag is gone (`--set spacing.grid=8`).
 
 ## v0.14.2 (2026-11-28)
 

@@ -41,14 +41,13 @@ def test_template_holds_only_what_a_client_copies():
 
 
 @pytest.mark.parametrize("path", SHIPPED_YAML, ids=lambda p: str(p.relative_to(ROOT)))
-def test_no_shipped_file_uses_a_retired_key(path: Path):
+def test_every_shipped_guidelines_file_loads(path: Path):
     """A key the loader refuses must not survive in a file the repo ships: a client copying it
     gets an error, and a test fixture using it hides whatever it was meant to check."""
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        return  # a layout or spec list, not a guidelines file
-    for old, _ in guidelines.RETIRED:
-        assert guidelines._get(data, old, guidelines._MISSING) is guidelines._MISSING, old
+    if not isinstance(data, dict) or "rows" in data or "visuals" in data:
+        return  # a layout or a page spec, not a guidelines file
+    guidelines.load(path)
 
 
 def _extensions_text(path: Path) -> str:
@@ -62,7 +61,7 @@ def _extensions_text(path: Path) -> str:
 
 @pytest.mark.parametrize("module", ["probe_annotations", "probe_card_theme"])
 def test_the_guidelines_a_probe_script_writes_still_load(module: str, tmp_path: Path):
-    """Both times a retired key survived, it was in scripts/: probe_card_theme's GUIDELINES and
+    """Twice a key the loader refuses survived in scripts/: probe_card_theme's GUIDELINES and
     probe_annotations' BLUEPRINT_YAML. Re-running such a probe would fail at guidelines load."""
     src = (ROOT / "scripts" / f"{module}.py").read_text(encoding="utf-8")
     bodies = re.findall(r'^(?:GUIDELINES|BLUEPRINT_YAML) = (?:"""\\?\n(.*?)"""|"(.*?)")',
@@ -72,7 +71,7 @@ def test_the_guidelines_a_probe_script_writes_still_load(module: str, tmp_path: 
     for i, body in enumerate(found):
         path = tmp_path / f"{module}-{i}.yaml"
         path.write_text(body, encoding="utf-8")
-        guidelines.load(path)  # raises GuidelinesError on a retired key
+        guidelines.load(path)  # raises GuidelinesError on an unknown key
 
 
 @pytest.mark.parametrize("path", [Path("blueprint/defaults.yaml"),
@@ -172,23 +171,6 @@ def test_no_stale_file_lingers_in_the_build_directory():
     assert stale == [], f"run `rm -rf build` before packaging; stale: {stale}"
 
 
-def test_no_message_in_the_code_names_a_retired_key():
-    """`bp fmt` warned about "grid.max_resize" long after that key stopped loading. Only string
-    literals count: `rules.check.severity[...]` is attribute access, not something a user reads."""
-    retired = {old for old, _ in guidelines.RETIRED}
-    offenders = []
-    for path in sorted((ROOT / "blueprint").rglob("*.py")):
-        if path.name == "guidelines.py":
-            continue  # it owns the RETIRED table and names them on purpose
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Constant) and isinstance(node.value, str):
-                for key in retired:
-                    if key in node.value:
-                        offenders.append(f"{path.relative_to(ROOT)}:{node.lineno}: {key}")
-    assert offenders == []
-
-
 def test_every_rule_id_has_a_severity_and_the_ids_are_the_ci_contract():
     """Rule ids and exit codes are a CI contract (CLAUDE.md), so a rule may not appear without a
     severity, and a severity may not name a rule that doesn't exist."""
@@ -285,20 +267,10 @@ def test_the_client_template_shows_every_core_guideline_key():
 
 
 def test_every_command_that_loads_guidelines_takes_the_same_layer_4_flag():
-    """Layer 4 of the documented layering used to be `--grid` on `check` and `fmt` only. A
-    command that reads guidelines but can't be overridden makes the layering a half-truth."""
+    """A command that reads guidelines but can't be overridden makes the layering a half-truth."""
     sub = {name: p for action in build_parser()._subparsers._group_actions
            for name, p in getattr(action, "choices", {}).items()}
     flags = {name: {o for a in p._actions for o in a.option_strings} for name, p in sub.items()}
     takes_guidelines = {name for name, f in flags.items() if "--guidelines" in f}
     assert takes_guidelines == {"check", "describe", "apply", "new"}
     assert {name for name, f in flags.items() if "--set" in f} == takes_guidelines
-    assert [name for name, f in flags.items() if "--grid" in f and name not in takes_guidelines] == []
-
-
-def test_the_retired_grid_flag_names_its_replacement(tmp_path, capsys):
-    """Refused by name, like a retired guidelines key: argparse alone would say
-    "unrecognized arguments", which doesn't say what to write instead."""
-    from blueprint.cli import main
-    assert main(["check", "--report", str(tmp_path), "--grid", "8"]) == 2
-    assert "--grid was replaced by --set spacing.grid=8" in capsys.readouterr().err

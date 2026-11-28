@@ -78,40 +78,33 @@ def test_wrong_types_are_errors_not_crashes(tmp_path: Path, body: str, match: st
         guidelines.load(f)
 
 
-# --- the pre-template schema: refused, with the new key named ----------------------------
+# --- unknown keys: refused, naming what is allowed there -------------------------------------
 
 @pytest.mark.parametrize(("body", "match"), [
-    ("grid: {size: 8}\n", r"grid\.size was replaced by spacing\.grid"),
-    ("grid: {snap: true}\n", r"grid\.snap was replaced by"),
-    ("grid: {max_resize: 0.5}\n", r"grid\.max_resize was replaced by extensions\.max_resize"),
-    ("canvas: {margin: 16}\n", r"canvas\.margin was replaced by spacing\.margin"),
-    ("canvas: {gutter: 16}\n", r"canvas\.gutter was replaced by spacing\.gutter"),
-    ("check: {severity: {grid: warning}}\n", r"check\.severity was replaced by extensions\.severity"),
-    ("check: {decorative_types: [image]}\n", r"check\.decorative_types was replaced by"),
-    ("grid: {}\n", r"the grid: section was replaced by spacing\.grid"),
-    ("check: {}\n", r"the check: section moved to extensions"),
-    ("typography: {title: {size: 12}}\n",
-     r"typography\.title was replaced by typography\.visual_title"),
-    ("typography: {header: {size: 20}}\n",
-     r"typography\.header was replaced by typography\.page_title"),
-    ("typography: {heading: {size: 20}}\n", r"typography\.heading: unknown role"),
-    ("typography: {callout: {size: 28}}\n",
-     r"typography\.callout is an extension role; move it to extensions\.typography\.callout"),
+    # Keys from before the current schema are unknown keys like any other: refused, naming what
+    # is allowed there (and the closest real key when there is one), never ignored.
+    ("grid: {size: 8}\n", r"unknown key grid\. Known here: canvas, extensions"),
+    ("canvas: {margin: 16}\n", r"unknown key canvas\.margin\. Known here: height, width"),
+    ("check: {severity: {grid: warning}}\n", r"unknown key check\."),
+    ("typography: {title: {size: 12}}\n", (r"unknown key typography\.title\. Known here: body, "
+                                           r"page_title, visual_title")),
+    ("typography: {callout: {size: 28}}\n", r"unknown key typography\.callout\..*extensions:"),
+    ("spacing: {margn: 16}\n", r"unknown key spacing\.margn \(did you mean margin\?\)"),
 ])
-def test_retired_keys_name_their_replacement(tmp_path: Path, body: str, match: str):
+def test_an_unknown_key_is_refused_with_what_is_allowed_there(tmp_path: Path, body: str, match: str):
     f = tmp_path / "g.yaml"
     f.write_text(body)
     with pytest.raises(guidelines.GuidelinesError, match=match):
         guidelines.load(f)
 
 
-def test_retired_key_names_the_file_that_carries_it(tmp_path: Path):
+def test_an_unknown_key_names_the_file_that_carries_it(tmp_path: Path):
     org = tmp_path / "org.yaml"
     org.write_text("name: Org\n")
     report = tmp_path / "R.Report"
     report.mkdir()
     (report / ".blueprint.yaml").write_text("canvas: {margin: 16}\n")
-    with pytest.raises(guidelines.GuidelinesError, match=r"\.blueprint\.yaml: canvas\.margin"):
+    with pytest.raises(guidelines.GuidelinesError, match=r"\.blueprint\.yaml: unknown key canvas\.margin"):
         guidelines.load(org, report)
 
 
@@ -208,9 +201,8 @@ def test_core_keys_lists_exactly_what_defaults_yaml_ships():
 
 
 def test_set_reads_each_value_as_yaml():
-    """`--grid` was the only key with a flag, so the documented fourth layer existed for one key
-    on two commands. `--set KEY=VALUE` is the whole file: the key is a dotted path and the value
-    keeps its type, including a hex colour, which YAML alone would read as a comment."""
+    """`--set KEY=VALUE` is the whole file: the key is a dotted path and the value keeps its
+    type, including a hex colour, which YAML alone would read as a comment."""
     assert guidelines.overrides_from([
         "spacing.grid=8", "page.require_title=true", "page.max_visuals=null",
         "palette.text=#333333", 'palette.categorical=["#4E79A7", "#F28E2B"]',

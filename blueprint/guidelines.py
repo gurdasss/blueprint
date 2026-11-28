@@ -5,7 +5,7 @@ Layers, later overriding earlier (mappings merge key by key; anything else is re
 1. ``blueprint/defaults.yaml``                  ships with the tool
 2. organisation guidelines                      ``--guidelines`` or ``$BLUEPRINT_GUIDELINES``
 3. ``<report>/.blueprint.yaml``                 committed with the report
-4. command-line overrides                       e.g. ``--grid 8``
+4. command-line overrides                       e.g. ``--set spacing.grid=8``
 
 Core keys (v1): version, name, canvas, spacing, page, palette, typography, layouts.
 Everything else is opt-in under ``extensions:`` (see ``docs/extensions.md``): extra
@@ -13,9 +13,8 @@ typography roles, severity overrides, decorative types, ``max_resize`` and
 ``custom_visuals.search_path`` (directories of visual contracts beyond the core). Keys the core
 doesn't know inside ``extensions:`` are passed through untouched.
 
-Keys from the pre-template schema (``grid:``, ``canvas.margin``, ``canvas.gutter``,
-``check:``, the six old typography roles) are refused with the new key named, rather than
-ignored: ignoring them would silently change what is checked.
+Any other key is refused, naming the closest real one, rather than ignored: ignoring it would
+silently change what is checked.
 """
 
 from __future__ import annotations
@@ -267,7 +266,6 @@ def load(
         layers.append(("command line", overrides))
 
     for name, layer in layers:
-        _refuse_retired_keys(layer, name)
         _refuse_unknown_keys(layer, name)
 
     raw: dict[str, Any] = {}
@@ -280,8 +278,7 @@ def load(
 def overrides_from(settings: Sequence[str] | None) -> dict[str, Any] | None:
     """Layer 4 (``--set KEY=VALUE``, repeatable) as a guidelines layer.
 
-    One flag for the whole core file, so the layering is real for every key instead of the one
-    (``--grid``) that happened to have a flag. The key is a dotted path into the file
+    One flag for the whole core file. The key is a dotted path into the file
     (``spacing.grid``, ``typography.body.font``, ``extensions.severity.grid``) and the loader
     refuses a path outside the core, naming the closest real key."""
     if not settings:
@@ -313,24 +310,11 @@ def _setting_value(text: str, setting: str) -> Any:
     return text if value is None and text.strip() not in ("null", "~", "") else value
 
 
-# Keys of the pre-template schema -> what replaces them. Refused per layer, so the file that
-# still carries one is named.
-RETIRED: tuple[tuple[str, str], ...] = (
-    ("grid.size", "spacing.grid"),
-    ("grid.snap", "nothing: bp apply --snap always snaps"),
-    ("grid.max_resize", "extensions.max_resize"),
-    ("canvas.margin", "spacing.margin"),
-    ("canvas.gutter", "spacing.gutter"),
-    ("check.severity", "extensions.severity"),
-    ("check.decorative_types", "extensions.decorative_types"),
-)
-
-
 # The whole core file: section -> its sub-keys (``()``: the section is a scalar). This is the
 # "core 20%" in one place, and the loader refuses anything else so a typo can't pass silently:
 # `spacing: {margn: 16}` used to load with the default margin and check nothing. `typography`'s
-# roles are checked in _refuse_retired_keys (they map to internal roles), and `extensions:` is a
-# pass-through for keys the core doesn't know.
+# sub-keys are its client roles (an extension role such as `callout` belongs under
+# extensions.typography), and `extensions:` is a pass-through for keys the core doesn't know.
 CORE_KEYS: dict[str, tuple[str, ...]] = {
     "version": (),
     "name": (),
@@ -370,32 +354,6 @@ def _refuse_unknown_keys(layer: dict[str, Any], source: str) -> None:
             for inner in value:
                 if inner not in sub_keys:
                     raise _unknown(str(inner), sub_keys, f"{key}.", source)
-
-
-def _refuse_retired_keys(layer: dict[str, Any], source: str) -> None:
-    for old, new in RETIRED:
-        if _get(layer, old, _MISSING) is not _MISSING:
-            raise GuidelinesError(f"{source}: {old} was replaced by {new}")
-    if isinstance(layer.get("grid"), dict):
-        raise GuidelinesError(f"{source}: the grid: section was replaced by spacing.grid")
-    if isinstance(layer.get("check"), dict):
-        raise GuidelinesError(f"{source}: the check: section moved to extensions "
-                              "(extensions.severity, extensions.decorative_types)")
-    section = layer.get("typography")
-    if isinstance(section, dict):
-        for role in section:
-            if role in CORE_ROLES.values():  # the old name of a core role
-                client = ROLE_LABEL[role]
-                raise GuidelinesError(
-                    f"{source}: typography.{role} was replaced by typography.{client}")
-            if role in EXTENSION_ROLES:
-                raise GuidelinesError(
-                    f"{source}: typography.{role} is an extension role; "
-                    f"move it to extensions.typography.{role}")
-            if role not in CORE_ROLES:
-                raise GuidelinesError(
-                    f"{source}: typography.{role}: unknown role "
-                    f"(core roles: {', '.join(CORE_ROLES)})")
 
 
 def _build(raw: dict[str, Any], sources: tuple[str, ...],

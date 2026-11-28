@@ -112,7 +112,7 @@ def test_typography_config_forms(tmp_path: Path):
 @pytest.mark.parametrize(("body", "match"), [
     ("typography: {visual_title: {font: Segoe UI, weight: semibold}}", "no separate weight"),
     ("typography: {visual_title: {font: Segoe UI, bold: true}}", "doesn't check bold"),
-    ("typography: {heading: {font: Arial}}", "unknown role"),
+    ("typography: {heading: {font: Arial}}", r"unknown key typography\.heading"),
     ("typography: {visual_title: {size: big}}", "size must be a positive number"),
     ("typography: {visual_title: {font: 3}}", "font must be a font name"),
     ("typography: {visual_title: {colour: red}}", "unknown keys colour"),

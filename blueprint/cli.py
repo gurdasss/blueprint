@@ -38,8 +38,6 @@ def _guideline_flags(p: argparse.ArgumentParser, *, visuals: bool = True) -> Non
     p.add_argument("--guidelines", type=Path,
                    help="guidelines file (default: $BLUEPRINT_GUIDELINES)")
     p.add_argument("--set", dest="overrides", action="append", metavar="KEY=VALUE", help=SET_HELP)
-    # Retired: it was the only key with a flag, so layer 4 existed for one key on two commands.
-    p.add_argument("--grid", type=int, help=argparse.SUPPRESS)
     if visuals:
         p.add_argument("--visuals", type=Path, action="append", metavar="DIR", help=VISUALS_HELP)
 
@@ -162,8 +160,6 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     args = build_parser().parse_args(argv)
     try:
-        if getattr(args, "grid", None) is not None:
-            raise GuidelinesError(f"--grid was replaced by --set spacing.grid={args.grid}")
         return args.func(args)
     except (ReportFormatError, GuidelinesError, WriteError, SpecError, LayoutError, ModelError,
             RegistryError, ThemeError, ContractError, apply_cmd.ApplyError,
