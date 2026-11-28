@@ -8,13 +8,12 @@ someone names its page.
 from __future__ import annotations
 
 import argparse
-import sys
 
 from blueprint import grid, guidelines, manifest
 from blueprint.model import Page, Report
 from blueprint.pbir import writer
 from blueprint.pbir.reader import read_report
-from blueprint.plan import Plan
+from blueprint.plan import Plan, tell_written
 
 
 class SnapError(Exception):
@@ -54,10 +53,5 @@ def run(args: argparse.Namespace) -> int:
         writer.apply(follow)
         plan.writes.extend(follow.writes)
     print(plan.render())
-    if not plan.empty:
-        print(
-            f"\nWrote {len(plan.writes)} file(s). If the report is open in Power BI Desktop, "
-            "accept 'Apply external changes' (unsaved Desktop edits will be overwritten).",
-            file=sys.stderr,
-        )
+    tell_written(len(plan.writes))
     return 0

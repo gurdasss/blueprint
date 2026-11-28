@@ -27,7 +27,6 @@ Hand-placed visuals are never touched, and `blueprint: ignore` entries are never
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 from blueprint import guidelines, layouts, manifest, spec
@@ -37,7 +36,7 @@ from blueprint.grid import EPS
 from blueprint.model import Page, Report, Visual
 from blueprint.pbir import ids, registry, render, semantic, writer
 from blueprint.pbir.reader import read_report
-from blueprint.plan import Plan
+from blueprint.plan import Plan, tell_written
 from blueprint.slots import contracts
 from blueprint.validate import _intersects
 
@@ -582,9 +581,6 @@ def run(args: argparse.Namespace) -> int:
         plans[0].writes.extend(follow.writes)
         _print(paths, plans)
     written = sum(len(p.writes) for p in plans) + (len(follow.writes) if multi else 0)
-    if written:
-        print(f"\nWrote {written} file(s). If the report is open in Power BI Desktop, "
-              "accept 'Apply external changes' (unsaved Desktop edits will be overwritten).",
-              file=sys.stderr)
+    tell_written(written)
     return 0
 

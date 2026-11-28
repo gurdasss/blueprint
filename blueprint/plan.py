@@ -7,6 +7,7 @@ dry runs accurate and makes all-or-nothing application possible.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,3 +47,10 @@ class Plan:
             lines.append("Notes:")
             lines.extend(f"  - {n}" for n in self.notes)
         return "\n".join(lines)
+
+
+def tell_written(count: int) -> None:
+    """After a write: how many files, and what Desktop needs if the report is open in it."""
+    if count:
+        print(f"\nWrote {count} file(s). If the report is open in Power BI Desktop, accept 'Apply "
+              "external changes' (unsaved Desktop edits will be overwritten).", file=sys.stderr)

@@ -11,13 +11,12 @@ Visuals with their own colours or fonts aren't changed; `bp check` still reports
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 from blueprint import guidelines
 from blueprint.pbir import jsonfmt, theme, writer
 from blueprint.pbir.reader import read_report
-from blueprint.plan import Plan
+from blueprint.plan import Plan, tell_written
 
 
 def build_plan(args: argparse.Namespace) -> Plan:
@@ -41,8 +40,6 @@ def run(args: argparse.Namespace) -> int:
     if not args.dry_run:
         writer.apply(plan)
     print(plan.render())
-    if plan.writes and not args.dry_run:
-        print(f"\nWrote {len(plan.writes)} file(s). If the report is open in Power BI Desktop, "
-              "accept 'Apply external changes' (unsaved Desktop edits will be overwritten).",
-              file=sys.stderr)
+    if not args.dry_run:
+        tell_written(len(plan.writes))
     return 0
