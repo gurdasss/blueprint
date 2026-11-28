@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5 (2026-11-28)
+
+- Bundles Blueprint 0.14.1. A `check` finding no longer reads as an order to change the report:
+  the theme and grid hints say what they change and to run them when you ask. In 0.1.4, Copilot
+  asked for a page would also rewrite the report's theme, usually without saying so.
+- A wrong `report` path names the report it found a folder or two down, so Copilot corrects the
+  call instead of searching for it.
+
 ## 0.1.4 (2026-11-28)
 
 - Bundles Blueprint 0.14.0, and Copilot has **four tools** instead of ten: `describe` reads,
