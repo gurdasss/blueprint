@@ -4,9 +4,9 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.13.0 (2026-11-28)
 
-Layouts follow the guidelines. A layout now states structure, and the guidelines give it pixels,
+Layouts follow the guidelines, and scaffolds write the boilerplate. A layout now states structure, and the guidelines give it pixels,
 so changing the canvas or the spacing no longer means recalculating every layout by hand.
 What `apply` writes at 1280x720 is unchanged: the six shipped layouts, rewritten as rows, resolve
 to the same pixels, and the golden output, the demo and every probe replay are byte-identical.

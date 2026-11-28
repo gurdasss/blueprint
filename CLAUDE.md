@@ -16,6 +16,8 @@ Blueprint (`bp` CLI) is a pre-alpha Python tool that generates and aligns Power 
 
 **v0.12.0 (2026-11-19): tell the agent more, earlier.** It adds `bp init` (a starter set copied out of `blueprint/starter/`, with the page spec in `pages/`), `describe`'s field details with explicit nulls, `describe --section`, the `bp theme` / `--replace-theme` hint on theme findings, and `Plan.notes` naming where a spec ends (a model measure is needed). What `apply` writes to PBIR is unchanged. Extension 0.1.2 bundles it and finally ships the README with the new-machine requirements.
 
+**v0.13.0 (2026-11-28): layouts follow the guidelines, and scaffolds.** Rows layouts (probes 52-53), `bp apply --resize-pages`, `bp layout convert`, and the scaffolds `bp layout new` / `bp spec new` with a row's `visual:` suggestion (PR #18). **Breaking:** guidelines with no `canvas` are refused by `apply`. MCP has ten tools. Extension 0.1.3 bundles it.
+
 **`vscode-extension/README.md` is the extension's Marketplace page**, and it holds the user-facing requirements (Windows x64, VS Code 1.101 or later, a local folder, PBIP/PBIR, and the files the user provides). Edits reach the Marketplace only with the next `ext-v*` release, so bump `vscode-extension/package.json` and its CHANGELOG for that. Keep the main README's Install paragraph pointing at it rather than duplicating it.
 
 ## Commands
