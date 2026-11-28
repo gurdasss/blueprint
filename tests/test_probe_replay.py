@@ -47,8 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROBES = ROOT / "docs" / "probes"
 FIXTURE = ROOT / "fixtures" / "02-card-and-chart"
 GUIDE = ROOT / "guidelines" / "example.yaml"
-# Every type a probe used is in the core (the archive went away in v0.8.0), so a replay loads the
-# guidelines as they ship. Probes 9/14/17/19 predate later layout and example changes, so those
+# Every type a probe used is in the core, so a replay loads the guidelines as they ship. Probes 9/14/17/19 predate later layout and example changes, so those
 # replays read `tests/pinned-layouts/` and `tests/pinned-specs/` instead.
 
 

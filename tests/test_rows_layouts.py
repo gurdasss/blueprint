@@ -223,3 +223,30 @@ def test_describe_gives_an_agent_the_notes_and_the_layout_resolves_to_the_canvas
     g = guidelines.load(GUIDE, overrides={"canvas": {"width": 1366, "height": 768}})
     resolved = layouts.load("dashboard-6", g.layouts.search_path, Frame.of(g))
     assert max(r.rect.right for r in resolved.regions) == 1344
+
+
+def test_any_rows_either_resolve_within_the_guidelines_or_are_refused():
+    """Nothing checks a resolved layout at run time any more (layouts.conflicts went), so the
+    rows rules themselves must make every layout apply-safe, not just the six shipped ones: any
+    rows a client or `bp new layout` writes either resolve on the grid, inside the margin and a
+    gutter apart, or are refused with a LayoutError. Seeded, so a failure is reproducible."""
+    import random
+
+    from tests.builders import layout_problems
+
+    rng = random.Random(20261128)
+    resolved = 0
+    for _ in range(3000):
+        frame = layouts.Frame(rng.randint(300, 2600), rng.randint(300, 1600),
+                              rng.choice([1, 2, 4, 5, 8, 10, 12, 16]),
+                              rng.choice([0, 4, 8, 13, 16, 24, 30]), rng.choice([0, 3, 8, 16, 24, 40]))
+        rows = tuple(layouts.Row(rng.choice(["header", "main", "kpi-row"]),
+                                 rng.choice([None, None, rng.randint(1, 300)]), rng.randint(1, 8))
+                     for _ in range(rng.randint(1, 5)))
+        try:
+            layout = layouts.resolve("x", rows, frame)
+        except layouts.LayoutError:
+            continue
+        resolved += 1
+        assert layout_problems(layout, frame.grid, frame.margin, frame.gutter) == [], (frame, rows)
+    assert resolved > 2500  # most cases resolve: the test isn't passing on refusals alone

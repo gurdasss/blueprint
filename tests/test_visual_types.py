@@ -55,10 +55,8 @@ DESKTOP = {
 
 
 def test_the_core_ships_every_probe_verified_type():
-    """Types move into the core as their Desktop evidence is confirmed; what is left in the
-    archive still needs an opt-in. `slicer` and `matrix` came first (probe 20 recorded the shapes,
-    probe 21 showed Desktop accepts what `bp apply` writes), then `pie` and `donut` (probes 08 and
-    11 for the shapes and the Legend drill-down, 22-24 for the rest and Desktop's save)."""
+    """The core is the 18 probe-verified types, each with its Desktop evidence: a type joins it
+    only when a probe has recorded its shape and Desktop has accepted what `bp apply` writes."""
     assert sorted(contracts()) == [
         "area", "bar", "card", "column", "donut", "header", "kpi", "line", "map", "matrix",
         "multi-row-card", "pie", "scatter", "slicer", "stacked-bar", "stacked-column",
@@ -410,9 +408,8 @@ def test_the_flag_adds_to_the_guidelines_opt_in_instead_of_replacing_it(tmp_path
 
 def test_a_visuals_directory_that_does_not_exist_is_refused_by_either_route(tmp_path: Path,
                                                                            capsys):
-    """Both ways in are checked the same way. `--visuals` used to load nothing and exit 0, so a
-    path that had gone away (`blueprint/visuals/archive`, removed in v0.8.0) looked like it
-    worked — a test in this repo carried one for a release before anyone noticed."""
+    """Both ways in are checked the same way: a directory that isn't there is an error, not an
+    empty set of contracts that looks like it worked."""
     gone = tmp_path / "gone"
     with pytest.raises(guidelines.GuidelinesError, match="--visuals: .*gone is not a directory"):
         guidelines.load(GUIDE, visuals=[gone])
