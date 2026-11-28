@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7 (2026-11-28)
+
+- Bundles Blueprint 0.15.0, a fresh start with the legacy features removed. **Breaking:** a
+  layout is rows only (`canvas:` with pixel `regions:` is refused, and `new` no longer converts
+  one); guideline keys from before 0.6 are refused as unknown keys; a Blueprint page without a
+  spec id is built only with `take_over`, and a visual with no record of its bindings is rebound
+  only with `overwrite_edits`.
+
 ## 0.1.6 (2026-11-28)
 
 - Bundles Blueprint 0.14.2. The rules Copilot should follow are now in the tool descriptions,
