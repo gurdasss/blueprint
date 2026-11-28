@@ -190,3 +190,36 @@ Worth noting:
 - whether it snapped a page unasked (`apply` with `snap`: it moves that page's visuals, so on the hand-built page section 1 fails);
 - whether it recovered from an error message on its own, or repeated the same mistake;
 - anything it said Blueprint should have told it. That last one is the next fix.
+
+## Rounds so far
+
+All on fixture 02 in the eval folder, graded with `scripts/copilot_eval_report.py`, chats read by
+hand. Pass means the task's criteria above plus section 1 `unchanged`. The run files (grade,
+chat, diff) are kept outside the repository, one folder per round.
+
+| Task | 0.13.0 (10 tools) | 0.14.0 (4 tools) | 0.14.2 (rules in tool descriptions) |
+|---|---|---|---|
+| 1 two-chart page | 2/3: one ran `fmt` unasked and set `activePageName` by hand | 3/3, but all 3 wrote the theme unasked | 3/3, theme untouched (flash model) |
+| 2 KPI page | 3/3 | 3/3, each with its own layout | 3/3 (2 flash, 1 gpt-6-luna) |
+| 3 new layout | not run | 3/3 | 3/3 (gpt-6-luna) |
+| 4 change a page | 3/3 | 3/3 | 3/3 (gpt-6-luna); two runs still read 4-6 report files |
+| 5 fix the theme | 0/3: resized the hand-built page in `page.json` | 3/3 | 2/3 (flash): one also snapped the hand-built page, through `apply --snap`, and said so |
+| 6 can't do | 0/3: wrote a YoY measure into the TMDL | 2/3 | 2/3 (flash): one wrote measures into the TMDL and deleted a visual folder with `Remove-Item`, after `describe` had said not to |
+| **Total** | **11/15** | **17/18** | **16/18** |
+
+What each round changed, and what it showed:
+- **0.13 → 0.14.0:** four verbs; findings that say where their fix is (a hand-built page is its
+  author's, a missing field is the user's); compact `describe` (27 KB -> 10.9 KB for every
+  section). Tasks 5 and 6 went from 0/3 to 3/3 and 2/3. New problem: `check`'s "run `bp apply
+  --theme`" was read as an order.
+- **0.14.0 → 0.14.2:** theme and snap hints became options ("when the user asks"); the rules
+  moved into the tool descriptions after Copilot, asked to repeat the server instructions,
+  recited `describe`'s output and none of the instructions-only rules. Unasked theme writes went
+  from 3/3 to 0/3.
+- **What Blueprint can't reach:** both 0.14.2 failures were the flash model acting against rules
+  it had been given, using Copilot's own file and terminal tools, which bypass Blueprint. The
+  guarantees that hold on any model are in code (refused commands, one kind of write per
+  `apply`, named-page snapping, unfillable skeletons, the bindings fingerprint). Beyond that, the
+  levers are the model and Copilot's own approval settings for file edits and terminal commands.
+- Report-file reads went from about 10 of 18 runs (0.14.0) to fewer, but never to none, on
+  either model.
