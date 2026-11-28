@@ -2,9 +2,9 @@
 
 > Guidelines → Layout → Page Spec: a dependency chain where each file
 > constrains the next. The guidelines own the numbers (canvas, grid,
-> margin, gutter). The layout states every region's pixel coordinates.
-> The engine checks the layout against the guidelines and places the
-> spec's visuals into its regions.
+> margin, gutter). The layout states structure: rows, roles, columns,
+> heights. The engine works out each region's pixels from the two and
+> places the spec's visuals into those regions.
 
 ---
 
@@ -14,77 +14,77 @@
 ┌─────────────┐       feeds into       ┌──────────┐     constrains     ┌───────────┐
 │  Guidelines  │ ──────────────────────▶│  Engine   │ ──────────────────▶│ Page Spec │
 │              │                        │           │                    │           │
-│  canvas      │   canvas, grid,        │  checks   │   region count,    │  layout   │
+│  canvas      │   canvas, grid,        │  resolves │   region count,    │  layout   │
 │  spacing     │   margin, gutter       │  the      │   roles, sizes     │  visuals  │
 │  page rules  │   ─────────────────▶   │  layout,  │   constrain what   │  slots    │
 │  palette     │                        │  places   │   the spec can do  │           │
 │  typography  │       ┌──────────┐     │  visuals  │                    │           │
 │  layouts     │       │  Layout  │────▶│  into its │                    │           │
 │              │       │          │     │  regions  │                    │           │
-│              │       │  canvas  │     └──────────┘                    └───────────┘
-│              │       │  regions │          ▲                               │
-│              │       │  x y w h │          │         references            │
-│              │       │  roles   │          └───────────────────────────────┘
+│              │       │  rows    │     └──────────┘                    └───────────┘
+│              │       │  roles   │          ▲                               │
+│              │       │  heights │          │         references            │
+│              │       │  columns │          └───────────────────────────────┘
 └─────────────┘       └──────────┘            (page spec names a layout)
 ```
 
 ---
 
-## 1. Guidelines + Layout → Engine (checking, not computing)
+## 1. Guidelines + Layout → Engine (resolving, by fixed rules)
 
-The layout states **where every region is**, in pixels. The guidelines state
-the **numbers those regions must obey** — canvas size, grid, margin, gutter.
-The engine's job here is to refuse a layout that breaks them, before anything
-is written.
+The layout states **structure**. The guidelines state the **numbers**
+(canvas size, grid, margin and gutter). The engine turns the two into
+pixels before anything is written (`layouts.resolve`). A client who
+changes the canvas or the spacing edits no layout.
 
-Pixels are the only unit in this version, and the client writes each one.
-Relative positioning — rows, column counts, coordinates Blueprint derives —
-is a later version, written up as an extension point in
-`docs/extensions.md` §5. Until then the arithmetic is the client's, and
-`template/layout.template.yaml` works it out at the bottom of the file
-(the solved column table, and what a region flush to the margin needs).
+### The rules the engine applies
 
-### What the engine checks (`layouts.conflicts`)
-
-Given guidelines `canvas: 1280×720` and `spacing: {grid: 8, margin: 16, gutter: 16}`,
-every region in the layout must satisfy all three:
+Given guidelines `canvas: 1280×720` and `spacing: {grid: 8, margin: 16, gutter: 16}`:
 
 ```
-On the grid       Every edge on a multiple of spacing.grid.
-                  The page edges always count as grid lines.
-                    region main#2 is off the 8px grid (right=1277.55)
+Content area      From the margin (rounded up to the grid) to the last
+                  grid line that leaves at least the margin. A canvas
+                  the grid doesn't divide leaves under one grid step
+                  extra in the right/bottom margin (noted by apply).
 
-Inside the margin Every edge at least spacing.margin from the page edge.
-                    region header#1 is inside the 16px margin (left)
+Rows              One gutter apart. A pixel height is kept (rounded up
+                  to the grid if it isn't a multiple); `fill` rows share
+                  what is left equally, rounded down to the grid.
 
-Gutter apart      Regions sharing part of a row or column at least
-                  spacing.gutter apart.
-                    regions main#1 and main#2 are 8px apart, less than
-                    the 16px gutter
+Columns           Equal widths, equal gaps, every edge on the grid, each
+                  gap at least the gutter, the widest columns that fill
+                  the row exactly: 2 → 616/16, 3 → 400/24, 4 → 288/32.
+
+Refusals          No canvas in the guidelines; rows taller than the
+                  canvas; columns narrower than one grid step. Each
+                  message names the numbers.
 ```
 
-A failure refuses **the layout**, not the spec. The reason: a region off the
-grid or inside the margin would make `bp apply` and `bp fmt` undo each other
-forever, and regions closer than the gutter would build pages `bp check` then
-flags.
-
-A region extending outside the layout's own canvas is refused earlier still,
-by `layouts.parse`.
+`bp describe` prints every layout's resolved regions for the guidelines in
+force, which is exactly what `bp apply` will build.
 
 One thing is only a **warning**: a `kpi-row` region under 160px. At 120px
 Desktop clips a KPI visual's goal line and a titled card's label (measured),
-so `bp apply` says so and builds the page anyway — region heights aren't
-something the guidelines state, and a report Desktop has already saved may
-use a shorter row.
+so `bp apply` says so and builds the page anyway.
+
+### The deprecated fixed-coordinate form
+
+A layout with `canvas:` and `regions:` of `x, y, w, h` still loads; `bp
+apply` warns that it is deprecated each time it uses one. Its regions are
+*checked* rather than worked out (`layouts.conflicts`): each edge on the grid,
+at least the margin from the page edge, and at least the gutter from
+neighbours. A failure refuses the layout, because a region off the grid
+would make `bp apply` and `bp fmt` undo each other forever. A rows layout
+passes these checks by construction.
 
 ### What guidelines provide to the engine
 
 | Guideline key | What the engine uses it for |
 |---|---|
-| `canvas.width` / `canvas.height` | What `bp check` compares a page against, under the `page-size` rule. The page's actual size comes from the *layout's* canvas, so keep the two equal or every spec-built page is reported. |
-| `spacing.grid` | Every region edge must land on a multiple. |
-| `spacing.margin` | Minimum distance from every region edge to the page edge. |
-| `spacing.gutter` | Minimum gap between regions that share part of a row or column. |
+| `canvas.width` / `canvas.height` | The page size, and the size every rows layout is resolved to. Required for a rows layout. `bp check` compares every page against it (`page-size`). |
+| `spacing.grid` | Every region edge lands on a multiple. |
+| `spacing.margin` | Where the content area starts, and its minimum distance from the page edge. |
+| `spacing.gutter` | The gap between rows, and the smallest gap between columns. |
 | `layouts.search_path` | Where to find layout files. |
 | `layouts.default` | The layout used when a page spec doesn't name one. |
 
@@ -93,10 +93,13 @@ use a shorter row.
 | Layout key | What the engine uses it for |
 |---|---|
 | `name` | Identity — what the page spec references. Must match the file name. |
-| `canvas.width` / `canvas.height` | The size `bp apply` gives the page it creates. On a re-run it errors if the page it finds isn't this size: it never scales a layout. |
-| `regions[].role` | The region role visuals fill (`header`, `kpi-row`, `main`, or any lowercase name of the client's own). |
-| `regions[].x` / `.y` | The region's top-left corner, in pixels. |
-| `regions[].w` / `.h` | The region's width and height, in pixels. |
+| `rows[].role` | The region role visuals fill (`header`, `kpi-row`, `main`, or any lowercase name of the client's own). |
+| `rows[].height` | Pixels (a size the content needs, never scaled with the canvas) or `fill`. |
+| `rows[].columns` | How many equal regions the row splits into (default 1). |
+
+A page keeps the size it was built at. On a re-run `bp apply` errors if the
+page it finds isn't the guidelines' canvas size: Blueprint doesn't resize
+existing pages.
 
 ### What neither file provides
 
@@ -192,9 +195,9 @@ confusing result in Desktop. This is validated before any file is written.
 
 | Concern | Guidelines | Layout | Engine | Page Spec |
 |---|:---:|:---:|:---:|:---:|
-| Page dimensions | ✅ declares | ✅ declares | ✅ compares | — |
-| Grid / margin / gutter | ✅ declares | — | ✅ enforces | — |
-| Region pixel coordinates | — | ✅ declares | ✅ checks | — |
+| Page dimensions | ✅ declares | — | ✅ applies | — |
+| Grid / margin / gutter | ✅ declares | — | ✅ resolves with | — |
+| Rows, columns, row heights | — | ✅ declares | ✅ resolves to pixels | — |
 | Region roles | — | ✅ declares | ✅ passes through | ✅ fills |
 | Which layout to use | ✅ default | — | — | ✅ selects |
 | Visual types | — | — | — | ✅ declares |
@@ -242,7 +245,7 @@ The smallest complete set of files a client needs:
 ```
 my-guidelines.yaml           ← 8 sections, ~30 lines
 layouts/
-  standard-dashboard.yaml    ← name + canvas + regions, ~10 lines
+  standard-dashboard.yaml    ← name + rows, ~5 lines
 pages/
   overview.yaml              ← page name + layout + visuals, ~20 lines
 ```

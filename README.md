@@ -505,20 +505,48 @@ ship (see [How the PBIP format is learned](#how-the-pbip-format-is-learned)).
 
 ### Layouts
 
-A layout maps an ordered list of visuals to positions. Layouts are data:
+A layout maps an ordered list of visuals to positions. Layouts are data, and they state
+structure only: rows, the role each row holds, how many columns it splits into, and how tall it
+is. The guidelines give it pixels: the canvas from `canvas:`, the margin, gaps and grid from
+`spacing:`. Change the canvas or the spacing and every layout follows, with no layout file to
+edit.
 
 ```yaml
 # guidelines/layouts/standard-4-up.yaml
 name: standard-4-up
-canvas: { width: 1280, height: 720 }
-regions:
-  - { role: header,  x: 16,  y: 16,  w: 1248, h: 64 }
-  - { role: kpi-row, x: 16,  y: 96,  w: 1248, h: 160 }
-  - { role: main,    x: 16,  y: 272, w: 616,  h: 432 }
-  - { role: main,    x: 648, y: 272, w: 616,  h: 432 }
+rows:
+  - { role: header,  height: 64 }
+  - { role: kpi-row, height: 160 }
+  - { role: main,    height: fill, columns: 2 }
 ```
 
-Visuals fill regions in declaration order. Each visual takes the next free region of its
+`height` is pixels or `fill`. A pixel height is what the content needs and never scales with the
+canvas: 64 holds a 20pt title, and at 120px Desktop clips a KPI visual's goal line, so every
+shipped KPI row is 160. `fill` rows share what the other rows leave. `bp apply` works out the
+pixels by fixed rules, and `bp describe` shows the result for the guidelines in force:
+
+- Content starts at the margin and ends at the last grid line that leaves at least the margin.
+  Rows are one gutter apart (rounded up to the grid). A pixel height that isn't a multiple of the
+  grid is rounded up to it (a height is a minimum).
+- A row's columns are equal and so are the gaps between them. Every edge is on the grid, each gap
+  is at least the gutter, and the columns are the widest that fill the row exactly. With a 1280px
+  canvas, a 16px margin and gutter and an 8px grid, that is 2 columns of 616 (16px gaps), 3 of
+  400 (24px gaps), and 4 of 288 (32px gaps). A gap grows past the gutter only when equal columns
+  on the grid need it.
+- A canvas the grid doesn't divide (1366×768 on an 8px grid) keeps every edge on the grid and
+  puts the leftover pixels, less than one grid step, in the right and bottom margins: a 22px right
+  margin instead of 16. `bp apply` says so in its notes, and `bp check` accepts it because the
+  margin is a minimum.
+- Nothing is guessed. Guidelines with no canvas, or rows taller than the canvas, are refused, and
+  the message names the numbers.
+
+Regions are numbered by role, top to bottom and left to right (`main#1`, `main#2`, …).
+
+The older form, a `canvas:` and a list of `regions:` with every `x`, `y`, `w` and `h` stated, still
+loads, so pages built from it keep working. It is **deprecated**: it fits one canvas and one set of
+spacing guidelines, so `bp apply` warns each time it uses one.
+
+Visuals fill regions in that order. Each visual takes the next free region of its
 type's role (`region:` in its slot contract: `kpi` → `kpi-row`, `header` → `header`, everything
 else → `main`), or of the role its spec names:
 
@@ -529,8 +557,8 @@ else → `main`), or of the role its spec names:
 ```
 
 Running out of regions is an error, not a reflow. Shipped with the example guidelines
-(`guidelines/layouts/`), all 1280×720, on the 8px grid, inside the 16px margin and at least the
-16px gutter apart:
+(`guidelines/layouts/`), each tested against a range of canvases and spacings (1280×720,
+1920×1080, 960×720, 1366×768, a 10px grid and others):
 
 | Layout | Regions |
 |---|---|
@@ -547,7 +575,11 @@ filled (same canvas, within the guidelines), e.g. `layout 'standard-4-up' leaves
 a gap on the page; layout(s) that fit with no gap: two-up`.
 
 `bp apply` refuses a layout that doesn't fit the guidelines it runs with: regions off the grid,
-inside `spacing.margin`, or closer together than `spacing.gutter`.
+inside `spacing.margin`, or closer together than `spacing.gutter`. A rows layout can't break these,
+because they are what its pixels are worked out from. A deprecated fixed-coordinate layout can.
+
+A page keeps the size it was built at. After a canvas change, `bp apply` refuses to re-apply a spec
+to a page of the old size and names both sizes. Blueprint doesn't resize existing pages yet.
 
 ---
 

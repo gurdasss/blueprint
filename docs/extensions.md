@@ -182,65 +182,42 @@ spec and not an option.
 - Reference lines
 - Any Power BI visual property that maps to objects/properties
 
-### 5. Layout regions — and relative positioning later
+### 5. Layouts — rows, and the regions they resolve to
 
-A layout region needs `role`, `x`, `y`, `w` and `h`. Anything else in the
-dict is **ignored, not refused** (`layouts.py`), so an extension can carry
-its own keys there — but nothing in the core will read them, and a typo in
-one of them is silent. Of the two examples below, Blueprint today reads
-neither:
-
-```yaml
-# Core (today): the client states every pixel
-regions:
-  - { role: main, x: 16, y: 272, w: 616, h: 432 }
-
-# With extensions:
-  - { role: main, x: 16, y: 272, w: 616, h: 432,
-      min_height: 200,        # ← extension: a floor Desktop needs
-      background: "#FFFFFF" } # ← extension: container styling
-```
-
-**Relative positioning is the big one, and it is deliberately not core.**
-A later version can accept a structural form where the client states
-shape and Blueprint computes the pixels:
+A layout states rows: `role`, `height` (pixels or `fill`) and `columns`.
+The guidelines' canvas and spacing give it pixels (README "Layouts").
+Unlike a fixed-coordinate region, a row **refuses** an unknown key
+(`colums: 2` is an error, not a silent default), so an extension can't
+carry its own keys inside a row. It goes beside `rows:` under its own
+extension, or it becomes a core row key.
 
 ```yaml
-# A later version, alongside regions: — never instead of it
+# Core: structure, resolved against the guidelines
 rows:
   - { role: header,  height: 64 }
   - { role: kpi-row, height: 160, columns: 2 }
-  - { role: main,    columns: 2 }      # height: what's left
+  - { role: main,    height: fill, columns: 2 }
 ```
 
-**Why it waits:**
-- It introduces a second unit. A file with `height: 64` beside
-  `columns: 2` mixes pixels with shares of remaining space, and the two
-  axes stop meaning the same thing (vertically you can be absolute,
-  horizontally you cannot).
-- Equal division rarely lands on the grid. On 1248 usable width, three
-  columns want 405.33px and four want 300px — and 300 is not a multiple
-  of 8. Snapping afterwards is not a tidy-up: it pushes a region past
-  `canvas - margin` or pulls two closer than the gutter, and `bp apply`
-  refuses exactly those layouts (`layouts.conflicts`).
-- Resolving that means the engine silently decides three things the rest
-  of Blueprint never decides for the client: how much to widen a gutter,
-  where to put the leftover pixels, and how to round. The core's promise
-  is that it does what the files say, to the letter.
+**How this came into the core.** It was first held back (2026-11-10)
+because resolving rows makes three choices the client doesn't state: how
+far to widen a gap, where leftover pixels go and how to round. It moved
+into the core (2026-11-28) when a canvas change meant recalculating
+every hand-written layout. All three choices are now fixed rules
+written down in `layouts.py` and the README. A gap grows only so equal
+columns fill the row on the grid. Leftover pixels go to the right and
+bottom margins. Sizes round down to the grid, except pixel heights,
+which are minimums and round up. Anything a rule changed from what the
+guidelines say (a wider margin, a rounded height) is a `bp apply` note.
+The rule reproduces the six layouts that were calculated by hand,
+pixel for pixel, so the switch changed no output.
 
-**What it would take** (recorded so this isn't re-derived): equal tracks
-and equal gaps, every number a multiple of the grid, each gap at least
-the gutter, filling the usable span exactly. That rule reproduces the
-shipped layouts' own numbers — 2 columns 616/16, 3 columns 400/24,
-4 columns 288/32 — so it could land without changing a byte of output.
-Its precondition — `margin % grid == 0` and `(canvas - 2 x margin) % grid
-== 0` — is a condition of *that engine*, because it computes regions flush
-to the margin. It must be checked where `rows:` is used, not on every
-guidelines load: the pixel core happily accepts a grid of 10 with a margin
-of 16, as long as the regions start at 20.
+The fixed-coordinate form (`canvas:` plus `regions:` of `x, y, w, h`)
+still loads and is deprecated. A region there ignores extra keys, which
+is why a typo in one is silent.
 
-**What else extensions add here:**
-- Weighted columns (`[2, 1]`) and responsive floors, once rows exist
+**What else extensions could add here:**
+- Weighted columns (`[2, 1]`) and responsive floors
 - Conditional regions (present only if the spec has certain visuals)
 
 ### 6. Validation rules

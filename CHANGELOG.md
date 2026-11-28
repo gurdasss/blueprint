@@ -4,6 +4,30 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+Layouts follow the guidelines. A layout now states structure, and the guidelines give it pixels,
+so changing the canvas or the spacing no longer means recalculating every layout by hand.
+What `apply` writes at 1280x720 is unchanged: the six shipped layouts, rewritten as rows, resolve
+to the same pixels, and the golden output, the demo and every probe replay are byte-identical.
+
+- **Rows layouts**: `rows:` of `{role, height, columns}`, where `height` is pixels or `fill`.
+  `bp apply` works out each region from `canvas` and `spacing` by fixed rules. Columns are equal
+  and gaps are equal, each gap at least the gutter, every edge on the grid. Pixel heights are
+  kept (rounded up to the grid). `fill` rows share the rest. A canvas the grid doesn't divide
+  (1366x768) puts the leftover pixels in the right and bottom margins, and `apply` notes it.
+  Guidelines with no canvas, or rows that don't fit, are refused with the numbers.
+- Every shipped layout, the starter set and `template/layout.template.yaml` are rows layouts.
+  Each is tested at 1280x720, 1920x1080, 960x720, 1366x768, a 10px grid, zero spacing and more.
+- **Deprecated**: a layout with `canvas:` and `regions:` of `x, y, w, h`. It still loads, and
+  `bp apply` warns each time it uses one.
+- `bp describe` gives each layout's `form` and `notes`, and its regions in pixels for the
+  guidelines in force (`--set canvas.width=...` shows another canvas).
+- The page-size error on re-apply now names the guidelines' canvas. Existing pages aren't
+  resized.
+- Probe 52 (`unverified-probes/canvas-sizes/`, not yet run) is written up: other canvases in
+  Desktop, built entirely by `bp apply`.
+
 ## v0.12.0 (2026-11-19)
 
 Tell the agent more, earlier: six fixes from a real run in which an LLM agent drove `bp` and
