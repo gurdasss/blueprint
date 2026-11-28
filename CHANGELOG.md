@@ -4,6 +4,17 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+- The rules an agent must follow are in the MCP tool descriptions, which every client sends to
+  the model, not only in the server instructions, which Copilot doesn't seem to receive: asked to
+  repeat them, it recited `describe`'s output and none of the rules only the instructions held.
+  `describe` says to call it first and not to read or edit the .Report and .SemanticModel files,
+  and that a field the model lacks is the user's to add; `apply` that it is the only way to change
+  the report and that `theme` and `snap` are for when the user asks; `check` that a fix beyond
+  the request is the user's call; `new` to start a page from a skeleton. The instructions keep
+  only the workflow (595 bytes, from 1,418); the tool list is 7.6 KB.
+
 ## v0.14.1 (2026-11-28)
 
 From the 0.14 round of Copilot evaluations (17 of 18 runs passed; 11 of 15 on 0.13):

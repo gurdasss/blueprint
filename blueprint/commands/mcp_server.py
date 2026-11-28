@@ -54,24 +54,37 @@ PATH_PARAMS = {"report", "guidelines", "spec", "target", "source"}
 # The tools, in the order the server lists them: read, scaffold, write, verify.
 TOOLS = ("describe", "new", "apply", "check")
 
+# The rules an agent must follow live in the tool descriptions, which every client sends to the
+# model with each request. Asked to repeat the server instructions, Copilot (VS Code 1.146)
+# recited describe's output and none of the rules that were only here, so these instructions keep
+# the workflow and the rules are repeated where they are seen.
 INSTRUCTIONS = """\
 Blueprint builds and checks Power BI PBIP/PBIR report pages from YAML page specs and a
-guidelines file, with four tools: `describe` reads, `new` scaffolds files, `apply` writes the
-report, `check` verifies it. They are the whole interface: don't read or edit the report's own
-files (the .Report and .SemanticModel folders). `describe` already says what they hold (sections
-`model` and `pages`), and a hand edit is one `check` and a re-`apply` know nothing about.
-Flow: `describe` with the `section`s you need (`types`, `layouts`, then `model` and `pages` with
-`report`); in `types`, a slot without `required` or `list` is optional and takes one field.
-Start a page with `new` kind `spec` (a skeleton: one visual per region of a layout,
-every field empty), fill in its fields, `apply` it (`dry_run` first), then `check`. For a layout
-none fits: `new` kind `layout` with `rows` (e.g. `header:64`, `kpi-row:160x4:kpi`,
-`main:fillx2:line,column`). A theme finding can't be fixed in a spec: `apply` with `theme`.
-`apply` with `snap` moves the named pages' visuals onto the grid, hand-placed ones included: only
-when the user asks. A spec binds only the model's fields; Blueprint never creates measures or
-columns, so a request that needs one must go back to the user. Paths: pass absolute ones (the
-server's working directory is not necessarily yours). `guidelines` defaults to
-$BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, the user must accept 'Apply
-external changes' after a write."""
+guidelines file. `describe` reads, `new` scaffolds files, `apply` writes the report, `check`
+verifies it; they are the whole interface, so don't read or edit the .Report and .SemanticModel
+folders. Flow: `describe` with the `section`s you need, `new` kind `spec` for a page skeleton,
+fill in its fields, `apply` (`dry_run` first), `check`. Pass absolute paths. `guidelines`
+defaults to $BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, the user accepts
+'Apply external changes' after a write."""
+
+# Appended to the tool descriptions (MCP only: `bp --help` stays short).
+DESCRIBE_RULES = (
+    ". Call it first, before reading any file: these four tools are the whole interface to the "
+    "report. Don't read or edit the report's own files (the .Report and .SemanticModel folders): "
+    "sections `pages` and `model` say what they hold, and a hand edit is one `check` and `apply` "
+    "know nothing about. A spec binds only the fields `model` lists; one the model lacks "
+    "(year-over-year, % of total, a month column) is the user's to add in Power BI Desktop: tell "
+    "them, never write it. In `types`, a slot without `required` or `list` is optional and takes "
+    "one field")
+NEW_RULES = (". Start a page with kind `spec` rather than writing its YAML from scratch; a layout "
+             "none fits is kind `layout` with `rows`")
+APPLY_RULES = (". The only way to change the report: never edit its files by hand. `theme` and "
+               "`snap` change parts of the report the request may not be about (the whole "
+               "report's look; a page's visuals, hand-placed ones included): use them only when "
+               "the user asks, and say what changed")
+CHECK_RULES = (". Exit 1 means findings were reported (a normal result); read stdout. Each "
+               "finding says where its fix is; a fix that changes the report beyond the request "
+               "(the theme, snapping a page) is the user's call")
 
 # The CLI writes to the process-wide sys.stdout/sys.stderr, and the server runs synchronous tools
 # in worker threads (mcp 2.3.0, func_metadata.call_fn: anyio.to_thread.run_sync), so calls are
@@ -176,7 +189,8 @@ Kinds = Literal[new_cmd.KINDS]  # type: ignore[valid-type]
 def build_server() -> MCPServer:
     server = MCPServer(name="blueprint", version=__version__, instructions=INSTRUCTIONS)
 
-    @server.tool(name="describe", description=_sub_help("describe"), annotations=READ_ONLY)
+    @server.tool(name="describe", description=_sub_help("describe") + DESCRIBE_RULES,
+                 annotations=READ_ONLY)
     def describe(
         report: Annotated[Str, _p("describe", "report")] = None,
         guidelines: Annotated[Str, _p("describe", "guidelines")] = None,
@@ -184,7 +198,7 @@ def build_server() -> MCPServer:
     ) -> dict[str, Any]:
         return run_tool("describe", locals())
 
-    @server.tool(name="new", description=_sub_help("new"),
+    @server.tool(name="new", description=_sub_help("new") + NEW_RULES,
                  annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False,
                                              idempotent_hint=False, open_world_hint=False))
     def new(
@@ -199,7 +213,8 @@ def build_server() -> MCPServer:
     ) -> dict[str, Any]:
         return run_tool("new", locals())
 
-    @server.tool(name="apply", description=_sub_help("apply"), annotations=_writes(True))
+    @server.tool(name="apply", description=_sub_help("apply") + APPLY_RULES,
+                 annotations=_writes(True))
     def apply(
         report: Annotated[str, _p("apply", "report", ...)],
         spec: Annotated[Strs, _p("apply", "spec")] = None,
@@ -214,8 +229,8 @@ def build_server() -> MCPServer:
     ) -> dict[str, Any]:
         return run_tool("apply", locals())
 
-    @server.tool(name="check", description=_sub_help("check") + ". Exit 1 means findings were "
-                 "reported (a normal result); read stdout", annotations=READ_ONLY)
+    @server.tool(name="check", description=_sub_help("check") + CHECK_RULES,
+                 annotations=READ_ONLY)
     def check(
         report: Annotated[str, _p("check", "report", ...)],
         guidelines: Annotated[Str, _p("check", "guidelines")] = None,

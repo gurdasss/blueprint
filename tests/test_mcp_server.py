@@ -252,9 +252,23 @@ def test_a_layout_name_is_passed_as_written_and_a_path_made_absolute(tmp_path, m
 
 
 def test_the_tool_list_stays_small():
-    """Every request carries it: ten tools were 16.5 KB, four are this."""
+    """Every request carries it: ten tools were 16.5 KB; four, with the rules in their
+    descriptions, are this."""
     async def steps(client):
         return (await client.list_tools()).tools
     size = sum(len(json.dumps(t.model_dump(exclude_none=True), separators=(",", ":")))
                for t in _session(steps))
-    assert size < 7000, size
+    assert size < 8000, size
+
+
+def test_the_rules_are_in_the_tool_descriptions():
+    """Copilot, asked to repeat the server instructions, recited describe's output and none of
+    the rules only the instructions held. Descriptions reach the model with every request."""
+    tools = _tools()
+    d = tools["describe"].description
+    assert "Call it first" in d and ".Report and .SemanticModel" in d and "never write it" in d
+    assert "never edit its files by hand" in tools["apply"].description
+    assert "only when the user asks" in tools["apply"].description
+    assert "the user's call" in tools["check"].description
+    assert "rather than writing its YAML from scratch" in tools["new"].description
+    assert len(mcp_server.INSTRUCTIONS) < 700  # the workflow only; the rules are where they're read
