@@ -2,7 +2,10 @@
 cleanly, what `bp apply` builds when the guidelines' canvas changes (probe 52)?
 
 Usage:
-    python unverified-probes/canvas-sizes/probe_canvas_sizes.py <dest folder> <cache.abf>
+    python scripts/probe_canvas_sizes.py <dest folder> <cache.abf>
+
+Ran 2026-11-28 (results in `blueprint/pbir/schema.md`, "Page sizes Blueprint chose"; evidence
+`docs/probes/52-canvas-sizes.diff`). S1-S5 held, with S3's font-shrink claim not observable.
 
 Rows layouts take their pixels from the guidelines (`layouts.resolve`). At 1280x720 they rebuild
 the six hand-calculated layouts pixel for pixel, which every probe since 05 has covered. This probe
@@ -55,14 +58,11 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
 
-PROBE = "52"
+ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
 
 KPI = ("  - {type: kpi, title: %s, slots: {value: '[Total Amount]', trend: 'Sales[Country]', "

@@ -19,8 +19,9 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   Guidelines with no canvas, or rows that don't fit, are refused with the numbers.
 - Every shipped layout, the starter set and `template/layout.template.yaml` are rows layouts.
   Each is unit-tested at 1280x720, 1920x1080, 960x720, 1366x768, a 10px grid, zero spacing and
-  more. Desktop has only seen them at 1280x720: acceptance on other canvases is probe 52, not
-  yet run.
+  more. **Probe 52** (an acceptance probe, built entirely by `bp apply`) put them in Desktop
+  at 1920x1080, 1366x768 and 960x720. Desktop kept every page size and position byte for byte,
+  and a KPI 208px wide still drew its goal line.
 - **Breaking**: guidelines with no `canvas:` used to work with the shipped layouts, because the
   layout carried its own size. A rows layout takes its size from the guidelines, so `bp apply`
   now refuses and asks for `canvas.width` and `canvas.height`. The starter and example
@@ -31,8 +32,6 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   guidelines in force (`--set canvas.width=...` shows another canvas).
 - The page-size error on re-apply now names the guidelines' canvas. Existing pages aren't
   resized.
-- Probe 52 (`unverified-probes/canvas-sizes/`, not yet run) is written up: other canvases in
-  Desktop, built entirely by `bp apply`.
 
 ## v0.12.0 (2026-11-19)
 

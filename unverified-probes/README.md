@@ -17,11 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `canvas-sizes/` | **52** (not yet run) | Rows layouts on 1920x1080, 1366x768 and 960x720, all built by `bp apply` from unchanged layout files: Desktop keeps a page size the grid doesn't divide, and a KPI 208px wide still draws its goal line (S3, the prediction most likely to fail). |
+**Probe 52** (`canvas-sizes/`) ran on 2026-11-28 and is now `scripts/probe_canvas_sizes.py`
+(evidence `docs/probes/52-canvas-sizes.diff`, facts in `schema.md` "Page sizes Blueprint chose").
 
 ## Earlier, all run
 

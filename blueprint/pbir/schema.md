@@ -101,6 +101,37 @@ names (probe 05, below).
 **Open (Q2/Q3/Q5):** does a page folder that is missing from `pageOrder` still appear in
 Desktop?
 
+### Page sizes Blueprint chose (probe 52)
+
+**Verified 2026-11-28, probe 52** (`scripts/probe_canvas_sizes.py`, acceptance probe, built
+entirely by `bp apply` on fixture 02; evidence `docs/probes/52-canvas-sizes.diff`; captures in
+`blueprint-probes\_screenshots\52\`). Six pages from unchanged rows layouts
+(`kpi-row-plus-detail`, `dashboard-6`), each built with `--set canvas.width/height` at
+1920x1080, 1366x768 or 960x720 (grid 8, margin 16, gutter 16).
+
+- **Desktop keeps a page size it didn't choose, byte for byte**, including 1366x768, which the
+  8px grid doesn't divide (S1, S4). Canvas settings on that page show **Type: Custom, 1366 x
+  768**. The save touched no `page.json` and no `visual.json`: every size and every position
+  Blueprint worked out survived as written. It changed only `pages.json` `activePageName` and
+  `report.json`. In `report.json` it bumped `$schema` 3.3.0 -> 3.4.0 and added a top-level
+  `"linguisticSchemaSyncVersion": 2`, which the vendored 3.3.0 schema doesn't know (`check`
+  gives its usual single per-file warning for an unvendored minor version). Neither was predicted,
+  and neither concerns page size.
+- **Regions drew cleanly on every canvas (S2, S3).** At 448px (1920 wide) and 320px (1366 wide) per
+  KPI, and at **208px** (960 wide, four KPIs), each KPI drew its value, its goal line ("Goal: 300
+  (+0%)") and its trend, and each titled card drew its title and label at the 160px KPI-row
+  height. The only text Desktop shortened is a KPI's automatic subtitle ("Total Amount and
+  Tota…", with an ellipsis). So the KPI row needs no width floor down to 208px. Whether Desktop shrank the value's font (S3's
+  second half) can't be told from a capture.
+- **Re-apply and check (S5):** each spec re-applied at its own canvas gives "No changes", and `bp
+  check` at that canvas finds nothing on those pages' visuals.
+- Seen, not predicted, not Blueprint's: Canvas settings showed **Vertical alignment: Middle** on
+  a page whose `page.json` sets none, while `report.json` has `objects.section.verticalAlignment =
+  'Top'`. Blueprint writes neither. Not investigated.
+
+**Still open:** changing an **existing** page's `width`/`height`, which is what a resize of pages
+built at an old canvas would write. Every page here was created at its size.
+
 ## Visuals
 
 **Verified [sample] + [schema] (visualContainer 2.13.0):**

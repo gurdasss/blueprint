@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40]
+              39, 40, 52]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -361,6 +361,33 @@ def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_
     names = {name for _, name in _managed(_last(replays, probe))}
     found = check_report(read_report(proj / "Fixture.Report"), _rules(guide)).findings
     assert [f for f in found if f.visual in names] == []
+
+
+# Probe 52: the same rows layouts on three canvases, each page built with `--set canvas.*`.
+P52_CANVASES = {"wide": (1920, 1080), "odd": (1366, 768), "narrow": (960, 720)}
+
+
+@pytest.mark.parametrize("prefix", sorted(P52_CANVASES))
+def test_probe_52_rows_layouts_on_other_canvases_survive_desktop(replays, prefix, tmp_path, capsys):
+    """Desktop kept every page size (1366x768 included) and every position Blueprint worked out
+    from the guidelines; re-applying each spec at its own canvas changes nothing, and `bp check`
+    at that canvas finds nothing on its pages' visuals."""
+    width, height = P52_CANVASES[prefix]
+    size = ["--set", f"canvas.width={width}", "--set", f"canvas.height={height}"]
+    proj = _copy(_last(replays, 52), tmp_path)
+    pages = {p.spec: p for p in read_report(proj / "Fixture.Report").pages if p.spec}
+    for kind in ("kpis", "six"):
+        spec = proj / "specs" / f"{prefix}-{kind}.yaml"
+        assert (pages[spec.stem].width, pages[spec.stem].height) == (width, height)
+        capsys.readouterr()
+        assert main(["apply", str(spec), "--report", str(proj), "--guidelines", str(GUIDE), *size]) == 0
+        written = [ln[2:] for ln in capsys.readouterr().out.splitlines() if ln[:2] in ("A ", "M ")]
+        assert set(written) <= {manifest.FILE}, f"{spec.name} rewrote {written}"
+    ours = {pages[f"{prefix}-{k}"].name for k in ("kpis", "six")}
+    rules = guidelines.load(GUIDE, overrides=guidelines.overrides_from(
+        [f"canvas.width={width}", f"canvas.height={height}"]))
+    assert [f for f in check_report(read_report(proj / "Fixture.Report"), rules).findings
+            if f.page in ours] == []
 
 
 # --- fmt -----------------------------------------------------------------------------------
