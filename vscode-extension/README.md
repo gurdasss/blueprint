@@ -31,12 +31,14 @@ These are plain YAML files, not installs. Copilot can write them using the `desc
   absolute path in the `blueprint.guidelines` setting. `describe`, `inspect`, `check` and `fmt`
   also run without one, on Blueprint's defaults; `theme` needs guidelines that set a palette or
   typography.
-- **Layouts**, which `apply` places a page's visuals into. Your guidelines point to them
-  (`layouts.search_path`).
+- **Layouts**, which `apply` places a page's visuals into: rows, each with a role, a height and
+  a number of columns. Your guidelines point to them (`layouts.search_path`) and give them
+  pixels. The `layout` tool writes a new one from its rows.
+- **Page specs**, the YAML files `apply` builds pages from. The `spec` tool writes one from a
+  layout with every field left to fill in.
 
 Ask Copilot to run the `init` tool on an empty folder: it writes a starter set (guidelines with
 every key commented, seven layouts and a page spec) to edit, and never overwrites a file.
-- **Page specs**, the YAML files `apply` builds pages from.
 
 Examples to start from are in the repository's
 [`guidelines/`](https://github.com/gurdasss/blueprint/tree/main/guidelines) (with
@@ -54,11 +56,13 @@ folders.
 
 ## What Copilot gets
 
-Eight tools, one per `bp` command. Each runs the command and returns its exit code and output:
+Ten tools, one per `bp` command. Each runs the command and returns its exit code and output:
 
 | Tool | What it does |
 |---|---|
 | `init` | Write starter guidelines, layouts and a page spec into a folder, to edit. Never overwrites. |
+| `spec` | Write a page spec skeleton from a layout: one visual per region, the layout's suggested types, every field empty to fill in. Never overwrites. |
+| `layout` | Write a new layout from its rows (`new`), or rewrite an old pixel layout as rows (`convert`). Checked against the guidelines; nothing is written if it doesn't fit. |
 | `describe` | Everything a page spec can use: visual types and slots, layouts, guideline limits, and with `report`, the model's fields with their types, sort-by columns and format strings, and the relationships. `section` keeps only the parts you name. Read-only. |
 | `inspect` | The report's pages, visuals, IDs and positions. Read-only. |
 | `check` | Validate the report against the guidelines. Read-only. Exit 1 means findings. |
@@ -67,8 +71,9 @@ Eight tools, one per `bp` command. Each runs the command and returns its exit co
 | `theme` | Write a theme from the guidelines and make the report use it. |
 | `manifest` | Regenerate the report's Blueprint manifest. |
 
-A typical request: *"Describe what I can build from Sales.Report, write a page spec for a sales
-overview, apply it with a dry run first, then check the report."* If the report is open in
+A typical request: *"Describe what I can build from Sales.Report, scaffold a page spec for a sales
+overview from the standard-4-up layout and fill it in, apply it with a dry run first, then check
+the report."* If the report is open in
 Power BI Desktop, accept **Apply external changes** after a write.
 
 ## Settings

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3 (2026-11-28)
+
+- Bundles Blueprint 0.13.0, and Copilot has ten tools. Layouts follow your guidelines: a layout
+  states rows (role, height in pixels or `fill`, columns), and the canvas and spacing give it
+  pixels, so one layout works at any page size. `layout` writes a new layout from its rows
+  (`action: new`) or converts an old pixel layout (`action: convert`). `spec` writes a page spec
+  skeleton from a layout, one visual per region with every field left to fill in, so Copilot
+  fills in fields instead of writing a spec from scratch. `apply` takes `resize_pages`.
+- **Breaking:** guidelines must set `canvas.width` and `canvas.height`; `init`'s starter
+  guidelines do.
+
 ## 0.1.2 (2026-11-19)
 
 - Bundles Blueprint 0.12.0. Copilot gets an eighth tool, `init`, which writes starter guidelines,
