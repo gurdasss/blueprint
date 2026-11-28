@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.15.0 (2026-11-28)
 
 **Breaking: the legacy features are gone.** Blueprint is new and barely used, so what was kept
 only for older files and commands is removed rather than carried.

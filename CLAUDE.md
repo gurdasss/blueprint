@@ -18,6 +18,8 @@ Blueprint (`bp` CLI) is a pre-alpha Python tool that generates and aligns Power 
 
 **v0.13.0 (2026-11-28): layouts follow the guidelines, and scaffolds.** Rows layouts (probes 52-53), `bp apply --resize-pages`, `bp layout convert`, and the scaffolds `bp layout new` / `bp spec new` with a row's `visual:` suggestion (PR #18). **Breaking:** guidelines with no `canvas` are refused by `apply`. MCP has ten tools. Extension 0.1.3 bundles it.
 
+**v0.15.0 (2026-11-28): the legacy features are gone (breaking).** Rows layouts only (no `canvas:`+`regions:`, no `new layout --from`); old guideline keys and commands are plain unknown keys / argparse errors; no adoption of pages without a spec id (`--take-over`); a visual without a bindings fingerprint is refused a differing spec until `--overwrite-edits`. Extension 0.1.7 bundles it.
+
 **v0.14.2 (2026-11-28):** the agent rules are in the MCP tool descriptions (the server instructions don't reach Copilot). Extension 0.1.6 bundles it.
 
 **v0.14.1 (2026-11-28):** hints that change the report (theme, snap) say to run them when the user asks; a `--report` that isn't a report names the one a folder or two down. Extension 0.1.5 bundles it.
