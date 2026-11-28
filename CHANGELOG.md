@@ -32,6 +32,18 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   rows reproduce every region exactly on the layout's own canvas (with the guidelines' spacing;
   `--set` for other spacing). Otherwise it refuses, names the first region that would move, and
   writes nothing. It is also the MCP `layout` tool.
+- **Scaffolds, so an agent spends its tokens on the page, not the file.** A layout row may
+  suggest its visuals (`visual: table`, or `visual: [line, column]` per column); placement
+  ignores it. **`bp spec new <file.yaml> [--layout NAME] [--page TITLE]`** writes a page spec
+  skeleton: one visual per region in placement order, the suggested types, `region:` where a
+  type isn't the row's default (a card in a KPI row), required slots empty and optional slots
+  and options as comments. It never overwrites and prints what it wrote. An unfilled skeleton
+  can't build: `bp apply` refuses an empty `type:` or slot as "empty" by name. **`bp layout new
+  <name> --row role:height[xcolumns][:visual,...]`** writes a rows layout into
+  `layouts.search_path` under its own name, after resolving it against the guidelines (rows
+  that don't fit, or a taken name, write nothing), and prints its regions in pixels. Every
+  shipped layout now suggests a type for each `main` region, and `bp describe` lists the
+  suggestions. Over MCP: the new `spec` tool, and `rows` on the `layout` tool.
 - `bp describe` gives each layout's `form` and `notes`, and its regions in pixels for the
   guidelines in force (`--set canvas.width=...` shows another canvas).
 - **`bp apply --resize-pages`**: a page built at another canvas is resized to the guidelines'

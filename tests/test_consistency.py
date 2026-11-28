@@ -200,7 +200,7 @@ def _readme_commands() -> dict[str, set[str]]:
     """{subcommand: every --flag the README writes on a `bp <cmd>` line}."""
     out: dict[str, set[str]] = {}
     for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines():
-        m = re.search(r"\bbp (apply|check|fmt|describe|manifest|inspect|theme)\b", line)
+        m = re.search(r"\bbp (apply|check|fmt|describe|manifest|inspect|theme|layout|spec|init)\b", line)
         if not m:
             continue
         out.setdefault(m.group(1), set()).update(re.findall(r"(--[a-z][a-z-]+)", line))

@@ -219,6 +219,8 @@ Then open the report in Power BI Desktop and look at it.
 | `bp fmt` | Snap existing visuals to the grid (each edge to the nearest line). Idempotent. |
 | `bp describe` | Everything a spec can use: spec syntax, visual types and slots, layouts and regions, guideline limits, and with `--report`, the model's fields in spec syntax (with each field's type, sort-by column, summarization and format string, and the relationships) and the pages specs built. `--section` keeps only the named parts. Read-only. |
 | `bp apply <spec>...` | Create or update pages from page specs (files or folders of them). All are checked before anything is written. |
+| `bp layout new <name> --row ...` | Write a rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
+| `bp spec new <file.yaml> [--layout NAME]` | Write a page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Never overwrites; prints the skeleton. `bp apply` refuses it until every empty value is filled. |
 | `bp layout convert <file or folder>...` | Rewrite fixed-coordinate layouts as rows layouts, only where the rows reproduce every region exactly on the layout's own canvas. Checks every file first; writes none if any can't be converted. `--dry-run` prints the result. |
 | `bp manifest` | (Re)generate the manifest from the report's current state. |
 | `bp theme` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
@@ -544,6 +546,56 @@ pixels by fixed rules, and `bp describe` shows the result for the guidelines in 
   the message names the numbers.
 
 Regions are numbered by role, top to bottom and left to right (`main#1`, `main#2`, …).
+
+#### Scaffolds: write the structure, not the boilerplate
+
+A row may also say which visual it suggests: `visual: table` for every column, or
+`visual: [line, column]` with one per column. Placement never reads it, so a spec can still put
+any visual there; `bp spec new` uses it to write a page skeleton, so a writer (usually an LLM
+agent) fills in fields instead of composing a spec from the syntax reference:
+
+```bash
+bp layout new trend-detail --guidelines guidelines.yaml \
+   --row header:64 --row kpi-row:160x4:kpi,kpi,card,card --row main:fillx2:line,column
+bp spec new pages/sales-trend.yaml --layout trend-detail --guidelines guidelines.yaml
+```
+
+```text
+page: Sales Trend
+layout: trend-detail
+visuals:
+  - type: header          # header#1
+    title: Sales Trend
+  - type: kpi             # kpi-row#1
+    title:
+    slots:
+      value:              # required: measure
+      trend:              # required: column
+      # target:           # optional: measure
+  ...
+  - type: card            # kpi-row#3
+    region: kpi-row
+    title:
+    slots:
+      value:              # required: measure
+  ...
+  - type: line            # main#1
+    title:
+    slots:
+      category:           # required: column or hierarchy, a list allowed
+      value:              # required: measure, a list allowed
+      # legend:           # optional: column
+    # options:
+    #   labels: on
+    #   legend: top | bottom | left | right | off
+```
+
+A region's type is the row's suggestion, else the one type whose contract fills that role
+(a `header` row holds a header, a `kpi-row` a kpi), else it is left empty with the choices in a
+comment. Every shipped layout suggests a type for its `main` rows. Nothing that would build is
+guessed: every field is empty, and `bp apply` refuses an empty type or slot by name
+(`visuals[2].slots.value: empty; fill in a measure ...`). `bp describe` lists each layout's
+suggestions.
 
 The older form, a `canvas:` and a list of `regions:` with every `x`, `y`, `w` and `h` stated, still
 loads, so pages built from it keep working. It is **deprecated**: it fits one canvas and one set of
