@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 (2026-11-28)
+
+- Bundles Blueprint 0.14.2. The rules Copilot should follow are now in the tool descriptions,
+  which it receives with every request: call `describe` first and don't read or edit the
+  report's own files; a field the model lacks is yours to add; `apply` is the only way to change
+  the report, and its `theme` and `snap` are for when you ask. Copilot didn't appear to receive
+  them as server instructions.
+
 ## 0.1.5 (2026-11-28)
 
 - Bundles Blueprint 0.14.1. A `check` finding no longer reads as an order to change the report:
