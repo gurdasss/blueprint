@@ -106,7 +106,7 @@ bp check --report /tmp/my-report --guidelines guidelines/example.yaml
 Now `check` exits 0, with two warnings left. Both are things neither
 command will do for you: nothing resizes a hand-built page (only
 `bp apply --resize-pages` resizes, and only pages a spec built), so the fixture's
-hand-built 1920×1080 page stays that size, and `fmt` only snaps edges to
+hand-built 1920×1080 page stays that size, and `apply --snap` only snaps edges to
 the grid — so the visual that was 10.29px from the left edge is now at 8,
 on the grid but still inside the 16px margin. Moving it out of the margin
 would be a judgement about someone's layout, so `check` reports it and

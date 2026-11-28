@@ -866,8 +866,8 @@ blueprint/
 │   ├── interactions.md         # how guidelines, layout and page spec constrain each other
 │   ├── visuals.md              # the visual contract format, and adding a type of your own
 │   ├── extensions.md           # extension points by layer (mostly not built)
-│   ├── copilot-checklist.md    # evaluating Copilot with Blueprint by hand, and the results
-│   └── plan.md                 # history: how the v0.6 template rewrite was planned
+│   ├── practitioner-survey.md  # how to ask report authors what they fix by hand
+│   └── copilot-checklist.md    # evaluating Copilot with Blueprint by hand, and the results
 │
 ├── scripts/                    # probe builders (probe_*.py), demo.sh, desktop.sh, ci_check.sh
 ├── packaging/windows/          # the standalone bp.exe (PyInstaller) and its no-Python gate
@@ -902,10 +902,10 @@ and the code relies only on facts recorded as verified. The method is a **probe*
 5. **Only then ship it.** A visual contract, option or spec key cites its probe. Open items in
    `schema.md` are not used by the code.
 
-Probes 01 to 36 cover pages and the registry, annotations, formatting and themes, fonts, every
+Probes 01 to 53 cover pages and the registry, annotations, formatting and themes, fonts, every
 shipped visual type and its bindings, drill-downs, hierarchies, chart options, aggregations and
-formats, sorts, a Legend column on clustered charts, table totals, and the scatter, multi-row card
-and map. Probes written but **not yet run** live in `unverified-probes/`, where nothing counts as
+formats, sorts, a Legend column on clustered charts, table totals, the scatter, multi-row card
+and map, the theme's sentiment, divergent and structural colours, and other canvas sizes. Probes written but **not yet run** live in `unverified-probes/`, where nothing counts as
 evidence.
 
 ### The first questions
@@ -962,7 +962,7 @@ exist so that:
 | Fixture | Contents | Exercises |
 |---|---|---|
 | `01-blank-report` | one empty 1920×1080 page | reader, page creation, registry update |
-| `02-card-and-chart` | a card bound to `[Total Amount]` and a column chart with a Country → Region drill-down, both off-grid | slots, bindings, `fmt`, idempotence, `check` |
+| `02-card-and-chart` | a card bound to `[Total Amount]` and a column chart with a Country → Region drill-down, both off-grid | slots, bindings, `apply --snap`, idempotence, `check` |
 
 Over-budget pages and `blueprint: ignore` are covered by tests that copy a fixture or build a
 synthetic report (`tests/builders.py`), so no hand-edited fixtures are needed.
@@ -974,7 +974,7 @@ newer PBIR schema.
 compares the output tree byte-for-byte against a committed expected tree. When Microsoft
 changes the format, these fail loudly and the diff tells you exactly what moved.
 
-**The idempotence test is not optional.** `fmt` twice must equal `fmt` once. It is the
+**The idempotence test is not optional.** Snapping twice must equal snapping once. It is the
 cheapest guard against a formatter that churns diffs forever.
 
 ---
@@ -1002,50 +1002,11 @@ Policy:
 
 ## Roadmap
 
-**v0.1 — read and align.** No generation at all.
-Reading existing reports and snapping them to the grid (today `bp describe --section pages` and `bp apply --snap`): snap to grid, normalise sizes. Idempotence
-test passing. This version de-risks everything else — if reading PBIR, changing a position,
-writing it back and reloading in Desktop doesn't work cleanly, nothing above it matters.
-
-**v0.2 — validate.** `bp check` against a guidelines file. Useful on its own: it can run
-over reports nobody generated and tell a reviewer what's off-standard.
-
-**v0.3 — generate.** `bp apply` creates pages and places visuals from a spec, for three or
-four visual types. Manifest emitted. No field bindings yet.
-
-**v0.4 — bind.** Typed slots, measures and columns, drill-down paths. This is where the
-tool becomes genuinely end-to-end with the Modeling MCP.
-
-**v0.5 — breadth.** Drill-downs and legends on line and area, more chart options (done).
-
-**v0.6 — the template rewrite.** Client-first input files: a small core guidelines schema with
-opt-in `extensions:`, a core of seven visual types, `inherits:` for visual contracts, per-field
-`aggregate` and `format`, `labels`/`legend` on all three chart types, `sort`, a Legend column
-on clustered charts, `legend: off` and table `totals` (done).
-
-**v0.7 — the core-20% audit.** A guidelines key outside the core is refused instead of ignored,
-`--set KEY=VALUE` replaces `--grid` on every command that reads guidelines, and per-type PBIR
-facts live in the visual contracts rather than in core code (done).
-
-**v0.8 — every probed type is core.** The archive is gone: all 18 probe-verified types ship in
-the core with no opt-in, the chart types take the same `labels`/`legend` options, and `scatter`,
-`multi-row-card` and `map` are new (done).
-
-**v0.9 — the options and wells the core still lacked.** `labels` and `legend` on `pie` and
-`donut`, `legend` on `scatter` and `map`, and a model hierarchy in a matrix's rows and a slicer's
-field. Verified as candidates in probes 37-39 and accepted from `bp apply` in probe 40 (done).
-
-**v0.10 — the rest of the palette.** Sentiment (`good`/`neutral`/`bad`), divergent
-(`minimum`/`center`/`maximum`) and structural (`second_level` ... `disabled_text`) colours in the
-guidelines, written to the theme; a table column's conditional-format `gradient: 2|3` built from
-the divergent colours. Verified as candidates in probes 42, 44 and 46 and accepted from Blueprint's
-own output in probes 43, 45 and 49 (done).
-
-**v0.11 — Blueprint as an MCP server.** `bp mcp` (the optional `[mcp]` extra) serves every
-command as an MCP tool, returning exactly what the CLI prints, for clients that can call tools
-but not run commands. The VS Code extension
-[Blueprint for Power BI](https://marketplace.visualstudio.com/items?itemName=gurdasss.blueprint-pbi)
-bundles it as a standalone `bp.exe`, so Windows needs no Python. No change to the core (done).
+What each release added is in [CHANGELOG.md](CHANGELOG.md). In short: reading and snapping
+existing reports, then `check`, then `apply` with typed bindings, the template rewrite and its
+core-20% audit, every probe-verified type in the core, the full theme palette, `bp mcp` and the VS
+Code extension, rows layouts that follow the guidelines, the four verbs, and in 0.15 a fresh
+start with every legacy feature removed.
 
 **Nothing is queued, and that is a decision.** A survey of the three sample reports (78 visuals,
 2026-11-13) closed the backlog rather than ranking it. Blueprint builds **91%** of the visuals in
@@ -1067,8 +1028,7 @@ report that uses the feature, or a practitioner who says they hand-fix it
 somebody gave up on. Until one of those arrives, adding surface would widen the part of Blueprint
 nobody has used.
 
-**Later, in no particular order.** Bookmarks. Relative layout positioning. A `bp new` scaffold.
-Theme file generation (done: `bp apply --theme`). CI action for `bp check` (done: [In CI](#in-ci)).
+**Later, in no particular order.** Bookmarks.
 
 **Deliberately unscheduled:** an interactive wizard. The declarative spec is the primary
 interface; a prompt-driven shell on top is a convenience, and conveniences come after the

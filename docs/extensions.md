@@ -80,7 +80,7 @@ extensions:
 **Implemented.** The core loads every contract in `blueprint/visuals/`
 automatically — all 18 probe-verified types, from `header` and `card` to
 `scatter`, `multi-row-card` and `map`. Extensions add types of your **own** by
-declaring a directory (there is no archive to opt into any more):
+declaring a directory:
 
 ```yaml
 # in guidelines.yaml
@@ -126,7 +126,7 @@ slots:
 
 There is no `currency` alias and there won't be one: Desktop writes the
 *locale's* symbol, so an alias would have Blueprint invent a symbol the
-model never agreed to (`docs/plan.md`). Sorting is not here either —
+model never agreed to. Sorting is not here either —
 it is `sort: {by, direction}` on the visual, where Desktop keeps it.
 
 **How it works:**

@@ -30,10 +30,7 @@ def test_there_is_shipped_yaml_to_check():
 
 def test_template_holds_only_what_a_client_copies():
     """`template/` is the folder a client copies from, so only the templates and the README
-    belong in it. It had drifted into holding reference docs (interactions.md, visuals.md), a
-    parked sketch (extensions.md) and the rewrite's work log (plan.md) — to the point that
-    README.md spent two rows of its file table telling readers to skip files in the folder it
-    had just pointed them at. Those live in docs/ now; this keeps them there."""
+    belong in it; reference docs live in docs/."""
     found = sorted(p.name for p in (ROOT / "template").iterdir() if p.is_file())
     assert found == ["README.md", "guidelines.template.yaml", "layout.template.yaml",
                      "page.template.yaml"], (

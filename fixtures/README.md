@@ -7,7 +7,7 @@ anyone who clones the repo) run against genuine Desktop output. All content is i
 | Fixture | Contents | Exercises |
 |---|---|---|
 | `01-blank-report` | a new report with one empty 1920×1080 page | reader, page creation, registry update |
-| `02-card-and-chart` | page "Overview": a `cardVisual` bound to `[Total Amount]` with title "Total", and a `clusteredColumnChart` with a Country → Region drill-down on the X axis and `[Total Amount]` on Y. Both are off-grid (dragged by hand). Model: `Sales(Country, Region, Amount)`. | slots, bindings, `fmt`, `check`, idempotence |
+| `02-card-and-chart` | page "Overview": a `cardVisual` bound to `[Total Amount]` with title "Total", and a `clusteredColumnChart` with a Country → Region drill-down on the X axis and `[Total Amount]` on Y. Both are off-grid (dragged by hand). Model: `Sales(Country, Region, Amount)`. | slots, bindings, `apply --snap`, `check`, idempotence |
 
 ## How they were made
 

@@ -14,9 +14,9 @@ one per probe-verified type.
 The first time anything asks for the contracts, Blueprint reads every visual
 YAML, resolves `inherits:`, and keeps the result as a dict of `Contract`
 objects (`slots.contracts()`). That is lazy, not at startup. `apply`,
-`describe` and `manifest` always read them; `inspect` never does; `check`
-and `fmt` read them only when the report already carries a Blueprint
-manifest (they compare against it, or refresh it after writing). The
+`describe` always reads them; `check` and `apply --snap` read them only
+when the report already carries a Blueprint manifest (they compare against
+it, or refresh it after writing). The
 result is cached for the rest of the process, once per distinct set of extra
 directories. When `bp apply` runs, it combines each visual's contract with
 the client's page spec to produce the PBIR JSON objects, then writes them to
@@ -198,7 +198,8 @@ extensions:
 ```
 
 or with `--visuals DIR` for one run. It is on every command that reads
-contracts: `apply`, `check`, `describe`, `fmt` and `manifest`.
+contracts: `describe`, `new`, `apply` and `check` (the CLI only: over MCP, a
+lasting opt-in in the guidelines is the way).
 The type is available on the next `bp apply`. No code changes.
 
 Most clients never define one, which is why this is opt-in rather than a
@@ -258,8 +259,7 @@ The engine combines them into **PBIR JSON** (what Power BI reads).
 
 ## The core types
 
-All 18 are core and load automatically — there is no opt-in and no archive
-(that split was a v0.6 refactor holding pen, removed in v0.8.0). The ones a
+All 18 are core and load automatically, with no opt-in. The ones a
 standard report is built from come first:
 
 | Type | What it shows | Slots |
