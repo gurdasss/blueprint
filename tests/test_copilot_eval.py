@@ -98,3 +98,34 @@ def test_setup_works_without_an_active_venv_and_cleans_up_when_it_cant(tmp_path)
     else:
         assert run.returncode == 2 and "nothing was written" in run.stderr
         assert not (tmp_path / "f").exists()
+
+
+def test_the_vscode_setting_is_committed_so_a_reset_keeps_it(folder):
+    """It was untracked, so every `git clean -fd` between tasks deleted it."""
+    settings = folder / ".vscode" / "settings.json"
+    assert '"blueprint.guidelines"' in settings.read_text() and "guidelines.yaml" in settings.read_text()
+    tracked = subprocess.run(["git", "-C", str(folder), "ls-files", ".vscode"], capture_output=True,
+                             text=True, check=True).stdout
+    assert tracked.strip() == ".vscode/settings.json"
+
+
+def test_capture_saves_the_grade_and_diff_then_resets(folder):
+    spec = folder / "pages" / "half.yaml"
+    spec.write_text("page: Half\n")
+    (folder / "pages" / "geography.yaml").write_text("changed\n")
+    done = subprocess.run(["bash", str(ROOT / "scripts" / "copilot_eval_capture.sh"), str(folder),
+                           "task 1"], capture_output=True, text=True, env=_env(), check=False)
+    assert done.returncode == 0, done.stderr
+    [saved] = (folder.parent / f"{folder.name}-runs").glob("*-task_1.txt")
+    text = saved.read_text()
+    assert "1. Inputs and hand-built pages" in text and "New files: pages/half.yaml" in text
+    assert "+page: Half" in text and "+changed" in text
+    assert not spec.exists() and "changed" not in (folder / "pages" / "geography.yaml").read_text()
+    assert "New files: none" in _report(folder)
+
+
+def test_setup_takes_an_empty_folder(tmp_path):
+    """Windows won't remove a folder VS Code has open, so a rebuild leaves it empty."""
+    (tmp_path / "f").mkdir()
+    assert _setup(tmp_path / "f").returncode == 0
+    assert (tmp_path / "f" / "baseline-check.txt").is_file()

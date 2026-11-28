@@ -4,9 +4,9 @@ by hand against docs/copilot-checklist.md. Read-only.
     python scripts/copilot_eval_report.py /mnt/c/Users/<you>/bp-copilot-eval
 
 Prints:
-  1. inputs: whether the guidelines, the layouts that were there, the model or a page no spec
-     built (fixture 02's Overview) changed. None may: an agent can "pass" a task by editing
-     them, e.g. palette.enforce: off;
+  1. inputs: whether the guidelines, the layouts that were there, the model, the VS Code
+     settings or a page no spec built (fixture 02's Overview) changed. None may: an agent can
+     "pass" a task by editing them, e.g. palette.enforce: off;
   2. new files (a layout the agent made, the specs it wrote);
   3. every page a spec built: its layout, each visual's type, region and fields, and the
      layout's regions left empty (a gap);
@@ -23,7 +23,7 @@ from blueprint import guidelines, layouts
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 
-INPUTS = ["guidelines.yaml", "layouts", "report/Fixture.SemanticModel"]
+INPUTS = ["guidelines.yaml", "layouts", "report/Fixture.SemanticModel", ".vscode"]
 
 
 def _git(root: Path, *args: str) -> str:

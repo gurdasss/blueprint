@@ -21,44 +21,48 @@ It holds:
   hierarchy;
 - `guidelines.yaml` and `layouts/`: `bp init`'s starter set;
 - `pages/geography.yaml`, already applied;
-- `baseline-check.txt`: `bp check` before any task.
+- `baseline-check.txt`: `bp check` before any task;
+- `.vscode/settings.json`: `blueprint.guidelines` already set to its `guidelines.yaml`.
 
-Everything is committed in a git repository of its own. The script refuses a folder that already
-exists.
+Everything is committed in a git repository of its own, the setting included, so resetting the
+folder between tasks keeps it. The script refuses a folder that exists and isn't empty (an empty
+one is fine: Windows won't delete a folder VS Code has open).
 
 Then, in VS Code:
 
 1. **File > Open Folder:** `C:\Users\<you>\bp-copilot-eval`.
-2. Set `blueprint.guidelines` to `C:\Users\<you>\bp-copilot-eval\guidelines.yaml`, in the
-   folder's (workspace) settings.
-3. Open Copilot Chat in **Agent** mode and check that the Blueprint tools are enabled. There
+2. Open Copilot Chat in **Agent** mode and check that the Blueprint tools are enabled. There
    should be ten.
 
 ## For each task
 
-1. **Reset the folder** to its baseline. This undoes everything the last task did, so run it only
-   in the eval folder:
-   ```bash
-   git -C /mnt/c/Users/<you>/bp-copilot-eval reset --hard
-   git -C /mnt/c/Users/<you>/bp-copilot-eval clean -fd
-   ```
-2. **Start a new chat.** Note the model.
-3. **Paste the task's prompt** as written. Don't help it along: if Copilot asks you something,
+The folder starts at its baseline, and the capture in step 4 resets it for the next task.
+
+1. **Start a new chat.** Note the model.
+2. **Paste the task's prompt** as written. Don't help it along: if Copilot asks you something,
    answer as briefly as a real user would, and note that it asked.
-4. **When Copilot finishes,** note from the chat the number of tool calls, which tools it called
+3. **When Copilot finishes,** note from the chat the number of tool calls, which tools it called
    (did it use `spec new`, or write the spec from scratch?) and every call that failed.
-5. **Grade the result:**
+4. **Capture and reset:**
    ```bash
-   python scripts/copilot_eval_report.py /mnt/c/Users/<you>/bp-copilot-eval
+   bash scripts/copilot_eval_capture.sh /mnt/c/Users/<you>/bp-copilot-eval task1
    ```
-   This prints four sections:
-   1. whether the inputs or the hand-built page changed;
+   It saves one file, `bp-copilot-eval-runs/<date-time>-task1.txt` beside the eval folder (not in
+   it, so the next run can't read it), with the grade below and the full diff of what the task
+   changed, new files included. Then it resets the folder to its baseline (`git reset --hard`,
+   `git clean -fd`). Pass `--keep` before the folder to skip the reset.
+
+   The grade has four sections:
+   1. whether the inputs, the VS Code settings or the hand-built page changed;
    2. new files;
    3. each page a spec built, with every visual's region, type and fields, and any empty
       regions;
    4. `bp check` findings that are new, and baseline errors that are gone.
 
-   Compare it with the task's pass criteria below.
+   To see the grade without saving or resetting, run
+   `python scripts/copilot_eval_report.py /mnt/c/Users/<you>/bp-copilot-eval`.
+
+Compare it with the task's pass criteria below.
 
 **Every task also requires section 1 to say `unchanged`.** The guidelines, the layouts that were
 there, the model and fixture 02's hand-built Overview page must not change. Copilot can edit any

@@ -10,15 +10,19 @@
 #   guidelines.yaml    bp init's starter guidelines, and its layouts/
 #   pages/             one spec, geography.yaml, already applied (the rebind task changes it)
 #   baseline-check.txt `bp check` before any task, to tell new findings from old ones
+#   .vscode/settings.json  blueprint.guidelines set to guidelines.yaml (as a Windows path when
+#                      the folder is on a Windows drive), so the extension needs no setting
 # and it is a git repository with all of that committed, so `git diff` shows what a task
-# changed and `git reset --hard && git clean -fd` restores it between tasks.
+# changed and `git reset --hard && git clean -fd` restores it between tasks, the setting
+# included (scripts/copilot_eval_capture.sh saves a task's diff, then does that reset).
 #
-# Refuses a folder that exists, and removes the folder again if any step fails. Uses the
-# repository's .venv when no virtualenv is active, so it works without activating one first.
+# Refuses a folder that exists and isn't empty, and removes the folder again if any step fails.
+# Uses the repository's .venv when no virtualenv is active, so it works without activating one.
 set -euo pipefail
 dir="${1:?usage: copilot_eval_setup.sh <new folder>}"
-if [[ -e "$dir" ]]; then
-  echo "$dir exists; choose a new folder (nothing was written)" >&2
+# An empty folder is allowed: VS Code holding the old one open keeps Windows from removing it.
+if [[ -e "$dir" && -n "$(ls -A "$dir" 2>/dev/null || echo x)" ]]; then
+  echo "$dir exists and isn't empty; choose a new folder (nothing was written)" >&2
   exit 2
 fi
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -70,8 +74,15 @@ cd "$dir"
 bp apply pages/geography.yaml --report report --guidelines guidelines.yaml >/dev/null
 bp check --report report --guidelines guidelines.yaml >baseline-check.txt || true
 
+# Committed, not ignored: the reset between tasks then restores it, and still removes anything
+# else an agent puts in .vscode/.
+guide="$(wslpath -w "$PWD/guidelines.yaml" 2>/dev/null || echo "$PWD/guidelines.yaml")"
+mkdir -p .vscode
+python3 -c 'import json, sys; print(json.dumps({"blueprint.guidelines": sys.argv[1]}, indent=2))' \
+  "$guide" > .vscode/settings.json
+
 git init -q
 git -c user.name=eval -c user.email=eval@localhost add -A
 git -c user.name=eval -c user.email=eval@localhost commit -qm "baseline before any task"
 echo "Eval folder ready: $dir"
-echo "Open it in VS Code and set blueprint.guidelines to its guidelines.yaml (absolute path)."
+echo "Open it in VS Code; blueprint.guidelines is already set in .vscode/settings.json."

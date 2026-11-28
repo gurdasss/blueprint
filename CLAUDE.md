@@ -41,6 +41,7 @@ bp describe --report <report> --guidelines guidelines/example.yaml [--json] [--s
 BLUEPRINT_UPDATE_GOLDEN=1 pytest tests/test_apply_golden.py   # regenerate apply's golden output after an intended change
 bash scripts/copilot_eval_setup.sh <new dir>      # folder for evaluating Copilot by hand (docs/copilot-checklist.md)
 python scripts/copilot_eval_report.py <dir>        # grade a task: inputs unchanged, pages/fields/gaps, new check findings
+bash scripts/copilot_eval_capture.sh <dir> <label>  # save grade + diff to <dir>-runs/, then reset the folder
 bash scripts/demo.sh                              # end-to-end demo in /tmp/bp-demo (DEMO=/mnt/c/... to open it in Desktop)
 bp manifest --report <report> [--dry-run]                   # rebuild <Name>.Report/.blueprint.manifest.json
 bp mcp                                            # every command as an MCP tool over stdio (needs .[mcp])
