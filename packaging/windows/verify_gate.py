@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 COMMANDS = ["version", "describe", "describe-report", "apply", "reapply", "check", "inspect",
-            "init", "describe-model"]
+            "init", "describe-model", "layout-new", "spec-new"]
 MCP_MODES = ["legacy", "auto"]  # the sessions record_mcp_sessions.py records
 SESSIONS = Path(__file__).resolve().parent
 

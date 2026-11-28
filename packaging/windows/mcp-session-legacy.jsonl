@@ -11,4 +11,6 @@
 {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"init","arguments":{"dir":"starter-legacy"}}}
 {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"describe","arguments":{"report":"report","guidelines":"guidelines/example.yaml","section":["model"]}}}
 {"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"layout","arguments":{"action":"convert","layouts":["guidelines/layouts"],"guidelines":"guidelines/example.yaml","dry_run":true}}}
-{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"inspect","arguments":{"report":"no-such-report"}}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"layout","arguments":{"action":"new","layouts":["mcp-legacy"],"guidelines":"guidelines/example.yaml","rows":["header:64","main:fillx2:line,column"]}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"spec","arguments":{"action":"new","out":"pages/mcp-legacy.yaml","layout":"mcp-legacy","guidelines":"guidelines/example.yaml"}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"inspect","arguments":{"report":"no-such-report"}}}

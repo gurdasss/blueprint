@@ -23,7 +23,13 @@
 # ── You may not need to write one at all ─────────────────────────────
 # Blueprint ships several layouts. `bp describe` lists every one on your
 # search path with its region counts — check that before writing a new
-# one. Write your own when none has the regions you need.
+# one. Write your own when none has the regions you need:
+#
+#   bp layout new my-layout --row header:64 --row kpi-row:160x4 \
+#                           --row main:fillx2:line,column
+#
+# writes it into the search path under the right name, and refuses it
+# (writing nothing) if the rows don't fit your canvas and spacing.
 #
 # A layout states structure only: rows, the role each row holds, how
 # many columns it has and how tall it is. The guidelines give it pixels:
@@ -68,6 +74,10 @@ name: standard-dashboard
 #            rounded up to the grid if it isn't a multiple of it), or
 #            `fill` to share what the other rows leave.
 #   columns  How many equal regions the row splits into (default 1).
+#   visual   Optional: the visual type `bp spec new` writes there when
+#            it scaffolds a page from this layout — one type for the
+#            row, or a list with one per column. Only a starting
+#            point: a page spec may put any visual of the role there.
 #
 # Regions are numbered by role, top to bottom and left to right
 # (main#1, main#2, ...). Visuals fill regions of their role in that
@@ -83,4 +93,4 @@ name: standard-dashboard
 rows:
   - { role: header,  height: 64 }
   - { role: kpi-row, height: 160, columns: 2 }
-  - { role: main,    height: fill, columns: 2 }
+  - { role: main,    height: fill, columns: 2, visual: [line, column] }

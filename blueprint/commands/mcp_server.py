@@ -43,7 +43,7 @@ EXCLUDED = {
 
 # Parameters that are file or folder paths: made absolute before the CLI sees them, because the
 # server's working directory is wherever the client started it, not the user's shell.
-PATH_PARAMS = {"report", "guidelines", "visuals", "spec", "dir", "layouts"}
+PATH_PARAMS = {"report", "guidelines", "visuals", "spec", "dir", "layouts", "out"}
 
 # Parameters a tool requires although the CLI defaults them, and why. The CLI's `bp init`
 # writes into the current folder, but a server's working directory is whatever the client
@@ -58,6 +58,11 @@ a page spec to edit. `describe` lists what a spec can use; ask for parts with `s
 large. In the model section a null means "the model has none" (e.g. no sort-by column). Write
 or edit the page spec, `apply` it (`dry_run` first to see the planned writes), then `check` the
 report. A check finding about the theme can't be fixed in a spec: it says to run `theme`.
+To start a page, don't write the spec from scratch: `spec` with action `new` writes a skeleton
+from a layout (one visual per region, the layout's suggested types, every field empty) and returns
+it; fill in the fields, titles and options, change a type if the data calls for another, then
+`apply`. For a layout none of `describe`'s fits, `layout` with action `new` and `rows` (e.g.
+`header:64`, `kpi-row:160x4:kpi`, `main:fillx2:line,column`) writes and checks one by name.
 A layout written as canvas + regions is deprecated: `layout` with action `convert` rewrites it
 as rows (`dry_run` first). Every
 tool runs the matching `bp` command and returns its exit code and output. Use absolute paths:
@@ -97,7 +102,7 @@ def _argv(command: str, values: dict[str, Any]) -> list[str]:
         if value is None or value is False or value == []:
             continue
         action = ACTIONS[command][dest]
-        if dest in PATH_PARAMS:
+        if dest in PATH_PARAMS and not _is_name(command, dest, values):
             value = ([str(Path(v).expanduser().absolute()) for v in value] if isinstance(value, list)
                      else str(Path(value).expanduser().absolute()))
         if not action.option_strings:  # positional (apply's spec)
@@ -110,6 +115,14 @@ def _argv(command: str, values: dict[str, Any]) -> list[str]:
     if "json" in ACTIONS[command]:
         argv.append("--json")
     return argv
+
+
+def _is_name(command: str, dest: str, values: dict[str, Any]) -> bool:
+    """`layout new` takes a layout *name* (written into layouts.search_path) where convert takes
+    paths: a bare name must reach the CLI as written, not as a path in the server's folder."""
+    if (command, dest) != ("layout", "layouts") or values.get("action") != "new":
+        return False
+    return all(Path(v).name == v and Path(v).suffix != ".yaml" for v in values[dest])
 
 
 def run_tool(command: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -171,11 +184,26 @@ def build_server() -> MCPServer:
     def layout(
         action: Annotated[str, _p("layout", "action", ...)],
         layouts: Annotated[list[str], _p("layout", "layouts", ...)],
+        rows: Annotated[Strs, _p("layout", "rows")] = None,
         guidelines: Annotated[Str, _p("layout", "guidelines")] = None,
         overrides: Annotated[Strs, _p("layout", "overrides")] = None,
+        visuals: Annotated[Strs, _p("layout", "visuals")] = None,
         dry_run: Annotated[bool, _p("layout", "dry_run", False)] = False,
     ) -> dict[str, Any]:
         return run_tool("layout", locals())
+
+    @server.tool(name="spec", description=_sub_help("spec"), annotations=_writes(False))
+    def spec(
+        action: Annotated[str, _p("spec", "action", ...)],
+        out: Annotated[str, _p("spec", "out", ...)],
+        layout: Annotated[Str, _p("spec", "layout")] = None,
+        page: Annotated[Str, _p("spec", "page")] = None,
+        guidelines: Annotated[Str, _p("spec", "guidelines")] = None,
+        overrides: Annotated[Strs, _p("spec", "overrides")] = None,
+        visuals: Annotated[Strs, _p("spec", "visuals")] = None,
+        dry_run: Annotated[bool, _p("spec", "dry_run", False)] = False,
+    ) -> dict[str, Any]:
+        return run_tool("spec", locals())
 
     @server.tool(name="describe", description=_sub_help("describe"), annotations=READ_ONLY)
     def describe(

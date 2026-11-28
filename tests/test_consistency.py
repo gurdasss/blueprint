@@ -290,7 +290,8 @@ def test_every_command_that_loads_guidelines_takes_the_same_layer_4_flag():
            for name, p in getattr(action, "choices", {}).items()}
     flags = {name: {o for a in p._actions for o in a.option_strings} for name, p in sub.items()}
     takes_guidelines = {name for name, f in flags.items() if "--guidelines" in f}
-    assert takes_guidelines == {"check", "describe", "apply", "manifest", "theme", "fmt", "layout"}
+    assert takes_guidelines == {"check", "describe", "apply", "manifest", "theme", "fmt", "layout",
+                                "spec"}
     assert {name for name, f in flags.items() if "--set" in f} == takes_guidelines
     assert [name for name, f in flags.items() if "--grid" in f and name not in takes_guidelines] == []
 

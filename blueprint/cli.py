@@ -15,6 +15,7 @@ from blueprint.commands import init as init_cmd
 from blueprint.commands import inspect as inspect_cmd
 from blueprint.commands import layout as layout_cmd
 from blueprint.commands import manifest as manifest_cmd
+from blueprint.commands import spec as spec_cmd
 from blueprint.commands import theme as theme_cmd
 from blueprint.guidelines import GuidelinesError
 from blueprint.layouts import LayoutError
@@ -23,6 +24,7 @@ from blueprint.pbir.registry import RegistryError
 from blueprint.pbir.semantic import ModelError
 from blueprint.pbir.theme import ThemeError
 from blueprint.pbir.writer import WriteError
+from blueprint.scaffold import ROW_SYNTAX, ScaffoldError
 from blueprint.slots import ContractError
 from blueprint.spec import SpecError
 
@@ -123,15 +125,36 @@ def build_parser() -> argparse.ArgumentParser:
                    help="write even when a file's schema major version is unknown")
     p.set_defaults(func=fmt_cmd.run)
 
-    p = sub.add_parser("layout", help="layout files: `convert` rewrites fixed-coordinate layouts as "
-                                      "rows layouts, only where the rows reproduce every region")
+    p = sub.add_parser("layout", help="layout files: `new` writes a rows layout from its rows; "
+                                      "`convert` rewrites fixed-coordinate layouts as rows layouts, "
+                                      "only where the rows reproduce every region")
     p.add_argument("action", choices=layout_cmd.ACTIONS,
-                   help="convert: rewrite canvas+regions layouts as rows that reproduce them exactly")
+                   help="new: write a rows layout from --row values, checked against the guidelines; "
+                        "convert: rewrite canvas+regions layouts as rows that reproduce them exactly")
     p.add_argument("layouts", type=Path, nargs="+",
-                   help="layout YAML file(s), or folders of them; all are checked before any is written")
-    _guideline_flags(p, visuals=False)
-    p.add_argument("--dry-run", action="store_true", help="print the converted files; change nothing")
+                   help="new: the layout's name (written into layouts.search_path) or a .yaml path; "
+                        "convert: layout YAML file(s), or folders of them; all are checked before "
+                        "any is written")
+    p.add_argument("--row", dest="rows", action="append", metavar="ROW",
+                   help=f"new: one row, top to bottom (repeatable): {ROW_SYNTAX}. The visual is "
+                        "the type `bp spec new` suggests there")
+    _guideline_flags(p)
+    p.add_argument("--dry-run", action="store_true", help="print the file(s) it would write; change nothing")
     p.set_defaults(func=layout_cmd.run)
+
+    p = sub.add_parser("spec", help="page specs: `new` writes a skeleton from a layout, one visual "
+                                    "per region with every field left to fill in")
+    p.add_argument("action", choices=spec_cmd.ACTIONS,
+                   help="new: write a page spec skeleton (never overwrites)")
+    p.add_argument("out", type=Path,
+                   help="the page spec file to write, e.g. pages/sales-overview.yaml (its name is "
+                        "the spec id)")
+    p.add_argument("--layout", help="the layout to scaffold from (default: the guidelines' "
+                                    "layouts.default)")
+    p.add_argument("--page", help="the page name (default: from the file name)")
+    _guideline_flags(p)
+    p.add_argument("--dry-run", action="store_true", help="print the skeleton; write nothing")
+    p.set_defaults(func=spec_cmd.run)
 
     p = sub.add_parser("mcp", help="serve every command above as an MCP tool over stdio "
                                    "(needs the optional extra: pip install blueprint-pbi[mcp])")
@@ -161,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except (ReportFormatError, GuidelinesError, WriteError, SpecError, LayoutError, ModelError,
             RegistryError, ThemeError, ContractError, apply_cmd.ApplyError,
-            init_cmd.InitError, describe_cmd.DescribeError) as exc:
+            init_cmd.InitError, describe_cmd.DescribeError, ScaffoldError) as exc:
         print(f"bp: error: {exc}", file=sys.stderr)
         return 2
     except OSError as exc:  # e.g. permission denied, read-only folder, disk full

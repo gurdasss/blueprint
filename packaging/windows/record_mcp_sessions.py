@@ -39,6 +39,9 @@ CALLS = [
     ("init", {"dir": "starter-{mode}"}),  # one folder per session: init never overwrites
     ("describe", {"report": "report", **G, "section": ["model"]}),
     ("layout", {"action": "convert", "layouts": ["guidelines/layouts"], **G, "dry_run": True}),
+    ("layout", {"action": "new", "layouts": ["mcp-{mode}"], **G,
+                "rows": ["header:64", "main:fillx2:line,column"]}),
+    ("spec", {"action": "new", "out": "pages/mcp-{mode}.yaml", "layout": "mcp-{mode}", **G}),
     ("inspect", {"report": "no-such-report"}),
 ]
 
@@ -54,7 +57,9 @@ async def record(mode: str, inputs: Path) -> None:
         async with Client(params, mode=mode) as client:
             await client.list_tools()
             for name, args in CALLS:
-                args = {k: v.replace("{mode}", mode) if isinstance(v, str) else v
+                args = {k: [x.replace("{mode}", mode) for x in v] if isinstance(v, list)
+                        and all(isinstance(x, str) for x in v)
+                        else v.replace("{mode}", mode) if isinstance(v, str) else v
                         for k, v in args.items()}
                 await client.call_tool(name, args)
     print(f"recorded {out.name}: {len(out.read_text().splitlines())} message(s)")

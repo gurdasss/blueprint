@@ -235,5 +235,5 @@ def test_stdio_session_against_bp_mcp():
             r = await client.call_tool("describe", {"guidelines": str(GUIDELINES)})
             return tools, r
     tools, r = asyncio.run(go())
-    assert len(tools) == 9
+    assert len(tools) == 10
     assert sorted(json.loads(r.structured_content["stdout"])["types"]) == CORE_TYPES

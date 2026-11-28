@@ -239,6 +239,9 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
     for key in sorted(set(raw) - _VISUAL_KEYS, key=str):  # YAML keys may be numbers or null
         problems.append(f"{at}.{key}: unknown key (expected: {', '.join(sorted(_VISUAL_KEYS))})")
     vtype = raw.get("type")
+    if vtype is None:  # a skeleton's undecided visual (`bp spec new`)
+        problems.append(f"{at}.type: empty; choose one of {', '.join(sorted(known))}")
+        return None
     if not isinstance(vtype, str) or vtype not in known:
         problems.append(f"{at}.type: {vtype!r} is not a supported visual type "
                         f"(supported: {', '.join(sorted(known))})")
@@ -347,6 +350,11 @@ def _slots(at: str, raw: Any, contract: Contract, problems: list[str]) -> dict[s
         if slot is None:
             allowed = ", ".join(contract.slots) or "none"
             problems.append(f"{where}: {contract.type} has no slot {name!r} (slots: {allowed})")
+            continue
+        if value is None:  # a skeleton's unfilled slot (`bp spec new`)
+            problems.append(f"{where}: empty; fill in a {' or '.join(slot.accepts)} "
+                            "(Table[Column] or [Measure])"
+                            + ("" if slot.required else ", or remove the slot"))
             continue
         values = value if isinstance(value, list) else [value]
         if isinstance(value, list) and not slot.ordered:
