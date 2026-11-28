@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.14.2 (2026-11-28)
 
 - The rules an agent must follow are in the MCP tool descriptions, which every client sends to
   the model, not only in the server instructions, which Copilot doesn't seem to receive: asked to
