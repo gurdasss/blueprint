@@ -6,6 +6,7 @@ on the old file's canvas); anything rows can't reproduce is refused, and then no
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
@@ -47,7 +48,11 @@ def test_every_shipped_layout_round_trips_through_its_fixed_form(name, tmp_path,
     path = tmp_path / f"{name}.yaml"
     path.write_text(fixed_text(layout))
     assert _convert(path) == 0
-    assert path.read_text() == _body((SHIPPED / f"{name}.yaml").read_text())
+    # A row's `visual:` is a scaffold suggestion with no pixels, so the fixed form can't carry it
+    # and convert can't bring it back: compare everything else.
+    shipped = re.sub(r", visual: (\[[^]]*\]|[a-z0-9-]+)", "",
+                     _body((SHIPPED / f"{name}.yaml").read_text()))
+    assert path.read_text() == shipped
     assert "identical at 1280x720" in capsys.readouterr().out
 
 

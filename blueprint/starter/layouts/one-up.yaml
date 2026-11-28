@@ -2,4 +2,4 @@
 name: one-up
 rows:
   - { role: header, height: 64 }
-  - { role: main,   height: fill }
+  - { role: main,   height: fill, visual: table }

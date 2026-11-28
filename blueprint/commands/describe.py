@@ -168,7 +168,8 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
                      "notes": list(layout.notes),
                      "canvas": [layout.width, layout.height], "roles": roles,
                      "regions": [{"key": r.key, "role": r.role, "x": r.rect.x, "y": r.rect.y,
-                                  "w": r.rect.width, "h": r.rect.height} for r in layout.regions]}
+                                  "w": r.rect.width, "h": r.rect.height,
+                                  "visual": r.visual} for r in layout.regions]}
     return out
 
 
@@ -315,6 +316,9 @@ def _text_layouts(lays: dict[str, Any]) -> list[str]:
         w, h = lay["canvas"]
         form = "" if lay["form"] == "rows" else f" [{lay['form']}]"
         lines.append(f"  {name}{flag}: {w}x{h}; {roles}{form}")
+        suggested = [f"{r['key']} {r['visual']}" for r in lay["regions"] if r["visual"]]
+        if suggested:
+            lines.append(f"    suggests (for `bp spec new`): {', '.join(suggested)}")
         lines += [f"    unusable with these guidelines: {p}" for p in lay["problems"]]
         lines += [f"    note: {n}" for n in lay["notes"]]
     lines.append("")

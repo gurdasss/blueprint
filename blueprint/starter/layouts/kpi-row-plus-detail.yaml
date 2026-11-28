@@ -4,4 +4,4 @@ name: kpi-row-plus-detail
 rows:
   - { role: header,  height: 64 }
   - { role: kpi-row, height: 160, columns: 4 }
-  - { role: main,    height: fill }
+  - { role: main,    height: fill, visual: table }

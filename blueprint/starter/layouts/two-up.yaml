@@ -3,4 +3,4 @@
 name: two-up
 rows:
   - { role: header, height: 64 }
-  - { role: main,   height: fill, columns: 2 }
+  - { role: main,   height: fill, columns: 2, visual: [line, column] }

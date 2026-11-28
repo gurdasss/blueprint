@@ -5,4 +5,4 @@ name: standard-4-up
 rows:
   - { role: header,  height: 64 }
   - { role: kpi-row, height: 160 }
-  - { role: main,    height: fill, columns: 2 }
+  - { role: main,    height: fill, columns: 2, visual: [line, column] }

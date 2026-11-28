@@ -2,5 +2,5 @@
 name: grid-2x3
 rows:
   - { role: header, height: 64 }
-  - { role: main,   height: fill, columns: 3 }
-  - { role: main,   height: fill, columns: 3 }
+  - { role: main,   height: fill, columns: 3, visual: [line, column, bar] }
+  - { role: main,   height: fill, columns: 3, visual: [donut, stacked-column, table] }

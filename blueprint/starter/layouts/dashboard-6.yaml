@@ -5,4 +5,4 @@ name: dashboard-6
 rows:
   - { role: header,  height: 64 }
   - { role: kpi-row, height: 160, columns: 3 }
-  - { role: main,    height: fill, columns: 3 }
+  - { role: main,    height: fill, columns: 3, visual: [line, column, table] }

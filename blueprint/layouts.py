@@ -6,7 +6,10 @@ A layout is ``<search path>/<name>.yaml``, written as rows:
     rows:
       - { role: header,  height: 64 }
       - { role: kpi-row, height: 160, columns: 3 }
-      - { role: main,    height: fill, columns: 3 }
+      - { role: main,    height: fill, columns: 3, visual: [line, column, table] }
+
+A row's optional ``visual:`` (one type, or one per column) is the type ``bp spec new`` writes in
+the row's regions when it scaffolds a page; placement never reads it (:attr:`Region.visual`).
 
 A layout says only its structure; the guidelines give it pixels (:func:`resolve`): the canvas
 from ``canvas``, and the margin, gaps and grid from ``spacing``. Change the canvas or the
@@ -39,7 +42,7 @@ other regions into it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -60,6 +63,9 @@ class Region:
     role: str
     rect: Rect
     key: str = ""  # "<role>#<n>": the n-th region of that role, in declaration order
+    # The visual type the layout suggests here (a row's ``visual:``). Only `bp spec new` reads
+    # it, to seed a page skeleton; placement never does, so a spec may put any visual here.
+    visual: str | None = None
 
 
 @dataclass(frozen=True)
@@ -133,7 +139,7 @@ def _num(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-ROW_KEYS = ("role", "height", "columns")
+ROW_KEYS = ("role", "height", "columns", "visual")
 FILL = "fill"
 
 
@@ -142,6 +148,21 @@ class Row:
     role: str
     height: int | None  # None: fill
     columns: int
+    # Suggested visual type per column (``visual:``, one name for every column or a list of one
+    # per column): a default for `bp spec new`, never a constraint on what a spec places here.
+    visual: tuple[str, ...] = ()
+
+
+def _row_visual(raw: Any, columns: int) -> tuple[str, ...] | None:
+    """``visual:`` as one type per column, or None if it isn't one name or a list of
+    ``columns`` names. Whether each name is a known type is the scaffold's check: custom
+    contracts aren't known here."""
+    if raw is None:
+        return ()
+    names = raw if isinstance(raw, list) else [raw] * columns
+    if len(names) != columns or not all(isinstance(n, str) and n for n in names):
+        return None
+    return tuple(names)
 
 
 def parse(data: Any, source: str = "<layout>", expected_name: str | None = None,
@@ -199,7 +220,7 @@ def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
     for i, r in enumerate(raw_rows):
         at = f"rows[{i}]"
         if not isinstance(r, dict) or not isinstance(r.get("role"), str) or not r["role"]:
-            problems.append(f"{at}: needs a role, a height and optionally columns")
+            problems.append(f"{at}: needs a role, a height and optionally columns and visual")
             continue
         unknown = sorted(set(r) - set(ROW_KEYS), key=str)
         if unknown:
@@ -215,7 +236,12 @@ def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
         if not (isinstance(columns, int) and not isinstance(columns, bool) and columns > 0):
             problems.append(f"{at} ({r['role']}): columns must be an integer > 0")
             continue
-        rows.append(Row(r["role"], None if height == FILL else height, columns))
+        visual = _row_visual(r.get("visual"), columns)
+        if visual is None:
+            problems.append(f"{at} ({r['role']}): visual must be one visual type, or a list of "
+                            f"{columns} (one per column)")
+            continue
+        rows.append(Row(r["role"], None if height == FILL else height, columns, visual))
     if problems:
         raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
     if frame is None:
@@ -269,8 +295,7 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
     if off:
         notes.append(f"layout {name!r}: fixed row heights rounded up to the {grid}px grid "
                      f"({', '.join(off)})")
-    rows = tuple(r if r.height is None else Row(r.role, _up(r.height, grid), r.columns)
-                 for r in rows)
+    rows = tuple(r if r.height is None else replace(r, height=_up(r.height, grid)) for r in rows)
     fixed = sum(r.height for r in rows if r.height is not None)
     fills = sum(r.height is None for r in rows)
     room = bottom - start - fixed - gap * (len(rows) - 1)
@@ -293,7 +318,8 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
         for c in range(row.columns):
             per_role[row.role] = per_role.get(row.role, 0) + 1
             rect = Rect(start + c * (width + col_gap), y, width, height)
-            regions.append(Region(row.role, rect, f"{row.role}#{per_role[row.role]}"))
+            regions.append(Region(row.role, rect, f"{row.role}#{per_role[row.role]}",
+                                  row.visual[c] if row.visual else None))
         y += height + gap
     if w - right != frame.margin:
         notes.append(f"layout {name!r}: the right margin is {w - right}px, not {frame.margin}px: "
@@ -480,5 +506,11 @@ def rows_text(name: str, rows: tuple[Row, ...], comments: str = "") -> str:
     for r in rows:
         height = FILL if r.height is None else str(r.height)
         cols = f", columns: {r.columns}" if r.columns != 1 else ""
-        lines.append(f"  - {{ role: {r.role + ',':<{width}} height: {height}{cols} }}")
+        if not r.visual:
+            visual = ""
+        elif len(set(r.visual)) == 1:
+            visual = f", visual: {r.visual[0]}"
+        else:
+            visual = f", visual: [{', '.join(r.visual)}]"
+        lines.append(f"  - {{ role: {r.role + ',':<{width}} height: {height}{cols}{visual} }}")
     return comments + "\n".join(lines) + "\n"
