@@ -18,7 +18,13 @@ to the same pixels, and the golden output, the demo and every probe replay are b
   (1366x768) puts the leftover pixels in the right and bottom margins, and `apply` notes it.
   Guidelines with no canvas, or rows that don't fit, are refused with the numbers.
 - Every shipped layout, the starter set and `template/layout.template.yaml` are rows layouts.
-  Each is tested at 1280x720, 1920x1080, 960x720, 1366x768, a 10px grid, zero spacing and more.
+  Each is unit-tested at 1280x720, 1920x1080, 960x720, 1366x768, a 10px grid, zero spacing and
+  more. Desktop has only seen them at 1280x720: acceptance on other canvases is probe 52, not
+  yet run.
+- **Breaking**: guidelines with no `canvas:` used to work with the shipped layouts, because the
+  layout carried its own size. A rows layout takes its size from the guidelines, so `bp apply`
+  now refuses and asks for `canvas.width` and `canvas.height`. The starter and example
+  guidelines set both.
 - **Deprecated**: a layout with `canvas:` and `regions:` of `x, y, w, h`. It still loads, and
   `bp apply` warns each time it uses one.
 - `bp describe` gives each layout's `form` and `notes`, and its regions in pixels for the

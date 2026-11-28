@@ -557,8 +557,9 @@ else → `main`), or of the role its spec names:
 ```
 
 Running out of regions is an error, not a reflow. Shipped with the example guidelines
-(`guidelines/layouts/`), each tested against a range of canvases and spacings (1280×720,
-1920×1080, 960×720, 1366×768, a 10px grid and others):
+(`guidelines/layouts/`), each unit-tested against a range of canvases and spacings (1280×720,
+1920×1080, 960×720, 1366×768, a 10px grid and others). Desktop has drawn them at 1280×720; probe
+52, for the other canvases, hasn't run yet:
 
 | Layout | Regions |
 |---|---|
