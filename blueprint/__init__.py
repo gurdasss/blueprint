@@ -1,3 +1,3 @@
 """Blueprint: declarative, deterministic Power BI report layouts."""
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"

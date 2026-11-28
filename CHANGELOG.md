@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.14.0 (2026-11-28)
 
 **Breaking: four verbs.** `bp` is now `describe` (read), `new` (scaffold), `apply` (write) and
 `check` (verify), plus `bp mcp`, and the MCP server has those four tools instead of ten. One
