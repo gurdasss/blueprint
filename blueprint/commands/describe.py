@@ -59,6 +59,10 @@ SPEC_SYNTAX = {
         "[Measure]": "a measure; its table is found in the model",
         "Table[Hierarchy]": "a hierarchy built in the model; binds all its levels in order",
     },
+    "types_section": "each type's slots say `accepts` (field kinds). `required: true`, `list: true` "
+                     "(a list of fields is allowed) and `list_excludes` (a list only without these "
+                     "slots) appear only when they apply: left out, a slot is optional, takes one "
+                     "field and excludes nothing",
     "slot_keys": {
         "field": "required; the field reference, exactly as in the short form",
         "aggregate": "optional; summarise a column in this visual: "
@@ -116,7 +120,9 @@ def run(args: argparse.Namespace) -> int:
     rules = guidelines.load(args.guidelines, report.root if report else None, guidelines.overrides_from(getattr(args, "overrides", None)),
                             visuals=getattr(args, "visuals", None) or ())
     data = {k: v for k, v in describe(rules, report).items() if k in wanted}
-    print(json.dumps(data, indent=2, ensure_ascii=False) if args.json else to_text(data))
+    # Compact: --json is read by programs and agents, and indentation was half of its size.
+    print(json.dumps(data, ensure_ascii=False, separators=(",", ":")) if args.json
+          else to_text(data))
     return 0
 
 
@@ -154,18 +160,31 @@ def _types(visual_dirs: tuple[Path, ...] = ()) -> dict[str, Any]:
         out[name] = {
             "visual_type": c.visual_type,
             "region": c.region,
-            "slots": {s.name: {"accepts": list(s.accepts), "required": s.required, "list": s.ordered,
-                               "list_excludes": list(s.list_excludes)}
-                      for s in c.slots.values()},
+            "slots": {s.name: _slot(s) for s in c.slots.values()},
             "options": {o.name: list(o.values) for o in c.options.values()},
         }
     return out
 
 
+def _slot(s) -> dict[str, Any]:
+    """Defaults left out, as SPEC_SYNTAX["types_section"] says: false and empty are most slots."""
+    out: dict[str, Any] = {"accepts": list(s.accepts)}
+    if s.required:
+        out["required"] = True
+    if s.ordered:
+        out["list"] = True
+    if s.list_excludes:
+        out["list_excludes"] = list(s.list_excludes)
+    return out
+
+
 def _layouts(rules: Guidelines) -> dict[str, Any]:
+    """What choosing a layout takes: its roles and how many regions each has, and the types it
+    suggests for `bp spec new`. No pixels: a rows layout's come from the guidelines, `apply` places
+    the visuals, and the rectangles were most of this section's size."""
     out: dict[str, Any] = {}
     for name in layouts.available(rules.layouts.search_path):
-        entry: dict[str, Any] = {"default": name == rules.layouts.default}
+        entry: dict[str, Any] = {"default": True} if name == rules.layouts.default else {}
         try:
             layout = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
         except layouts.LayoutError as exc:
@@ -176,13 +195,17 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
         roles: dict[str, int] = {}
         for r in layout.regions:
             roles[r.role] = roles.get(r.role, 0) + 1
-        out[name] = {**entry, "usable": not problems, "problems": problems,
-                     "form": "rows" if layout.rows else "fixed (deprecated)",
-                     "notes": list(layout.notes),
-                     "canvas": [layout.width, layout.height], "roles": roles,
-                     "regions": [{"key": r.key, "role": r.role, "x": r.rect.x, "y": r.rect.y,
-                                  "w": r.rect.width, "h": r.rect.height,
-                                  "visual": r.visual} for r in layout.regions]}
+        entry["roles"] = roles
+        suggests = {r.key: r.visual for r in layout.regions if r.visual}
+        if suggests:
+            entry["suggests"] = suggests
+        if problems:
+            entry.update(usable=False, problems=problems)
+        if layout.notes:
+            entry["notes"] = list(layout.notes)
+        if not layout.rows:
+            entry.update(form="fixed (deprecated)", canvas=[layout.width, layout.height])
+        out[name] = entry
     return out
 
 
@@ -306,9 +329,10 @@ def _text_spec(s: dict[str, Any]) -> list[str]:
 def _text_types(types: dict[str, Any]) -> list[str]:
     lines = ["Visual types (type -> default region; slots: accepted kinds, * required, [] list allowed)"]
     for name, t in types.items():
-        slots = ", ".join(f"{n}{'*' if sl['required'] else ''}{'[]' if sl['list'] else ''}: "
+        slots = ", ".join(f"{n}{'*' if sl.get('required') else ''}{'[]' if sl.get('list') else ''}: "
                           f"{'|'.join(sl['accepts'])}"
-                          + (f" (a list only without {'/'.join(sl['list_excludes'])})" if sl["list_excludes"] else "")
+                          + (f" (a list only without {'/'.join(sl['list_excludes'])})"
+                             if sl.get("list_excludes") else "")
                           for n, sl in t["slots"].items())
         options = "; options " + ", ".join(f"{n}: {'|'.join(v)}" for n, v in t["options"].items()) \
             if t["options"] else ""
@@ -323,19 +347,19 @@ def _text_layouts(lays: dict[str, Any]) -> list[str]:
     if not lays:
         lines.append("  (none: layouts.search_path is empty; `bp init` writes a starter set)")
     for name, lay in lays.items():
-        flag = " (default)" if lay["default"] else ""
-        if "canvas" not in lay:
+        flag = " (default)" if lay.get("default") else ""
+        if "roles" not in lay:
             lines.append(f"  {name}{flag}: unusable: {lay['problems'][0]}")
             continue
         roles = ", ".join(f"{n} {r}" for r, n in lay["roles"].items())
-        w, h = lay["canvas"]
-        form = "" if lay["form"] == "rows" else f" [{lay['form']}]"
-        lines.append(f"  {name}{flag}: {w}x{h}; {roles}{form}")
-        suggested = [f"{r['key']} {r['visual']}" for r in lay["regions"] if r["visual"]]
-        if suggested:
-            lines.append(f"    suggests (for `bp spec new`): {', '.join(suggested)}")
-        lines += [f"    unusable with these guidelines: {p}" for p in lay["problems"]]
-        lines += [f"    note: {n}" for n in lay["notes"]]
+        size = "{}x{}; ".format(*lay["canvas"]) if "canvas" in lay else ""
+        form = f" [{lay['form']}]" if "form" in lay else ""
+        lines.append(f"  {name}{flag}: {size}{roles}{form}")
+        if lay.get("suggests"):
+            lines.append(f"    suggests (for `bp spec new`): "
+                         f"{', '.join(f'{k} {v}' for k, v in lay['suggests'].items())}")
+        lines += [f"    unusable with these guidelines: {p}" for p in lay.get("problems", [])]
+        lines += [f"    note: {n}" for n in lay.get("notes", [])]
     lines.append("")
     return lines
 

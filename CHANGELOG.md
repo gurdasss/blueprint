@@ -21,6 +21,11 @@ Blueprint's to do. What `apply` writes is unchanged.
   `bp apply --resize-pages`. Rule ids, severities and exit codes are unchanged.
 - "bp fmt fixes this", and `fmt`'s help, say that it snaps every visual on every page,
   hand-placed ones included.
+- `describe --json` is a third of its size: asking for every section of the eval report went
+  from 26,848 to 10,855 bytes. The JSON is compact (no indentation); a `types` slot leaves out
+  `required`, `list` and `list_excludes` when they are false or empty (the `spec` section's
+  `types_section` says so); a layout is its `roles` and the types it `suggests`, without the
+  pixel rectangle of every region. The model section is unchanged: its keys are always present.
 - The MCP server's instructions say the tools are the whole interface (don't read or edit the
   `.Report` and `.SemanticModel` folders) and to run `fmt` only when the user asks.
 

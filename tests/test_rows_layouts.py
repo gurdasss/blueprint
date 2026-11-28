@@ -204,14 +204,17 @@ def test_the_starter_guidelines_resolve_every_starter_layout(tmp_path: Path):
         assert layouts.load(p.stem, g.layouts.search_path, Frame.of(g)).notes == ()
 
 
-def test_describe_gives_an_agent_the_resolved_pixels_and_the_notes(capsys):
+def test_describe_gives_an_agent_the_notes_and_the_layout_resolves_to_the_canvas(capsys):
+    """describe leaves the pixels out (apply places the visuals); its notes say what differs."""
     import json
     capsys.readouterr()
     assert main(["describe", "--guidelines", str(GUIDE), "--json", "--section", "layouts",
                  "--set", "canvas.width=1366", "--set", "canvas.height=768"]) == 0
     lay = json.loads(capsys.readouterr().out)["layouts"]["dashboard-6"]
-    assert lay["form"] == "rows" and lay["usable"] and lay["canvas"] == [1366, 768]
-    assert max(r["x"] + r["w"] for r in lay["regions"]) == 1344
+    assert "form" not in lay and "usable" not in lay and "regions" not in lay  # a usable rows layout
     note = ("layout 'dashboard-6': the right margin is 22px, not 16px: 1366 - 2x16 isn't a "
             "multiple of the 8px grid")
     assert lay["notes"] == [note]
+    g = guidelines.load(GUIDE, overrides={"canvas": {"width": 1366, "height": 768}})
+    resolved = layouts.load("dashboard-6", g.layouts.search_path, Frame.of(g))
+    assert max(r.rect.right for r in resolved.regions) == 1344

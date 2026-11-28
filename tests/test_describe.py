@@ -23,17 +23,19 @@ def test_types_layouts_and_limits_without_a_report(capsys):
     d = _describe(capsys)
     # describe shows what a spec may use: the core, plus any contracts of the client's own
     assert sorted(d["types"]) == sorted(CORE_TYPES)  # the core, whatever it holds today
+    # Defaults are left out (SPEC_SYNTAX["types_section"] says so): optional, one field.
     assert d["types"]["kpi"] == {"visual_type": "kpi", "region": "kpi-row", "options": {}, "slots": {
-        "value": {"accepts": ["measure"], "required": True, "list": False, "list_excludes": []},
-        "trend": {"accepts": ["column"], "required": True, "list": False, "list_excludes": []},
-        "target": {"accepts": ["measure"], "required": False, "list": False, "list_excludes": []}}}
+        "value": {"accepts": ["measure"], "required": True},
+        "trend": {"accepts": ["column"], "required": True},
+        "target": {"accepts": ["measure"]}}}
+    assert "left out, a slot is optional, takes one field" in d["spec"]["types_section"]
     # A combination apply refuses is visible up front (several measures with a Legend, probe 28)
     assert d["types"]["line"]["slots"]["value"]["list_excludes"] == ["legend"]
     assert list(d["layouts"]) == ["dashboard-6", "grid-2x3", "kpi-row-plus-detail", "one-up", "standard-4-up", "two-up"]
-    std = d["layouts"]["standard-4-up"]
-    assert (std["default"], std["usable"], std["roles"]) == (True, True, {"header": 1, "kpi-row": 1, "main": 2})
-    assert std["regions"][2] == {"key": "main#1", "role": "main", "x": 16, "y": 272, "w": 616, "h": 432,
-                              "visual": "line"}
+    # What choosing a layout takes, as the text form shows it; no pixels (they were most of it).
+    assert d["layouts"]["standard-4-up"] == {
+        "default": True, "roles": {"header": 1, "kpi-row": 1, "main": 2},
+        "suggests": {"main#1": "line", "main#2": "column"}}
     assert d["guidelines"]["canvas"] == {"width": 1280, "height": 720}
     assert d["guidelines"]["spacing"] == {"grid": 8, "margin": 16, "gutter": 16}
     assert d["guidelines"]["max_visuals"] == 6
@@ -112,7 +114,7 @@ def test_text_output(capsys, tmp_path: Path):
     assert main(["describe", "--report", str(tmp_path / "proj"), "--guidelines", str(GUIDE),
                  "--visuals", str(mine)]) == 0
     assert "  gauge              region main     value*: measure" in capsys.readouterr().out
-    assert "  standard-4-up (default): 1280x720; 1 header, 1 kpi-row, 2 main" in out
+    assert "  standard-4-up (default): 1 header, 1 kpi-row, 2 main" in out
     assert "    measures: [Total Amount]" in out
     assert "  Overview  (1920x1080; not built by a spec)" in out
 
@@ -172,3 +174,10 @@ def test_section_keeps_only_the_named_parts(capsys, tmp_path: Path):
 def test_a_report_section_without_a_report_is_a_clear_error(capsys):
     assert main(["describe", "--guidelines", str(GUIDE), "--section", "model"]) == 2
     assert "--section model needs --report" in capsys.readouterr().err
+
+
+def test_json_is_compact(capsys):
+    """Indentation was half of describe's JSON, which agents read on every task."""
+    assert main(["describe", "--guidelines", str(GUIDE), "--json", "--section", "guidelines"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith('{"guidelines":{"name":') and "\n" not in out.rstrip("\n")
