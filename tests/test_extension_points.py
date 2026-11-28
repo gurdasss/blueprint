@@ -24,6 +24,7 @@ from blueprint import guidelines, layouts, spec
 from blueprint.cli import main
 from blueprint.guidelines import GuidelinesError
 from blueprint.model import Rect
+from tests.builders import layout_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
@@ -150,20 +151,11 @@ def test_a_value_the_contract_does_not_declare_is_still_refused(tmp_path: Path):
 # --- section 5: layout regions, and the rows engine ---------------------------------------
 
 def test_a_grid_that_does_not_divide_the_margin_starts_at_the_next_grid_line():
-    """A grid of 10 with a margin of 16 is fine as long as the regions start at 20, and flush to
-    the margin (16) is off the grid. The rows engine starts at 20 for that reason. All three
-    checked, because the rule is only interesting if flush-to-margin really does fail."""
-    def one(x: int, y: int, w: int, h: int) -> layouts.Layout:
-        return layouts.Layout("x", 1280, 720, (layouts.Region("main", Rect(x, y, w, h), "main#1"),))
-
-    at_20 = one(20, 20, 1240, 680)
-    assert layouts.conflicts(at_20, grid=10, margin=16, gutter=16) == []
-
-    flush = one(16, 16, 1248, 688)
-    assert layouts.conflicts(flush, grid=10, margin=16, gutter=16), "flush to a 16px margin on a grid of 10 should be off-grid"
-
+    """A grid of 10 with a margin of 16: flush to the margin (16) would be off the grid, so the
+    rows engine starts at the next grid line, 20, and the region passes the guidelines."""
     rows = layouts.resolve("x", (layouts.Row("main", None, 1),), layouts.Frame(1280, 720, 10, 16, 16))
-    assert rows.regions[0].rect == at_20.regions[0].rect
+    assert rows.regions[0].rect == Rect(20, 20, 1240, 680)
+    assert layout_problems(rows, grid=10, margin=16, gutter=16) == []
 
 
 # (columns, width, gap) at 1280 wide, margin and gutter 16, grid 8: the column rule the rows engine

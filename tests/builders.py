@@ -79,3 +79,33 @@ def snap_args(report) -> list[str]:
     from blueprint.pbir.reader import read_report
 
     return [a for p in read_report(Path(report)).pages for a in ("--snap", p.name)]
+
+
+def layout_problems(layout, grid: int, margin: int, gutter: int = 0) -> list[str]:
+    """Ways ``layout`` breaks the guidelines it's used with: a region off the grid or inside the
+    margin (`bp apply` and `bp apply --snap` would undo each other), or regions closer than the
+    gutter (`bp check` would flag the page `apply` built). The rows rules (`layouts.resolve`) can't
+    produce one, so this is the test-side proof of that, not a production check."""
+    from blueprint.grid import EPS, off_grid_edges  # local: grid imports model only, no cycle
+    from blueprint.validate import gutter_gap
+
+    problems = []
+    for r in layout.regions:
+        off = off_grid_edges(r.rect, grid, layout.width, layout.height)
+        if off:
+            problems.append(f"region {r.key} is off the {grid}px grid ("
+                            + ", ".join(f"{k}={v:g}" for k, v in off.items()) + ")")
+        if margin:
+            near = [k for k, d in (("left", r.rect.x), ("top", r.rect.y),
+                                   ("right", layout.width - r.rect.right),
+                                   ("bottom", layout.height - r.rect.bottom)) if d < margin]
+            if near:
+                problems.append(f"region {r.key} is inside the {margin}px margin ({', '.join(near)})")
+    if gutter:
+        for i, a in enumerate(layout.regions):
+            for b in layout.regions[i + 1:]:
+                gap = gutter_gap(a.rect, b.rect)
+                if gap is not None and gap < gutter - EPS:
+                    problems.append(f"regions {a.key} and {b.key} are {gap:g}px apart, "
+                                    f"less than the {gutter}px gutter")
+    return problems

@@ -216,8 +216,6 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
         except layouts.LayoutError as exc:
             out[name] = {**entry, "usable": False, "problems": [str(exc)]}
             continue
-        problems = layouts.conflicts(layout, rules.spacing.grid, rules.spacing.margin,
-                                     rules.spacing.gutter)
         roles: dict[str, int] = {}
         for r in layout.regions:
             roles[r.role] = roles.get(r.role, 0) + 1
@@ -225,8 +223,6 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
         suggests = {r.key: r.visual for r in layout.regions if r.visual}
         if suggests:
             entry["suggests"] = suggests
-        if problems:
-            entry.update(usable=False, problems=problems)
         if layout.notes:
             entry["notes"] = list(layout.notes)
         out[name] = entry
@@ -382,7 +378,6 @@ def _text_layouts(lays: dict[str, Any]) -> list[str]:
         if lay.get("suggests"):
             lines.append(f"    suggests (for `bp new spec`): "
                          f"{', '.join(f'{k} {v}' for k, v in lay['suggests'].items())}")
-        lines += [f"    unusable with these guidelines: {p}" for p in lay.get("problems", [])]
         lines += [f"    note: {n}" for n in lay.get("notes", [])]
     lines.append("")
     return lines

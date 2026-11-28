@@ -20,6 +20,7 @@ from blueprint.cli import main
 from blueprint.layouts import Frame, LayoutError, Row
 from blueprint.pbir.reader import read_report
 from blueprint.validate import check_report
+from tests.builders import layout_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 LAYOUTS = ROOT / "guidelines" / "layouts"
@@ -27,7 +28,7 @@ SHIPPED = sorted(p.stem for p in LAYOUTS.glob("*.yaml"))
 GUIDE = ROOT / "guidelines" / "example.yaml"
 
 # Canvases and spacings a client might move to. Each shipped layout must resolve under every
-# one of them to regions the guidelines accept (`conflicts`) with no cramped KPI row.
+# one of them to regions the guidelines accept (`builders.layout_problems`) with no cramped KPI row.
 FRAMES = [
     Frame(1280, 720, 8, 16, 16),    # the example guidelines
     Frame(1920, 1080, 8, 16, 16),   # Desktop's default page
@@ -49,7 +50,7 @@ def _load(name: str, frame: Frame) -> layouts.Layout:
 def test_every_shipped_layout_fits_every_frame(name, frame):
     layout = _load(name, frame)
     assert (layout.width, layout.height) == (frame.width, frame.height)
-    assert layouts.conflicts(layout, frame.grid, frame.margin, frame.gutter) == []
+    assert layout_problems(layout, frame.grid, frame.margin, frame.gutter) == []
     assert layouts.cramped(layout) == []
     for r in layout.regions:  # inside the canvas, nothing collapsed
         assert r.rect.width >= frame.grid and r.rect.height >= frame.grid

@@ -232,9 +232,6 @@ def _gap_warnings(page_spec: spec.PageSpec, layout: layouts.Layout,
             continue
         try:
             other = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
-            if layouts.conflicts(other, rules.spacing.grid, rules.spacing.margin,
-                                 rules.spacing.gutter):
-                continue
             if not layouts.unused(other, layouts.place(page_spec, other, rules.visuals)):
                 fits.append(name)
         except layouts.LayoutError:
@@ -262,12 +259,6 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     if not layout_name:
         raise ApplyError(f"{page_spec.source}: no layout (set `layout:` or layouts.default in guidelines)")
     layout = layouts.load(layout_name, rules.layouts.search_path, layouts.Frame.of(rules))
-    clash = layouts.conflicts(layout, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter)
-    if clash:
-        raise ApplyError(f"layout {layout.name!r} doesn't fit the guidelines: bp apply and bp apply --snap "
-                         "would keep moving its visuals back and forth, or bp check would flag "
-                         "the page it builds. Fix the layout:\n  "
-                         + "\n  ".join(clash))
     placements = layouts.place(page_spec, layout, rules.visuals)
     bindings, sorts = _resolve(placements, report, rules.visuals, rules.palette)
     known = contracts(rules.visuals)

@@ -298,43 +298,14 @@ KPI_ROW_ROLE = "kpi-row"
 def cramped(layout: Layout) -> list[str]:
     """Regions too small for what their role holds — a warning for the layout's author.
 
-    Unlike :func:`conflicts`, nothing here refuses the layout: the guidelines say nothing about
-    region heights, and a report Desktop has already saved may use a shorter row.
+    Nothing here refuses the layout: the guidelines say nothing about region heights, and a report
+    Desktop has already saved may use a shorter row.
     """
     return [f"region {r.key} is {r.rect.height:g}px high, under {KPI_ROW_MIN_HEIGHT}px: Desktop "
             "clips a KPI visual's goal line and a titled card's label at that height (measured), "
             f"so a {KPI_ROW_ROLE} region wants {KPI_ROW_MIN_HEIGHT}px or more"
             for r in layout.regions
             if r.role == KPI_ROW_ROLE and r.rect.height < KPI_ROW_MIN_HEIGHT]
-
-
-def conflicts(layout: Layout, grid: int, margin: int, gutter: int = 0) -> list[str]:
-    """Ways ``layout`` breaks the guidelines it's used with. A region off the grid or inside the
-    margin would make `bp apply` and `bp apply --snap` undo each other forever (behaviour audit); regions
-    closer than the gutter would build pages `bp check` flags."""
-    from blueprint.grid import EPS, off_grid_edges  # local: grid imports model only, no cycle
-    from blueprint.validate import gutter_gap
-
-    problems = []
-    for r in layout.regions:
-        off = off_grid_edges(r.rect, grid, layout.width, layout.height)
-        if off:
-            problems.append(f"region {r.key} is off the {grid}px grid ("
-                            + ", ".join(f"{k}={v:g}" for k, v in off.items()) + ")")
-        if margin:
-            near = [k for k, d in (("left", r.rect.x), ("top", r.rect.y),
-                                   ("right", layout.width - r.rect.right),
-                                   ("bottom", layout.height - r.rect.bottom)) if d < margin]
-            if near:
-                problems.append(f"region {r.key} is inside the {margin}px margin ({', '.join(near)})")
-    if gutter:
-        for i, a in enumerate(layout.regions):
-            for b in layout.regions[i + 1:]:
-                gap = gutter_gap(a.rect, b.rect)
-                if gap is not None and gap < gutter - EPS:
-                    problems.append(f"regions {a.key} and {b.key} are {gap:g}px apart, "
-                                    f"less than the {gutter}px gutter")
-    return problems
 
 
 def place(spec: PageSpec, layout: Layout, visual_dirs: tuple[Path, ...] = ()) -> list[Placement]:

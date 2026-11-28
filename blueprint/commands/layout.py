@@ -63,11 +63,6 @@ def run_new(args: argparse.Namespace) -> int:
                                          "give it pixels.\n")
     layout = layouts.parse(yaml.safe_load(text), str(path), expected_name=name,
                            frame=layouts.Frame.of(rules))
-    problems = layouts.conflicts(layout, rules.spacing.grid, rules.spacing.margin,
-                                 rules.spacing.gutter)
-    if problems:
-        raise layouts.LayoutError(f"layout {name!r} breaks the guidelines; nothing was written:\n  "
-                                  + "\n  ".join(problems))
     print(text, end="")
     print(f"\nRegions at {layout.width}x{layout.height}:")
     for r in layout.regions:

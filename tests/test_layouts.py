@@ -6,7 +6,7 @@ import yaml
 from blueprint import guidelines, layouts, spec
 from blueprint.layouts import LayoutError
 from blueprint.model import Rect
-from tests.builders import snap_args
+from tests.builders import layout_problems, snap_args
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -68,7 +68,7 @@ def test_shipped_layouts_fit_the_example_guidelines(name):
     g = guidelines.load(ROOT / "guidelines" / "example.yaml")
     layout = layouts.load(name, g.layouts.search_path, layouts.Frame.of(g))
     assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height)
-    assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
+    assert layout_problems(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
     assert sum(r.role == "header" for r in layout.regions) == 1
 
 
@@ -79,7 +79,7 @@ def test_the_shipped_template_layout_fits_the_template_guidelines():
     data = yaml.safe_load((ROOT / "template" / "layout.template.yaml").read_text())
     layout = layouts.parse(data, "layout.template.yaml", "standard-dashboard", layouts.Frame.of(g))
     assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height)
-    assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
+    assert layout_problems(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
     assert [r.key for r in layout.regions] == [
         "header#1", "kpi-row#1", "kpi-row#2", "main#1", "main#2"]
 
@@ -117,11 +117,10 @@ def test_no_shipped_layout_has_a_cramped_kpi_row(name):
 def test_a_short_kpi_row_warns_but_is_not_refused():
     """Probes 9, 14, 17 and 19 built standard-4-up with a 120px KPI row and Desktop saved those
     reports, so tests/pinned-layouts/ re-applies them. A refusal would break that replay, and
-    the guidelines say nothing about region heights — so this is a warning, and `conflicts()`
-    (which `bp apply` turns into an error) stays silent about it."""
+    the guidelines say nothing about region heights — so this is a warning, not a refusal."""
     pinned = layouts.load("standard-4-up", (ROOT / "tests" / "pinned-layouts",), FRAME)
     assert [r.rect.height for r in pinned.regions if r.role == "kpi-row"] == [120]
-    assert layouts.conflicts(pinned, 8, 16, 16) == []
+    assert layout_problems(pinned, 8, 16, 16) == []
     assert layouts.cramped(pinned) == [
         ("region kpi-row#1 is 120px high, under 160px: Desktop clips a KPI visual's goal line and "
          "a titled card's label at that height (measured), so a kpi-row region wants 160px or more")]
@@ -152,7 +151,7 @@ def test_copying_the_layout_template_the_way_the_readme_says_works(tmp_path):
     assert g.layouts.search_path == (tmp_path / "layouts",), "search_path anchors to its own file"
     assert g.layouts.default == "standard-dashboard"
     layout = layouts.load(g.layouts.default, g.layouts.search_path, layouts.Frame.of(g))
-    assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
+    assert layout_problems(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == []
 
     # Under its own name it is not found, which is the error the README warns about.
     (tmp_path / "layouts" / "standard-dashboard.yaml").rename(
@@ -166,15 +165,6 @@ def test_copying_the_layout_template_the_way_the_readme_says_works(tmp_path):
 
 def test_shipped_layouts():
     assert SHIPPED == ["dashboard-6", "grid-2x3", "kpi-row-plus-detail", "one-up", "standard-4-up", "two-up"]
-
-
-def test_conflicts_include_the_gutter():
-    assert layouts.conflicts(_layout(*TWO), 8, 16, 16) == []  # 16px apart
-    assert layouts.conflicts(_layout(*TWO), 8, 16, 24) == [
-        "regions header#1 and main#1 are 16px apart, less than the 24px gutter",
-        "regions header#1 and main#2 are 16px apart, less than the 24px gutter",
-        "regions main#1 and main#2 are 16px apart, less than the 24px gutter",
-    ]
 
 
 def test_running_out_of_regions_is_an_error_not_a_reflow():
@@ -234,20 +224,6 @@ def test_region_rects():
                            frame=FRAME)
     assert [(r.key, r.rect) for r in layout.regions] == [(k, Rect(*xywh)) for k, *xywh in (
         ("header#1", 16, 16, 1248, 64), ("main#1", 16, 96, 616, 608), ("main#2", 648, 96, 616, 608))]
-
-
-def test_conflicts_with_guidelines():
-    """The check every layout passes before apply places a page. Rows resolved by the rules
-    always pass it (tests/test_rows_layouts.py), so it is tested here on regions directly."""
-    on_grid = _layout(*TWO)
-    assert layouts.conflicts(on_grid, 8, 16) == []
-    off = _layout(("header", 10, 16, 1250, 64), ("main", 8, 96, 616, 608))
-    assert layouts.conflicts(off, 8, 16) == [
-        "region header#1 is off the 8px grid (left=10, right=1260)",
-        "region header#1 is inside the 16px margin (left)",
-        "region main#1 is inside the 16px margin (left)",
-    ]
-    assert layouts.conflicts(off, 2, 0) == []  # the same layout is fine for a 2px grid, no margin
 
 
 def test_apply_snap_apply_converges(tmp_path: Path, capsys):

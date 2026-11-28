@@ -7,6 +7,7 @@ from pathlib import Path
 from blueprint import guidelines, layouts
 from blueprint.cli import main
 from blueprint.commands import init
+from tests.builders import layout_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -55,7 +56,7 @@ def test_the_written_starter_set_works_together(tmp_path: Path):
     for name in names:
         layout = layouts.load(name, g.layouts.search_path, layouts.Frame.of(g))
         assert (layout.width, layout.height) == (g.canvas.width, g.canvas.height), name
-        assert layouts.conflicts(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == [], name
+        assert layout_problems(layout, g.spacing.grid, g.spacing.margin, g.spacing.gutter) == [], name
     spec_layout = next(line.split(":", 1)[1].strip() for line in
                        (tmp_path / "pages" / "overview.yaml").read_text().splitlines()
                        if line.startswith("layout:"))

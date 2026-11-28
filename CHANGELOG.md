@@ -4,6 +4,13 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+- `layouts.conflicts`, the check that a layout's regions are on the grid, inside the margin and a
+  gutter apart, is gone from `apply`, `describe` and `new layout`. A rows layout can't fail it,
+  because those are what its pixels are worked out from, so it could never refuse anything. The
+  property is still tested, for every shipped layout on many canvases and spacings.
+
 ## v0.15.0 (2026-11-28)
 
 **Breaking: the legacy features are gone.** Blueprint is new and barely used, so what was kept
