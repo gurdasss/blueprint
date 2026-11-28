@@ -284,6 +284,13 @@ runs clean and is still idempotent.
 
 ### Step 2 (dropped): layout structural format
 
+> **[superseded] 2026-11-28.** Rows layouts are now the core format
+> (`layouts.resolve`), and the pixel format is deprecated (`bp layout convert`
+> rewrites it). The three choices this step worried about are now fixed, stated
+> rules, and each one is reported to the client: see `docs/extensions.md` §5.
+> Probes 52 and 53 are the Desktop evidence. The reasoning below is the record
+> of why it waited.
+
 **Decision:** not built in this version. Layouts stay explicit pixels, the
 format `layouts.py` already reads. Relative positioning (rows, column
 counts, computed coordinates) is a later version, written up as an extension

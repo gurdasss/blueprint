@@ -4,7 +4,7 @@ Several specs (or folders of ``*.yaml`` specs) can be given at once. All of them
 first (spec, layout, bindings, page ownership), and if any can't be applied nothing is written
 and every problem is reported. Then they're applied in order and the manifest is regenerated once.
 
-First run: a new page (sized to the layout's canvas) is created and registered in pages.json,
+First run: a new page (sized to the guidelines' canvas, or a deprecated fixed layout's own) is created and registered in pages.json,
 and one visual per placed spec entry, in the layout region it was assigned.
 
 Re-run: the page and visuals Blueprint created are found again by their annotations, and only

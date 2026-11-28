@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────
 # Blueprint Layout — Core Template
 # ─────────────────────────────────────────────────────────────────────
-# A layout is a named arrangement of regions on a canvas. Each region
-# is a rectangle that a visual fills. `bp apply` places visuals into
-# regions by matching their role.
+# A layout is a named arrangement of rows, each split into regions.
+# Each region is a rectangle that a visual fills. `bp apply` places
+# visuals into regions by matching their role.
 #
 # ── Copy this file as `layouts/standard-dashboard.yaml` ──────────────
 # The file name (without .yaml) must equal the `name:` key below, and the

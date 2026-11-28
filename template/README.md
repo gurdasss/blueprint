@@ -165,10 +165,15 @@ Layouts
   standard-4-up (default): 1280x720; 1 header, 1 kpi-row, 2 main
 ```
 
-Match the counts against the visuals your spec needs, by role. Write your
-own when none of them has the regions you want, or when your canvas is a
-different size — and read `layout.template.yaml` first, which works out the
-arithmetic.
+Match the counts against the visuals your spec needs, by role. Every layout
+takes its size from your guidelines' canvas, so a different canvas needs no
+new layout: change `canvas:` and they all follow. Write your own only when
+none of them has the regions you want, and read `layout.template.yaml` first:
+a layout is a few rows (role, height, columns), with no pixel arithmetic.
+
+Layouts written before this, with `canvas:` and `regions:` of pixels, still
+work but are deprecated: `bp layout convert <folder> --guidelines <file>`
+rewrites them as rows when that leaves every region where it was.
 
 ---
 
