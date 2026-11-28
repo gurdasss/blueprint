@@ -122,20 +122,27 @@ def test_rename_onto_another_specs_page_is_refused(report: Path, tmp_path: Path,
         in capsys.readouterr().err
 
 
-# --- pages made before spec ids -------------------------------------------------------------
+# --- a Blueprint page with no spec id ------------------------------------------------------
 
 
-def test_page_without_spec_id_is_adopted_without_moving_anything(report: Path, tmp_path: Path, capsys):
+def test_a_page_with_no_spec_id_is_built_only_with_take_over(report: Path, tmp_path: Path, capsys):
+    """Nothing says which spec such a page belongs to, so re-applying refuses (and writes
+    nothing) instead of guessing from the name; --take-over makes the spec its owner and moves
+    nothing."""
     s = _spec(tmp_path, "sales-overview.yaml")
     _apply(report, s)
     [page] = _blueprint_pages(report)
     doc = jsonfmt.load(report / page.source.path)
     write(report / page.source.path,
           {**doc, "annotations": [a for a in doc["annotations"] if a["name"] != SPEC_ANNOTATION]})
+    files_before = {p: p.read_bytes() for p in report.rglob("*") if p.is_file()}
     visuals_before = {v.name: v.source.raw for v in page.visuals}
     capsys.readouterr()
-    assert _apply(report, s) == 0
-    assert "built by spec 'sales-overview'" in capsys.readouterr().out
+    assert _apply(report, s) == 2
+    assert "isn't marked with a spec id" in capsys.readouterr().err
+    assert {p: p.read_bytes() for p in report.rglob("*") if p.is_file()} == files_before
+    assert main(["apply", str(s), "--report", str(report), "--guidelines", str(GUIDE),
+                 "--take-over"]) == 0
     [page] = _blueprint_pages(report)
     assert page.spec == "sales-overview"
     assert {v.name: v.source.raw for v in page.visuals} == visuals_before

@@ -21,6 +21,11 @@ only for older files and commands is removed rather than carried.
 - **The commands before 0.14** (`init`, `inspect`, `manifest`, `theme`, `fmt`, `layout`, `spec`)
   are no longer answered with their replacement: they are argparse's `invalid choice`, which
   lists the four verbs.
+- **No more adoption by name.** A Blueprint page without a spec id (from an early Blueprint) is no
+  longer taken over by a spec of the same page name on re-apply: it is refused, and
+  `--take-over` makes the spec its owner. A visual without a bindings fingerprint is no longer
+  assumed unedited: a spec that binds it differently is refused until `--overwrite-edits`, since
+  Blueprint can't tell its own binding from a Desktop edit there.
 
 ## v0.14.2 (2026-11-28)
 

@@ -467,7 +467,7 @@ top-level `id:`), and finds it again by that id:
 - **Another spec uses the same page name:** `apply` refuses and names the spec that owns the page.
   If it's the same spec under a new file name, set `id:` to the old one. To hand the page over on
   purpose, pass `--take-over`.
-- Pages built before spec ids existed are adopted on the next apply, without moving anything.
+- A Blueprint page that isn't marked with a spec id is built only with `--take-over`.
 
 ### Changing a spec and re-applying
 

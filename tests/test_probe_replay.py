@@ -796,7 +796,9 @@ def test_28_several_measures_with_a_legend_are_refused(replays, tmp_path, capsys
 
 def test_21_rebinding_after_desktops_save(replays, tmp_path, capsys):
     """Probe 21's charts carry the filterConfig Desktop added on save. Rebinding them in place
-    drops Desktop's filters on the fields that went, keeps the rest, and leaves a valid file."""
+    drops Desktop's filters on the fields that went, keeps the rest, and leaves a valid file.
+    They were built before the bindings fingerprint, so Blueprint can't tell its binding from a
+    Desktop edit: a differing spec is refused until --overwrite-edits says to replace it."""
     proj = _copy(_last(replays, 21), tmp_path)
     spec = proj / "specs" / "slicer-matrix.yaml"
     text = spec.read_text()
@@ -804,6 +806,9 @@ def test_21_rebinding_after_desktops_save(replays, tmp_path, capsys):
                                  'slots: {category: "Sales[Region]", value: "[Total Amount]"}'))
     args = ["apply", str(spec), "--report", str(proj), "--guidelines", str(GUIDE)]
     capsys.readouterr()
+    assert main(args) == 2
+    assert "carries no record of what Blueprint bound" in capsys.readouterr().err
+    args.append("--overwrite-edits")
     assert main(args) == 0
     assert capsys.readouterr().out.count("rebind Category [Country]; Y [Total Amount, Target Amount] -> "
                                          "Category [Region]; Y [Total Amount]") == 3

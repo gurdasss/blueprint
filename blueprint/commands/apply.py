@@ -134,8 +134,9 @@ def _resolve(placements: list[layouts.Placement], report: Report, visual_dirs: t
 
 
 def _find_page(report: Report, page_spec: spec.PageSpec, take_over: bool) -> Page | None:
-    """The page this spec builds: by spec id first (so renaming `page:` renames the page instead of
-    creating a second one), then by page name for pages made before spec ids existed."""
+    """The page this spec builds: the one marked with its spec id (so renaming `page:` renames the
+    page instead of creating a second one). A Blueprint page of the same name marked for another
+    spec, or for none, is built only with --take-over."""
     sid, name = page_spec.id, page_spec.page
     mine = [p for p in report.pages if p.spec == sid]
     if len(mine) > 1:
@@ -157,8 +158,11 @@ def _find_page(report: Report, page_spec: spec.PageSpec, take_over: bool) -> Pag
     if not named:
         return None
     page = named[0]
-    if page.spec is None or page.spec == sid or take_over:
-        return page  # a page made before spec ids (adopted), or a deliberate take-over
+    if page.spec == sid or take_over:
+        return page
+    if page.spec is None:
+        raise ApplyError(f"page {name!r} isn't marked with a spec id, so it isn't this spec's page. "
+                         "Pass --take-over to make this spec build it, or use another page name")
     raise ApplyError(
         f"page {name!r} is built by spec {page.spec!r}, not {sid!r}. If it's the same spec (e.g. "
         f"the file was renamed), set `id: {page.spec}` in it; otherwise use another page name, or "
@@ -340,14 +344,19 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             # visual and Desktop's state about the old fields is cleared (render.with_bindings);
             # title, formatting and position are kept.
             have = _bound(current.fields)
-            edited = current.bindings_mark is not None and current.bindings_mark != render.bindings_fingerprint(have)
+            # No mark means Blueprint can't tell its own binding from a Desktop edit: treated as
+            # edited, so a differing spec never silently undoes one.
+            edited = current.bindings_mark != render.bindings_fingerprint(have)
             if have != _bound(want) or _formats(current.fields) != _formats(want):
                 if edited and not getattr(args, "overwrite_edits", False):
+                    why = ("its fields were changed in Desktop since Blueprint wrote them"
+                           if current.bindings_mark is not None else
+                           "it carries no record of what Blueprint bound, so a Desktop edit can't "
+                           "be told apart")
                     problems.append(
-                        f"visuals[{vs.index}] ({vs.id}): its fields were changed in Desktop since "
-                        f"Blueprint wrote them (now {_bindings_text(have)}); the spec says "
-                        f"{_bindings_text(_bound(want))}. Put the Desktop change in the spec, or pass "
-                        "--overwrite-edits to replace it")
+                        f"visuals[{vs.index}] ({vs.id}): {why} (now {_bindings_text(have)}); the "
+                        f"spec says {_bindings_text(_bound(want))}. Put the Desktop change in the "
+                        "spec, or pass --overwrite-edits to replace it")
                     continue
                 current.source.data = render.with_bindings(current.source.data, want, contract.active_roles,
                                                             contract.all_level_roles)
@@ -360,7 +369,9 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             current.source.data, regraded = render.with_gradients(current.source.data, want)
             if regraded:
                 current.notes.append("gradient " + ", ".join(regraded))
-            if want and (have != _bound(want) or edited):  # record what is bound now
+            # Record what is bound now: after a rebind, or over a stale mark. A visual with no
+            # mark whose fields match the spec is left as it is (nothing to rewrite).
+            if want and (have != _bound(want) or (edited and current.bindings_mark is not None)):
                 mark = render.bindings_fingerprint(_bound(want))
                 current.source.data = render.with_annotations(current.source.data,
                                                               render.bindings_annotation(mark))
