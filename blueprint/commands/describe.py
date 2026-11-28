@@ -119,28 +119,31 @@ def run(args: argparse.Namespace) -> int:
     report = read_report(args.report) if args.report else None
     rules = guidelines.load(args.guidelines, report.root if report else None, guidelines.overrides_from(getattr(args, "overrides", None)),
                             visuals=getattr(args, "visuals", None) or ())
-    data = {k: v for k, v in describe(rules, report).items() if k in wanted}
+    data = describe(rules, report, tuple(wanted))
     # Compact: --json is read by programs and agents, and indentation was half of its size.
     print(json.dumps(data, ensure_ascii=False, separators=(",", ":")) if args.json
           else to_text(data))
     return 0
 
 
-def describe(rules: Guidelines, report: Report | None) -> dict[str, Any]:
-    data: dict[str, Any] = {
-        "spec": SPEC_SYNTAX,
-        "guidelines": _guidelines(rules),
-        "types": _types(rules.visuals),
-        "layouts": _layouts(rules),
+def describe(rules: Guidelines, report: Report | None,
+             sections: tuple[str, ...] = SECTIONS) -> dict[str, Any]:
+    """The named sections, in SECTIONS order. Only those are built: the model reads the TMDL and
+    the pages walk every visual, which an agent asking for `types` alone shouldn't pay for."""
+    build = {
+        "spec": lambda: SPEC_SYNTAX,
+        "guidelines": lambda: _guidelines(rules),
+        "types": lambda: _types(rules.visuals),
+        "layouts": lambda: _layouts(rules),
+        "model": lambda: _model(report),
+        "pages": lambda: [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
+                           "size": [p.width, p.height],
+                           "visuals": [_visual(v, rules.visuals) for v in
+                                       sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
+                          for p in report.pages],
     }
-    if report is not None:
-        data["model"] = _model(report)
-        data["pages"] = [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
-                          "size": [p.width, p.height],
-                          "visuals": [_visual(v, rules.visuals) for v in
-                                      sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
-                         for p in report.pages]
-    return data
+    return {name: build[name]() for name in SECTIONS
+            if name in sections and (report is not None or name not in REPORT_SECTIONS)}
 
 
 def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:

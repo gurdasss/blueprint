@@ -38,7 +38,6 @@ ENV_VAR = "BLUEPRINT_GUIDELINES"
 SEVERITIES = ("error", "warning", "off")
 RULES = ("format", "bounds", "grid", "margin", "gutter", "overlap", "page-size", "density", "typography",
          "title")
-NOT_IMPLEMENTED: tuple[str, ...] = ()
 
 # Severity defaults baked into code: not part of the client's core file (extensions.severity
 # overrides them). error fails `bp check`; warning is reported; off is skipped.
@@ -215,10 +214,6 @@ class Guidelines:
 
     def has(self, dotted: str) -> bool:
         return _get(self.raw, dotted, _MISSING) is not _MISSING
-
-    @property
-    def unchecked(self) -> list[str]:
-        return [k for k in NOT_IMPLEMENTED if self.has(k)]
 
 
 def merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:

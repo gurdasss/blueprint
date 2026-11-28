@@ -39,9 +39,6 @@ def run_check(args: argparse.Namespace) -> tuple[Report, Guidelines, CheckResult
     stale = _manifest_state(report, rules)
     if stale:
         result.notes.append(stale)
-    if rules.unchecked:
-        result.notes.append("not checked yet (set in guidelines, not implemented): "
-                            + ", ".join(rules.unchecked))
     return report, rules, result
 
 
