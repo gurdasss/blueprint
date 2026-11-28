@@ -117,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="write even when a file's schema major version is unknown")
     p.set_defaults(func=theme_cmd.run)
 
-    p = sub.add_parser("fmt", help="snap visuals to the grid (idempotent)")
+    p = sub.add_parser("fmt", help="snap every visual on every page to the grid, hand-placed ones included (idempotent)")
     p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
     _guideline_flags(p)
     p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")

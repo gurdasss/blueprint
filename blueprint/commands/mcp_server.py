@@ -58,6 +58,10 @@ a page spec to edit. `describe` lists what a spec can use; ask for parts with `s
 large. In the model section a null means "the model has none" (e.g. no sort-by column). Write
 or edit the page spec, `apply` it (`dry_run` first to see the planned writes), then `check` the
 report. A check finding about the theme can't be fixed in a spec: it says to run `theme`.
+The tools are the whole interface: don't read or edit the report's own files (the .Report and
+.SemanticModel folders). `describe` (sections `model` and `pages`) already says what they hold,
+and a hand edit is one `check` and a re-`apply` know nothing about. `fmt` moves every visual on
+every page onto the grid, hand-placed ones included: run it only when the user asks for it.
 To start a page, don't write the spec from scratch: `spec` with action `new` writes a skeleton
 from a layout (one visual per region, the layout's suggested types, every field empty) and returns
 it; fill in the fields, titles and options, change a type if the data calls for another, then
