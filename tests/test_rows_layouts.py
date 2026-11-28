@@ -75,7 +75,7 @@ def test_the_shipped_layouts_resolve_to_the_pixels_they_were_drawn_with():
     for name, rects in drawn.items():
         layout = _load(name, frame)
         assert [(r.rect.x, r.rect.y, r.rect.width, r.rect.height) for r in layout.regions] == rects, name
-        assert layout.rows and layout.notes == (), name
+        assert layout.notes == (), name
 
 
 def test_regions_are_numbered_top_to_bottom_left_to_right():
@@ -178,7 +178,9 @@ def test_apply_builds_a_page_on_the_guidelines_canvas_and_check_passes_it(tmp_pa
     assert found == []
 
 
-def test_apply_warns_that_a_fixed_coordinate_layout_is_deprecated(tmp_path, capsys):
+def test_a_fixed_coordinate_layout_file_is_refused_cleanly(tmp_path, capsys):
+    """A layout is rows. A file of canvas + pixel regions (the form before rows) is an error with
+    exit 2 that says what a layout is, never a traceback, and nothing is written."""
     proj = _copy_fixture(tmp_path)
     lay = tmp_path / "layouts"
     lay.mkdir()
@@ -189,11 +191,13 @@ def test_apply_warns_that_a_fixed_coordinate_layout_is_deprecated(tmp_path, caps
     guide = tmp_path / "g.yaml"
     guide.write_text(GUIDE.read_text().replace('search_path: ["layouts"]', f"search_path: ['{lay}']"))
     spec = tmp_path / "fixed-page.yaml"
-    spec.write_text("page: F\nlayout: fixed\nvisuals:\n  - {type: header, title: F}\n"
-                    "  - {type: card, slots: {value: '[Total Amount]'}}\n")
-    assert main(["apply", str(spec), "--report", str(proj), "--guidelines", str(guide)]) == 0
-    out = capsys.readouterr().out
-    assert "layout 'fixed' is written with fixed coordinates" in out and "deprecated" in out
+    spec.write_text("page: F\nlayout: fixed\nvisuals:\n  - {type: header, title: F}\n")
+    before = sorted(p for p in proj.rglob("*") if p.is_file())
+    assert main(["apply", str(spec), "--report", str(proj), "--guidelines", str(guide)]) == 2
+    err = capsys.readouterr().err
+    assert "a rows layout takes only name and rows" in err and "rows: required" in err
+    assert "Traceback" not in err and "deprecated" not in err
+    assert sorted(p for p in proj.rglob("*") if p.is_file()) == before
 
 
 def test_the_starter_guidelines_resolve_every_starter_layout(tmp_path: Path):

@@ -67,16 +67,6 @@ One thing is only a **warning**: a `kpi-row` region under 160px. At 120px
 Desktop clips a KPI visual's goal line and a titled card's label (measured),
 so `bp apply` says so and builds the page anyway.
 
-### The deprecated fixed-coordinate form
-
-A layout with `canvas:` and `regions:` of `x, y, w, h` still loads; `bp
-apply` warns that it is deprecated each time it uses one. Its regions are
-*checked* rather than worked out (`layouts.conflicts`): each edge on the grid,
-at least the margin from the page edge, and at least the gutter from
-neighbours. A failure refuses the layout, because a region off the grid
-would make `bp apply` and `bp apply --snap` undo each other forever. A rows layout
-passes these checks by construction.
-
 ### What guidelines provide to the engine
 
 | Guideline key | What the engine uses it for |

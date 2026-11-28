@@ -49,7 +49,7 @@ EXCLUDED = {
 
 # Parameters that are file or folder paths: made absolute before the CLI sees them, because the
 # server's working directory is wherever the client started it, not the user's shell.
-PATH_PARAMS = {"report", "guidelines", "spec", "target", "source"}
+PATH_PARAMS = {"report", "guidelines", "spec", "target"}
 
 # The tools, in the order the server lists them: read, scaffold, write, verify.
 TOOLS = ("describe", "new", "apply", "check")
@@ -207,7 +207,6 @@ def build_server() -> MCPServer:
         layout: Annotated[Str, _p("new", "layout")] = None,
         page: Annotated[Str, _p("new", "page")] = None,
         rows: Annotated[Strs, _p("new", "rows")] = None,
-        source: Annotated[Str, _p("new", "source")] = None,
         guidelines: Annotated[Str, _p("new", "guidelines")] = None,
         dry_run: Annotated[bool, _p("new", "dry_run", False)] = False,
     ) -> dict[str, Any]:

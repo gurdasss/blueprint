@@ -28,10 +28,6 @@ spacing and every layout follows, with no file to edit. The rules are fixed and 
   on 1248px).
 - Regions are numbered ``<role>#<n>`` top to bottom, left to right.
 
-The older form states every pixel (``canvas:`` plus ``regions:`` of ``x, y, w, h``). It still
-loads, so pages built from it keep working, but it is deprecated (:data:`DEPRECATED`): it is
-tied to one canvas and one set of spacing guidelines.
-
 Visuals fill regions **in declaration order**: each takes the next unused region whose role
 matches the visual's role: its spec's ``region:`` if it has one, else its type's region (from
 its slot contract). Running out of regions is an error, never a
@@ -43,7 +39,6 @@ other regions into it.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +70,6 @@ class Layout:
     height: int
     regions: tuple[Region, ...]
     source: str = ""
-    rows: bool = False          # written as rows, resolved against the guidelines
     notes: tuple[str, ...] = ()  # what resolving it decided that the client should hear
 
 
@@ -93,11 +87,6 @@ class Frame:
         """The frame a :class:`blueprint.guidelines.Guidelines` gives (no import: no cycle)."""
         return cls(rules.canvas.width, rules.canvas.height, rules.spacing.grid,
                    rules.spacing.margin, rules.spacing.gutter)
-
-
-DEPRECATED = ("is written with fixed coordinates (canvas: and regions:), which are deprecated: "
-              "they fit one canvas and one set of spacing guidelines. Write it as rows (role, "
-              "height in px or fill, columns) and it follows the guidelines (README \"Layouts\")")
 
 
 @dataclass(frozen=True)
@@ -125,18 +114,13 @@ def available(search_path: tuple[Path, ...]) -> list[str]:
 
 
 def load(name: str, search_path: tuple[Path, ...], frame: Frame | None = None) -> Layout:
-    """Load a layout. A rows layout is resolved against ``frame`` (:meth:`Frame.of` the
-    guidelines in force); a fixed-coordinate one ignores it."""
+    """Load a layout and resolve it against ``frame`` (:meth:`Frame.of` the guidelines in force)."""
     path = find(name, search_path)
     try:
         data = yaml.safe_load(path.read_bytes())  # bytes: PyYAML detects UTF-8, BOM and UTF-16
     except (OSError, yaml.YAMLError) as exc:
         raise LayoutError(f"{path}: {exc}") from exc
     return parse(data, str(path), expected_name=name, frame=frame)
-
-
-def _num(v: Any) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
 ROW_KEYS = ("role", "height", "columns", "visual")
@@ -174,36 +158,7 @@ def parse(data: Any, source: str = "<layout>", expected_name: str | None = None,
     if not isinstance(name, str) or (expected_name is not None and name != expected_name):
         problems.append(f"name: must be {expected_name!r} (the file name)" if expected_name
                         else "name: required")
-    if "rows" in data:
-        return _parse_rows(data, name, problems, source, frame)
-    canvas = data.get("canvas")
-    canvas = canvas if isinstance(canvas, dict) else {}
-    width, height = canvas.get("width"), canvas.get("height")
-    if not (isinstance(width, int) and isinstance(height, int) and width > 0 and height > 0):
-        problems.append("canvas: needs integer width and height > 0")
-        width = height = 0
-    regions: list[Region] = []
-    per_role: dict[str, int] = {}
-    raw_regions = data.get("regions")
-    if not isinstance(raw_regions, list) or not raw_regions:
-        problems.append("regions: required, a non-empty list")
-        raw_regions = []
-    for i, r in enumerate(raw_regions):
-        at = f"regions[{i}]"
-        if not isinstance(r, dict) or not isinstance(r.get("role"), str):
-            problems.append(f"{at}: needs a role and x, y, w, h")
-            continue
-        if not all(_num(r.get(k)) for k in ("x", "y", "w", "h")) or r["w"] <= 0 or r["h"] <= 0:
-            problems.append(f"{at}: x, y, w, h must be numbers, with w and h > 0")
-            continue
-        rect = Rect(r["x"], r["y"], r["w"], r["h"])
-        if width and (rect.x < 0 or rect.y < 0 or rect.right > width or rect.bottom > height):
-            problems.append(f"{at} ({r['role']}): extends outside the {width}x{height} canvas")
-        per_role[r["role"]] = per_role.get(r["role"], 0) + 1
-        regions.append(Region(r["role"], rect, f"{r['role']}#{per_role[r['role']]}"))
-    if problems:
-        raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
-    return Layout(name, width, height, tuple(regions), source)
+    return _parse_rows(data, name, problems, source, frame)
 
 
 def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
@@ -328,7 +283,7 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
     if fills and h - end != frame.margin:
         notes.append(f"layout {name!r}: the bottom margin is {h - end}px, not {frame.margin}px, "
                      f"to keep every row on the {grid}px grid")
-    return Layout(name, w, h, tuple(regions), source, rows=True, notes=tuple(notes))
+    return Layout(name, w, h, tuple(regions), source, notes=tuple(notes))
 
 
 # A `kpi-row` region shorter than this clips what the visuals meant for it draw: measured on the
@@ -415,87 +370,6 @@ def unused(layout: Layout, placements: list[Placement]) -> list[Region]:
     """Regions no visual was placed in, in declaration order: each is a gap on the page."""
     taken = {p.region.key for p in placements}
     return [r for r in layout.regions if r.key not in taken]
-
-
-# --- converting a fixed-coordinate layout to rows (`bp new layout --from`) ---------------------
-
-MAX_CONVERT_ROWS = 12  # every split of rows into fixed and fill is tried: 2**rows resolves
-
-
-def _region_text(r: Region) -> str:
-    return f"{r.key} {r.rect.x:g},{r.rect.y:g} {r.rect.width:g}x{r.rect.height:g}"
-
-
-def to_rows(layout: Layout, frame: Frame) -> tuple[tuple[Row, ...], Layout]:
-    """The rows that reproduce ``layout``'s regions **exactly** under ``frame``, and the layout
-    they resolve to. Nothing approximate: every region's key and rectangle must come out the same,
-    or this raises LayoutError saying what differs.
-
-    Regions sharing a top edge and a height form a row; a row needs one role and equal widths.
-    Which rows become ``fill`` is the one choice the fixed form doesn't state, so every split is
-    resolved and, of those that reproduce the layout, the one with the most fill rows wins, then
-    the one whose fill rows are tallest: a page's main area follows the canvas, a header and a KPI
-    row keep their pixels.
-    """
-    rows_by_edge: dict[tuple[float, float], list[Region]] = {}
-    for r in layout.regions:
-        rows_by_edge.setdefault((r.rect.y, r.rect.height), []).append(r)
-    edges = sorted(rows_by_edge)
-    for upper, lower in pairwise(edges):
-        if upper[0] + upper[1] > lower[0]:
-            a, b = rows_by_edge[upper][0], rows_by_edge[lower][0]
-            raise LayoutError(f"layout {layout.name!r}: regions {a.key} and {b.key} overlap "
-                              "vertically without sharing a row, so they don't form rows (a region "
-                              "spanning several rows, such as a side panel, has no rows form)")
-    shape: list[tuple[str, float, int]] = []
-    for edge in edges:
-        regions = rows_by_edge[edge]
-        roles = sorted({r.role for r in regions})
-        if len(roles) > 1:
-            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} mixes roles "
-                              f"({', '.join(roles)}); a row holds one role")
-        widths = sorted({r.rect.width for r in regions})
-        if len(widths) > 1:
-            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} has columns of "
-                              f"different widths ({', '.join(f'{w:g}' for w in widths)}); a row's "
-                              "columns are equal")
-        if any(not float(v).is_integer() for v in (edge[1], *widths)):
-            raise LayoutError(f"layout {layout.name!r}: the row at y={edge[0]:g} isn't whole pixels")
-        shape.append((roles[0], edge[1], len(regions)))
-    if len(shape) > MAX_CONVERT_ROWS:
-        raise LayoutError(f"layout {layout.name!r}: {len(shape)} rows; at most {MAX_CONVERT_ROWS} "
-                          "are converted")
-
-    want = [(r.key, r.rect) for r in layout.regions]
-    best: tuple[tuple[int, float], tuple[Row, ...], Layout] | None = None
-    closest: Layout | None = None
-    for mask in range(1 << len(shape)):
-        rows = tuple(Row(role, None if mask >> i & 1 else int(h), n)
-                     for i, (role, h, n) in enumerate(shape))
-        try:
-            got = resolve(layout.name, rows, frame, layout.source)
-        except LayoutError:
-            continue
-        if [(r.key, r.rect) for r in got.regions] == want:
-            score = (mask.bit_count(), sum(h for i, (_, h, _) in enumerate(shape) if mask >> i & 1))
-            if best is None or score > best[0]:
-                best = (score, rows, got)
-        elif mask == 0:
-            closest = got
-    if best is not None:
-        return best[1], best[2]
-    reason = ""
-    if closest is not None:
-        diff = next(((a, b) for a, b in zip(layout.regions, closest.regions)
-                     if (a.key, a.rect) != (b.key, b.rect)), None)
-        if diff:
-            reason = (f": {_region_text(diff[0])} is drawn there, but as rows it would be "
-                      f"{_region_text(diff[1])}")
-    raise LayoutError(f"layout {layout.name!r} can't be written as rows that reproduce it exactly "
-                      f"on its {layout.width}x{layout.height} canvas with grid {frame.grid}, margin "
-                      f"{frame.margin} and gutter {frame.gutter}{reason}. Rows give equal columns "
-                      "with equal gaps filling the width, one gutter between rows; keep this "
-                      "layout in the fixed form or redraw it as rows")
 
 
 def rows_text(name: str, rows: tuple[Row, ...], comments: str = "") -> str:

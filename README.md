@@ -220,7 +220,6 @@ family of related jobs instead of each job having a command of its own.
 | `bp new project <dir>` | **Scaffold** a starter set to edit: guidelines with every core key, seven layouts and a page spec. |
 | `bp new spec <file.yaml> [--layout NAME]` | A page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Prints the skeleton. `bp apply` refuses it until every empty value is filled. |
 | `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
-| `bp new layout <name> --from <file>` | A fixed-coordinate layout rewritten as rows, only where the rows reproduce every region exactly on the layout's own canvas. Give the file's own name to rewrite it in place. |
 | `bp apply <spec>... --report R` | **Write** pages from page specs (files or folders of them). All are checked before anything is written. Rebuilds the manifest. |
 | `bp apply --theme --report R` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
 | `bp apply --snap PAGE --report R` | Snap the visuals on the named page(s) to the grid (each edge to the nearest line), hand-placed ones included. Idempotent. There is no all-pages form: name each page. |
@@ -234,7 +233,7 @@ works on `new` and `apply` and prints the planned writes without performing them
 
 Commands from before v0.14 are refused with their replacement named: `init` (`new project`),
 `inspect` (`describe --section pages`), `spec new` and `layout new` (`new spec`, `new layout`),
-`layout convert` (`new layout --from`), `theme` (`apply --theme`), `fmt` (`apply --snap`), and
+`theme` (`apply --theme`), `fmt` (`apply --snap`), and
 `manifest` (every `apply` rebuilds it).
 
 Every command that reads guidelines takes **`--set KEY=VALUE`** (layer 4), repeatable: the key is
@@ -608,23 +607,6 @@ guessed: every field is empty, and `bp apply` refuses an empty type or slot by n
 (`visuals[2].slots.value: empty; fill in a measure ...`). `bp describe` lists each layout's
 suggestions.
 
-The older form, a `canvas:` and a list of `regions:` with every `x`, `y`, `w` and `h` stated, still
-loads, so pages built from it keep working. It is **deprecated**: it fits one canvas and one set of
-spacing guidelines, so `bp apply` warns each time it uses one. `bp new layout --from` rewrites
-one as rows (give the file's own name to rewrite it in place):
-
-```bash
-bp new layout layouts/house.yaml --from layouts/house.yaml --guidelines guidelines.yaml --dry-run
-```
-
-A file is converted only when the rows reproduce every region exactly (key and rectangle) on its
-own canvas, with the guidelines' grid, margin and gutter, so a page built from it doesn't move.
-Of the rows that do, the most rows become `fill`, then the tallest: the main area follows the
-canvas, while a header and a KPI row keep their pixels. A layout that rows can't reproduce
-(unequal columns, a region spanning rows, gaps the rows rule doesn't give) is refused, and the
-message names the first region that would move, and nothing is written. The
-leading comments are kept as written.
-
 Visuals fill regions in that order. Each visual takes the next free region of its
 type's role (`region:` in its slot contract: `kpi` → `kpi-row`, `header` → `header`, everything
 else → `main`), or of the role its spec names:
@@ -654,9 +636,9 @@ warns, naming the layouts on the search path that would place the same visuals w
 filled (same canvas, within the guidelines), e.g. `layout 'standard-4-up' leaves kpi-row#1 empty,
 a gap on the page; layout(s) that fit with no gap: two-up`.
 
-`bp apply` refuses a layout that doesn't fit the guidelines it runs with: regions off the grid,
-inside `spacing.margin`, or closer together than `spacing.gutter`. A rows layout can't break these,
-because they are what its pixels are worked out from. A deprecated fixed-coordinate layout can.
+A layout is only rows: a file with `canvas:` and pixel `regions:` is refused. A rows layout is
+always on the guidelines' grid, inside the margin and a gutter apart, because those are what its
+pixels are worked out from.
 
 A page keeps the size it was built at. After a canvas change, `bp apply` refuses to re-apply a spec
 to a page of the old size and names both sizes. Pass `--resize-pages` to resize it: the page takes

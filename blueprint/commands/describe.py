@@ -229,8 +229,6 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
             entry.update(usable=False, problems=problems)
         if layout.notes:
             entry["notes"] = list(layout.notes)
-        if not layout.rows:
-            entry.update(form="fixed (deprecated)", canvas=[layout.width, layout.height])
         out[name] = entry
     return out
 

@@ -4,7 +4,7 @@ Several specs (or folders of ``*.yaml`` specs) can be given at once. All of them
 first (spec, layout, bindings, page ownership), and if any can't be applied nothing is written
 and every problem is reported. Then they're applied in order and the manifest is regenerated once.
 
-First run: a new page (sized to the guidelines' canvas, or a deprecated fixed layout's own) is created and registered in pages.json,
+First run: a new page (sized to the guidelines' canvas) is created and registered in pages.json,
 and one visual per placed spec entry, in the layout region it was assigned.
 
 Re-run: the page and visuals Blueprint created are found again by their annotations, and only
@@ -228,9 +228,8 @@ def _gap_warnings(page_spec: spec.PageSpec, layout: layouts.Layout,
             continue
         try:
             other = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
-            if ((other.width, other.height) != (layout.width, layout.height)
-                    or layouts.conflicts(other, rules.spacing.grid, rules.spacing.margin,
-                                         rules.spacing.gutter)):
+            if layouts.conflicts(other, rules.spacing.grid, rules.spacing.margin,
+                                 rules.spacing.gutter):
                 continue
             if not layouts.unused(other, layouts.place(page_spec, other, rules.visuals)):
                 fits.append(name)
@@ -273,8 +272,6 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(_title_warnings(placements, rules))
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules))
     plan.warnings.extend(layouts.cramped(layout))
-    if not layout.rows:
-        plan.warnings.append(f"layout {layout.name!r} {layouts.DEPRECATED}")
     plan.notes.extend(layout.notes)
     built_with = f"{rules.name}@{rules.version}"
     rule = rules.typography.get("header")
@@ -299,8 +296,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
         data, notes = page.source.data, []
         if (page.width, page.height) != (layout.width, layout.height):
             size = (f"the guidelines' canvas is {layout.width}x{layout.height} (layout "
-                    f"{layout.name!r} follows it)" if layout.rows else
-                    f"layout {layout.name!r} is {layout.width}x{layout.height}")
+                    f"{layout.name!r} follows it)")
             if not getattr(args, "resize_pages", False):
                 raise ApplyError(f"page {page.display_name!r} is {page.width}x{page.height} but "
                                  f"{size}. Pass --resize-pages to resize it and re-place the "

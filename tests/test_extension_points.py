@@ -23,6 +23,7 @@ import pytest
 from blueprint import guidelines, layouts, spec
 from blueprint.cli import main
 from blueprint.guidelines import GuidelinesError
+from blueprint.model import Rect
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
@@ -148,27 +149,17 @@ def test_a_value_the_contract_does_not_declare_is_still_refused(tmp_path: Path):
 
 # --- section 5: layout regions, and the rows engine ---------------------------------------
 
-def test_extra_keys_in_a_region_are_ignored_not_refused():
-    """The asymmetry docs/extensions.md section 5 states, and warns about: a layout region
-    carries an extension's own keys, but nothing in the core reads them, so a typo in one is
-    silent. That is the opposite of the guidelines, where an unknown key is refused."""
-    layout = layouts.parse({"name": "x", "canvas": {"width": 1280, "height": 720},
-                            "regions": [{"role": "main", "x": 16, "y": 16, "w": 616, "h": 432,
-                                         "min_height": 200, "backgroun": "#FFFFFF"}]})
-    assert len(layout.regions) == 1
-    assert layout.regions[0].rect.width == 616
-
-
 def test_a_grid_that_does_not_divide_the_margin_starts_at_the_next_grid_line():
     """A grid of 10 with a margin of 16 is fine as long as the regions start at 20, and flush to
     the margin (16) is off the grid. The rows engine starts at 20 for that reason. All three
     checked, because the rule is only interesting if flush-to-margin really does fail."""
-    at_20 = layouts.parse({"name": "x", "canvas": {"width": 1280, "height": 720},
-                           "regions": [{"role": "main", "x": 20, "y": 20, "w": 1240, "h": 680}]})
+    def one(x: int, y: int, w: int, h: int) -> layouts.Layout:
+        return layouts.Layout("x", 1280, 720, (layouts.Region("main", Rect(x, y, w, h), "main#1"),))
+
+    at_20 = one(20, 20, 1240, 680)
     assert layouts.conflicts(at_20, grid=10, margin=16, gutter=16) == []
 
-    flush = layouts.parse({"name": "x", "canvas": {"width": 1280, "height": 720},
-                           "regions": [{"role": "main", "x": 16, "y": 16, "w": 1248, "h": 688}]})
+    flush = one(16, 16, 1248, 688)
     assert layouts.conflicts(flush, grid=10, margin=16, gutter=16), "flush to a 16px margin on a grid of 10 should be off-grid"
 
     rows = layouts.resolve("x", (layouts.Row("main", None, 1),), layouts.Frame(1280, 720, 10, 16, 16))

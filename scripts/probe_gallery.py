@@ -51,13 +51,12 @@ GROSS = '{ field: "financials[Gross Sales]", aggregate: sum }'
 COUNTRY, SEGMENT, DATE = '"financials[Country]"', '"financials[Segment]"', '"financials[Date]"'
 
 
-def layout(name: str, cols: int, rows: int, w: int, h: int) -> str:
+def layout(name: str, cols: int, rows: int) -> str:
+    """Probe 48 drew these regions in pixels (the form before rows layouts, since removed): a
+    re-run gets the rows rules' pixels for the same grid, which can differ by a few px."""
     out = [f"# Probe 48: {cols}x{rows} regions under a header (grid 8, margin 24, gutter 16).",
-           f"name: {name}", "canvas: { width: 1280, height: 720 }", "regions:",
-           "  - { role: header, x: 24, y: 24, w: 1232, h: 64 }"]
-    for r in range(rows):
-        for c in range(cols):
-            out.append(f"  - {{ role: main, x: {24 + c * (w + 16)}, y: {104 + r * (h + 16)}, w: {w}, h: {h} }}")
+           f"name: {name}", "rows:", "  - { role: header, height: 64 }"]
+    out += [f"  - {{ role: main, height: fill, columns: {cols} }}"] * rows
     return "\n".join(out) + "\n"
 
 
@@ -111,8 +110,8 @@ if __name__ == "__main__":
         shutil.copytree(base, stage + "/src",
                         ignore=shutil.ignore_patterns(".git", ".pbi", "STEPS.md", "snap.sh"))
         make_probe(Path(stage) / "src", dest, STEPS, snap=True)
-    (dest / "layouts" / "gallery-12.yaml").write_text(layout("gallery-12", 4, 3, 296, 184), encoding="utf-8")
-    (dest / "layouts" / "gallery-6.yaml").write_text(layout("gallery-6", 3, 2, 400, 288), encoding="utf-8")
+    (dest / "layouts" / "gallery-12.yaml").write_text(layout("gallery-12", 4, 3), encoding="utf-8")
+    (dest / "layouts" / "gallery-6.yaml").write_text(layout("gallery-6", 3, 2), encoding="utf-8")
     for name, body in SPECS.items():
         (dest / "specs" / name).write_text(body, encoding="utf-8")
     git(dest, "add", "-A")

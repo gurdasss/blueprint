@@ -4,6 +4,17 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+**Breaking: the legacy features are gone.** Blueprint is new and barely used, so what was kept
+only for older files and commands is removed rather than carried.
+
+- **A layout is rows only.** The fixed-coordinate form (`canvas:` plus `regions:` of `x, y, w, h`),
+  deprecated since 0.13, is refused like any other unknown key ("a rows layout takes only name
+  and rows"), and `bp new layout --from`, which converted it, is gone. The layout probes 9, 14,
+  17 and 19 built (a 120px KPI row) is now a rows file that gives the same regions, checked
+  region for region before the converter went.
+
 ## v0.14.2 (2026-11-28)
 
 - The rules an agent must follow are in the MCP tool descriptions, which every client sends to

@@ -171,10 +171,6 @@ new layout: change `canvas:` and they all follow. Write your own only when
 none of them has the regions you want, and read `layout.template.yaml` first:
 a layout is a few rows (role, height, columns), with no pixel arithmetic.
 
-Layouts written before this, with `canvas:` and `regions:` of pixels, still
-work but are deprecated: `bp new layout <file> --from <file> --guidelines <g>`
-rewrites one as rows, in place, when that leaves every region where it was.
-
 ---
 
 ## What `bp apply` will not do

@@ -264,9 +264,6 @@ def test_new_refuses_a_flag_of_another_kind(tmp_path, capsys):
     """Each `bp new` flag belongs to one kind; given with another it is refused, not ignored."""
     assert main(["new", "layout", "x", "--guidelines", str(GUIDE)]) == 2
     assert "needs its rows" in capsys.readouterr().err
-    assert main(["new", "layout", "x", "--guidelines", str(GUIDE), "--row", "main:fill",
-                 "--from", str(tmp_path / "old.yaml")]) == 2
-    assert "--row (a new layout) or --from" in capsys.readouterr().err
     assert main(["new", "spec", str(tmp_path / "p.yaml"), "--guidelines", str(GUIDE),
                  "--row", "main:fill"]) == 2
     assert "--row is for `bp new layout`, not `bp new spec`" in capsys.readouterr().err

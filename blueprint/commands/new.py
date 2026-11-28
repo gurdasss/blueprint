@@ -3,9 +3,7 @@ write from scratch. It never touches a report and never overwrites a file.
 
 - ``project DIR``: the starter set, guidelines + layouts + a page spec (``init.py``);
 - ``spec FILE --layout NAME``: a page spec skeleton, one visual per region (``spec.py``);
-- ``layout NAME --row ...``: a rows layout from its rows (``layout.run_new``);
-- ``layout NAME --from FILE``: a fixed-coordinate layout rewritten as rows, only where the rows
-  reproduce every region (``layout.run_from``).
+- ``layout NAME --row ...``: a rows layout from its rows (``layout.run_new``).
 """
 
 from __future__ import annotations
@@ -19,8 +17,8 @@ from blueprint.scaffold import ScaffoldError
 
 KINDS = ("project", "spec", "layout")
 # Each flag belongs to one kind: a flag given with another is refused, not ignored.
-FLAGS = {"layout": "spec", "page": "spec", "rows": "layout", "source": "layout"}
-FLAG_NAMES = {"layout": "--layout", "page": "--page", "rows": "--row", "source": "--from"}
+FLAGS = {"layout": "spec", "page": "spec", "rows": "layout"}
+FLAG_NAMES = {"layout": "--layout", "page": "--page", "rows": "--row"}
 
 
 def run(args: argparse.Namespace) -> int:
@@ -44,9 +42,4 @@ def run(args: argparse.Namespace) -> int:
     if args.kind == "spec":
         args.out = args.target
         return spec_cmd.run(args)
-    if args.rows and args.source:
-        raise ScaffoldError("`bp new layout` takes --row (a new layout) or --from (an existing "
-                            "fixed-coordinate one), not both")
-    if args.source:
-        return layout_cmd.run_from(args)
     return layout_cmd.run_new(args)

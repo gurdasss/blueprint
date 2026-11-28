@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "TARGET; spec: a page spec skeleton, one visual per region of --layout, every "
                         "field empty, at the .yaml path TARGET (its name is the spec id); layout: a "
                         "rows layout named TARGET (a bare name goes into layouts.search_path), from "
-                        "--row values or --from a fixed-coordinate layout")
+                        "--row values")
     p.add_argument("target", type=Path,
                    help="project: a folder (created if missing); spec: a .yaml path, e.g. "
                         "pages/sales-overview.yaml; layout: a name, or a path ending in .yaml")
@@ -78,10 +78,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--row", dest="rows", action="append", metavar="ROW",
                    help=f"layout: one row, top to bottom (repeatable): {ROW_SYNTAX}. The visual is "
                         "the type `bp new spec` suggests there")
-    p.add_argument("--from", dest="source", type=Path, metavar="FILE",
-                   help="layout: rewrite this fixed-coordinate (canvas + regions) layout as rows, "
-                        "only if the rows reproduce every region; TARGET may be its own name, to "
-                        "rewrite it in place")
     _guideline_flags(p)
     p.add_argument("--dry-run", action="store_true", help="print what it would write; write nothing")
     p.set_defaults(func=new_cmd.run)
@@ -154,8 +150,7 @@ RETIRED = {
     "manifest": "nothing: every bp apply rebuilds the manifest",
     "theme": "bp apply --theme --report <report>",
     "fmt": "bp apply --snap <page> --report <report> (name each page to snap)",
-    "layout": "bp new layout <name> --row ... (to convert a fixed-coordinate layout: "
-              "bp new layout <name> --from <file>)",
+    "layout": "bp new layout <name> --row ...",
     "spec": "bp new spec <file> --layout <name>",
 }
 

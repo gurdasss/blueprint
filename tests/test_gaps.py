@@ -60,23 +60,6 @@ def test_a_full_layout_and_no_fit(tmp_path, capsys):
                         "fits this spec with no gap")
 
 
-def test_hints_skip_layouts_on_another_canvas(tmp_path, capsys):
-    """A rows layout always takes the guidelines' canvas; a (deprecated) fixed-coordinate one
-    states its own, and one drawn for another canvas is never offered as a fit."""
-    layouts_dir = tmp_path / "layouts"
-    shutil.copytree(ROOT / "guidelines" / "layouts", layouts_dir)
-    (layouts_dir / "wide-two-up.yaml").write_text(
-        "name: wide-two-up\ncanvas: {width: 1920, height: 1080}\nregions:\n"
-        "  - {role: header, x: 16, y: 16, w: 1888, h: 64}\n"
-        "  - {role: main, x: 16, y: 96, w: 936, h: 968}\n"
-        "  - {role: main, x: 968, y: 96, w: 936, h: 968}\n")
-    guide = tmp_path / "g.yaml"
-    guide.write_text(GUIDE.read_text().replace('search_path: ["layouts"]',
-                                               f"search_path: ['{layouts_dir}']"))
-    [gap] = _gaps(_apply(tmp_path, "standard-4-up", HEADER + CARD * 2, capsys, guide))
-    assert gap.endswith("fit with no gap: two-up")
-
-
 def test_unused_lists_regions_in_declaration_order(tmp_path):
     layout = layouts.load("standard-4-up", (ROOT / "guidelines" / "layouts",),
                           layouts.Frame(1280, 720, 8, 16, 16))

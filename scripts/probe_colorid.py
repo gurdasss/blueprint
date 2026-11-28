@@ -99,13 +99,11 @@ CARDS += [("C3 R4", "column 3, row 4")]
 
 
 def layout() -> str:
+    """Probe 47 drew these cells in pixels (the form before rows layouts, since removed): a re-run
+    gets the rows rules' pixels for the same grid, which can differ by a few px."""
     lines = ["# Probe 47: a header and one region per picker cell to try (7 columns, grid 8, margin 24).",
-             "name: swatches", "canvas: { width: 1280, height: 720 }", "regions:",
-             "  - { role: header, x: 24, y: 24, w: 1232, h: 64 }"]
-    for i in range(len(CARDS)):
-        x = 24 + (i % COLS) * (CELL_W + GAP)
-        y = 104 + (i // COLS) * (CELL_H + GAP)
-        lines.append(f"  - {{ role: main, x: {x}, y: {y}, w: {CELL_W}, h: {CELL_H} }}")
+             "name: swatches", "rows:", "  - { role: header, height: 64 }"]
+    lines += [f"  - {{ role: main, height: {CELL_H}, columns: {COLS} }}"] * -(-len(CARDS) // COLS)
     return "\n".join(lines) + "\n"
 
 

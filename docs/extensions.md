@@ -186,7 +186,7 @@ spec and not an option.
 
 A layout states rows: `role`, `height` (pixels or `fill`) and `columns`.
 The guidelines' canvas and spacing give it pixels (README "Layouts").
-Unlike a fixed-coordinate region, a row **refuses** an unknown key
+A row **refuses** an unknown key
 (`colums: 2` is an error, not a silent default), so an extension can't
 carry its own keys inside a row. It goes beside `rows:` under its own
 extension, or it becomes a core row key.
@@ -211,10 +211,6 @@ which are minimums and round up. Anything a rule changed from what the
 guidelines say (a wider margin, a rounded height) is a `bp apply` note.
 The rule reproduces the six layouts that were calculated by hand,
 pixel for pixel, so the switch changed no output.
-
-The fixed-coordinate form (`canvas:` plus `regions:` of `x, y, w, h`)
-still loads and is deprecated. A region there ignores extra keys, which
-is why a typo in one is silent.
 
 **What else extensions could add here:**
 - Weighted columns (`[2, 1]`) and responsive floors

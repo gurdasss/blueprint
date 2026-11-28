@@ -75,15 +75,13 @@ def test_spec_keys_documented_match_the_parser():
 def test_unusable_layouts_are_flagged(tmp_path: Path):
     lay = tmp_path / "lay"
     lay.mkdir()
-    (lay / "tight.yaml").write_text("name: tight\ncanvas: {width: 1280, height: 720}\nregions:\n"
-                                    "  - {role: main, x: 16, y: 16, w: 600, h: 600}\n"
-                                    "  - {role: main, x: 624, y: 16, w: 600, h: 600}\n")
+    (lay / "tall.yaml").write_text("name: tall\nrows: [{role: main, height: 2000}]\n")
     (lay / "broken.yaml").write_text("name: broken\n")
     g = tmp_path / "g.yaml"
-    g.write_text("spacing: {gutter: 16}\nlayouts: {search_path: [lay]}\n")
+    g.write_text("canvas: {width: 1280, height: 720}\nspacing: {gutter: 16}\n"
+                 "layouts: {search_path: [lay]}\n")
     d = describe(guidelines.load(g), None)["layouts"]
-    assert d["tight"]["usable"] is False
-    assert d["tight"]["problems"] == ["regions main#1 and main#2 are 8px apart, less than the 16px gutter"]
+    assert d["tall"]["usable"] is False and "doesn't fit" in d["tall"]["problems"][0]
     assert d["broken"]["usable"] is False and "problem" in d["broken"]["problems"][0]
 
 
