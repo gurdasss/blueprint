@@ -47,7 +47,7 @@ def test_bounds(tmp_path: Path):
 def test_grid_counts_page_edge_as_grid_line(tmp_path: Path):
     assert findings(tmp_path, [visual("a", 0, 0, 1280, 720)], "spacing: {grid: 7}", "grid") == []
     [f] = findings(tmp_path, [visual("a", 3, 8, 64, 64)], rule="grid")
-    assert "left=3" in f.message and "right=67" in f.message and "bp apply --snap 'P' fixes this" in f.message
+    assert "left=3" in f.message and "right=67" in f.message and "`bp apply --snap 'P'` would fix this, when the user asks" in f.message
 
 
 def test_grid_hint_when_snap_would_skip(tmp_path: Path):

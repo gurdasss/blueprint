@@ -90,8 +90,24 @@ def find_report_dir(path: Path) -> Path:
             names = ", ".join(c.name for c in candidates)
             raise ReportFormatError(f"{path}: several reports found ({names}); pass one")
     if not (path / "definition.pbir").is_file():
-        raise ReportFormatError(f"{path}: not a PBIP report folder (no definition.pbir)")
+        raise ReportFormatError(f"{path}: not a PBIP report folder (no definition.pbir)"
+                                + _reports_below(path))
     return path
+
+
+def _reports_below(path: Path) -> str:
+    """Name the reports one or two folders down, so a caller who passed a project's root learns
+    where its report is. They are named, never picked: guessing could open the wrong report.
+    (A Copilot eval passed the workspace root, one level above the PBIP folder.)"""
+    if not path.is_dir():
+        return ""
+    found = sorted(p for pattern in ("*/*.Report", "*/*/*.Report") for p in path.glob(pattern)
+                   if p.is_dir() and (p / "definition.pbir").is_file()
+                   and not any(part.startswith(".") for part in p.relative_to(path).parts))
+    if not found:
+        return ""
+    shown = ", ".join(str(p) for p in found[:3]) + (f" and {len(found) - 3} more" if len(found) > 3 else "")
+    return f"; did you mean {shown}?"
 
 
 def read_report(path: Path) -> Report:

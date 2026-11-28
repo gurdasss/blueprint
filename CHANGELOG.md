@@ -4,6 +4,18 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+From the 0.14 round of Copilot evaluations (17 of 18 runs passed; 11 of 15 on 0.13):
+
+- A hint that changes the report is an option, not an order. `check`'s theme findings said "run
+  `bp apply --theme`", and every run of a task that only asked for a page changed the report's
+  theme, mostly without saying so. They now say the theme changes the whole report's look, so to
+  run it when the user asks for the report to follow the guidelines. The snap hint says the same.
+- A `--report` folder that isn't a report, but holds one a folder or two down, names it: `not a
+  PBIP report folder (no definition.pbir); did you mean <...>/report/Sales.Report?`. It never
+  picks one. Two runs passed the workspace root and lost a call to it.
+
 ## v0.14.0 (2026-11-28)
 
 **Breaking: four verbs.** `bp` is now `describe` (read), `new` (scaffold), `apply` (write) and

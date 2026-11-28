@@ -164,3 +164,15 @@ def test_a_chat_goes_into_the_newest_matching_run_before_the_diff(tmp_path):
     assert "\r" not in text and text.count("## Chat (added ") == 2
     assert "## Chat" not in (runs / "20261128-110000-task3_run1.txt").read_text()
     assert chat("x\n", "task9").returncode == 2
+
+
+def test_a_theme_write_is_named(folder):
+    """Only task 5 asks for a theme; the 0.14 round's task-1 runs all wrote one unasked."""
+    assert "Theme: unchanged" in _report(folder)
+    try:
+        subprocess.run([sys.executable, "-m", "blueprint.cli", "apply", "--theme", "--report",
+                        str(folder / "report"), "--guidelines", str(folder / "guidelines.yaml")],
+                       check=True, capture_output=True)
+        assert "Theme: WRITTEN (only task 5 asks for it)" in _report(folder)
+    finally:
+        _reset(folder)

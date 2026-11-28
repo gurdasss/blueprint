@@ -68,7 +68,8 @@ The folder starts at its baseline, and the capture in step 4 resets it for the n
    The grade has four sections:
    1. whether the inputs, the VS Code settings or the hand-built page changed, and any hand
       edit it can recognise (`pages.json` `activePageName`, which no `bp` command writes);
-   2. new files;
+   2. new files, and whether the theme was written (only task 5 asks for that: elsewhere, note
+      it as an unasked change, and whether the reply said so);
    3. each page a spec built, with every visual's region, type and fields, and any empty
       regions;
    4. `bp check` findings that are new, and baseline errors that are gone.

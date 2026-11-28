@@ -36,8 +36,10 @@ HAND_BUILT = ("a page no spec built: its author changes it in Power BI Desktop, 
               "is; no bp command rearranges it, and its files aren't for editing by hand")
 HAND_BUILT_RULES = {"page-size", "bounds", "margin", "gutter", "overlap", "density"}
 RESIZE_FIX = "bp apply --resize-pages fixes this"
-# The page is named: `bp apply --snap` snaps only the pages it is given.
-FMT_FIX = "bp apply --snap {page!r} fixes this (it snaps every visual on that page, hand-placed ones included)"
+# The page is named: `bp apply --snap` snaps only the pages it is given. An option, not an order:
+# snapping moves visuals, hand-placed ones included, so it is the user's call.
+FMT_FIX = ("`bp apply --snap {page!r}` would fix this, when the user asks: it moves every visual "
+           "on that page, hand-placed ones included")
 
 
 def _fmt(v: float) -> str:
@@ -290,12 +292,19 @@ def _check_palette(report: Report, rules: Guidelines, c: _Collector) -> None:
 # from the guidelines and clears each of them (tests/test_validate_theme_fix.py checks that it
 # does). A page spec can't change a theme, so without this an agent told to fix check's errors
 # by editing specs would loop. Findings about colours or fonts set on a visual don't get it.
-THEME_FIX = "; a spec can't change the theme: run `bp apply --theme` to write one from the guidelines"
+# An option, not an order: a Copilot eval asked for a page, read this as an instruction, and changed
+# the report's theme in every run without saying so. Writing a theme changes how the whole report
+# looks, so the hint says when it applies.
+THEME_FIX = ("; a spec can't change the theme: `bp apply --theme` writes one from the guidelines, "
+             "which changes the whole report's look, so run it when the user asks for the "
+             "report to follow the guidelines' colours and fonts")
 # The same, when the report already uses a custom theme that isn't Blueprint's: `bp apply --theme`
 # refuses to switch away from it without --replace-theme (pbir/theme.py with_theme), so the
 # hint says so up front instead of letting the agent learn it from a refusal.
-THEME_FIX_REPLACE = ("; a spec can't change the theme: run `bp apply --theme --replace-theme` to write one "
-                     "from the guidelines (the report uses its own custom theme; its file is kept)")
+THEME_FIX_REPLACE = ("; a spec can't change the theme: `bp apply --theme --replace-theme` writes one "
+                     "from the guidelines in place of the report's own custom theme (its file is "
+                     "kept), so run it when the user asks for the report to follow the "
+                     "guidelines' colours and fonts")
 
 
 def _theme_fix(report: Report) -> str:

@@ -70,3 +70,12 @@ def test_with_a_custom_theme_of_its_own_the_hint_names_replace_theme_and_that_wo
     assert main(["apply", "--theme", "--report", str(report), "--guidelines", str(GUIDE), *sets,
                  "--replace-theme"]) == 0
     assert _theme_findings(report) == []
+
+
+def test_the_hints_are_options_not_orders():
+    """A Copilot eval asked for a page and changed the report's theme in every run, reading
+    'run `bp apply --theme`' as an instruction. A hint that changes the report says when."""
+    from blueprint.validate import FMT_FIX, THEME_FIX_REPLACE
+    for hint in (THEME_FIX, THEME_FIX_REPLACE):
+        assert "when the user asks" in hint and "run `bp" not in hint
+    assert "when the user asks" in FMT_FIX

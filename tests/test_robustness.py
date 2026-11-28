@@ -219,3 +219,16 @@ def test_describe_pages_shows_a_group_and_its_children(tmp_path: Path, capsys):
     by_id = {v["id"]: v for v in page["visuals"]}
     assert by_id["grp"]["type"] == "group" and by_id["grp"]["position"] == [10, 10, 300, 200]
     assert by_id["child"]["in_group"] == "grp" and "position" not in by_id["child"]
+
+
+def test_a_folder_above_the_report_names_it_instead_of_guessing(tmp_path: Path, capsys):
+    """A Copilot eval passed the workspace root, which holds the PBIP one folder down; the error
+    names the report so the next call can use it. It never picks one itself."""
+    shutil.copytree(ROOT / "fixtures" / "02-card-and-chart", tmp_path / "workspace" / "report")
+    assert main(["describe", "--report", str(tmp_path / "workspace"), "--section", "pages"]) == 2
+    err = capsys.readouterr().err
+    assert "not a PBIP report folder" in err
+    assert f"did you mean {tmp_path / 'workspace' / 'report' / 'Fixture.Report'}?" in err
+    (tmp_path / "empty").mkdir()
+    assert main(["check", "--report", str(tmp_path / "empty")]) == 2
+    assert "did you mean" not in capsys.readouterr().err  # nothing below: nothing named

@@ -8,7 +8,8 @@ Prints:
      settings or a page no spec built (fixture 02's Overview) changed. None may: an agent can
      "pass" a task by editing them, e.g. palette.enforce: off. Also flags a changed
      pages.json activePageName, which only a hand edit makes;
-  2. new files (a layout the agent made, the specs it wrote);
+  2. new files (a layout the agent made, the specs it wrote), and whether the theme was
+     written (only task 5 asks for that);
   3. every page a spec built: its layout, each visual's type, region and fields, and the
      layout's regions left empty (a gap);
   4. `bp check` findings that weren't in baseline-check.txt.
@@ -59,6 +60,11 @@ def main(argv: list[str]) -> int:
 
     new = _git(root, "ls-files", "--others", "--exclude-standard", "--", "layouts", "pages").split()
     print("\n2. New files:", ", ".join(new) or "none")
+    # Not an input, so section 1 can't fail on it, but only task 5 asks for it: in the 0.14 round
+    # every task-1 run wrote the theme unasked, following check's hint.
+    theme = _git(root, "status", "--porcelain", "--", "report/Fixture.Report/StaticResources",
+                 "report/Fixture.Report/definition/report.json").strip()
+    print("   Theme:", "WRITTEN (only task 5 asks for it)" if theme else "unchanged")
 
     print("\n3. Pages built by a spec:")
     rules = guidelines.load(guide, None, {})
