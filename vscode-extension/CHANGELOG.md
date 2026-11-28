@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.4 (2026-11-28)
+
+- Bundles Blueprint 0.14.0, and Copilot has **four tools** instead of ten: `describe` reads,
+  `new` scaffolds (kind `project`, `spec` or `layout`), `apply` writes (page specs, or `theme`,
+  or `snap` for the pages it names) and `check` verifies. The tool list Copilot carries on every
+  request is 6.6 KB instead of 16.5 KB, and `describe`'s JSON is a third of its size.
+- The server tells Copilot the tools are the whole interface: the report's own files aren't for
+  reading or editing by hand, a field the model doesn't have is the user's to add, and snapping
+  happens only to pages the user names. Each `check` finding says where its fix is.
+- **Breaking:** the `init`, `inspect`, `spec`, `layout`, `fmt`, `theme` and `manifest` tools are
+  gone; their jobs are kinds and flags of the four.
+
 ## 0.1.3 (2026-11-28)
 
 - Bundles Blueprint 0.13.0, and Copilot has ten tools. Layouts follow your guidelines: a layout
