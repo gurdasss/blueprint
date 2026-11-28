@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8 (2026-11-28)
+
+- Bundles Blueprint 0.15.1, an audit release: dead code and leftovers removed, `describe` builds
+  only the sections asked for, and a typography rule's `bold`/`weight` gets one clear message.
+  The four tools are unchanged.
+
 ## 0.1.7 (2026-11-28)
 
 - Bundles Blueprint 0.15.0, a fresh start with the legacy features removed. **Breaking:** a
