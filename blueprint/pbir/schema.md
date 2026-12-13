@@ -1445,10 +1445,59 @@ Data pane (Create hierarchy on Country, renamed Geography, then Region added):
   - A theme's `visualStyles["*"]["*"].legend = [{"position": "Top"}]` set every chart's default
     legend position (seen on the control chart); Blueprint doesn't write it.
 
+## Filters, probe 54
+
+**Verified 2026-12-13, probe 54** (`scripts/probe_visual_filters.py`; evidence
+`docs/probes/54-visual-filters.diff`, fixture 02, by hand: every filter made in Desktop's Filters
+pane, on a column chart and a table `bp apply` built; all content invented). Ranked first by
+`scripts/survey_formatting.py` on the three samples (counts only): 63 user-made filters, 37 on
+pages and 26 on visuals, every condition a column compared with literals.
+
+- **Expanding the pane** gave each visual one automatic filter per bound field, in well order:
+  `{name, field, type}`, no `howCreated`, no `filter`. `field` is the projection's expression
+  without `queryRef`s: a column is `Categorical`, a measure `Advanced` (as probe 33), and a column
+  **summarised in the visual is an `Aggregation`** (`Function` 0 for the table's sum) and also
+  `Advanced`.
+- **Every condition** is `filter = {Version: 2, From: [{Name: "s", Entity: "Sales", Type: 0}],
+  Where: [{Condition: ...}]}`, its field written against the alias (`SourceRef: {Source: "s"}`).
+  - Ticking one value in a basic card: `In: {Expressions: [<column>], Values: [[Literal
+    "'UK'"]]}` (one inner list per value). Current Desktop writes `In`; the samples' `Or` chains
+    of `Comparison` Equal are an older Desktop's.
+  - Select all, then untick a value: `Not: {Expression: {In: ...}}` **plus**
+    `objects.general[0].properties.isInvertedSelectionMode = Literal "true"` on the filter.
+  - Advanced, "is greater than 100" on the summed column: `Comparison: {ComparisonKind: 1, Left:
+    <the Aggregation>, Right: Literal "100L"}`. **Prediction P4 failed**: the left side is the
+    `Aggregation`, not the column, so it filters the visual's summed values, not the rows (with
+    fixture 02 the two agree: UK/South 200 and FR/East 150 remained). `100L` is an int64 literal.
+- **`howCreated: "User"` marks only a filter dragged into the pane** (a page filter, a visual
+  filter on a field the visual doesn't bind). A filter edited inside an automatic card gains a
+  `filter` but **never** `howCreated`; Desktop doesn't tell it from one it made itself by any key.
+- **A page filter** lives in `page.json` `filterConfig.filters`, same shape, `howCreated: "User"`.
+  Nothing ticked is a filter with no `filter`; ticking North added `In ['North']`; **Clear filter
+  removed the `filter` and kept the filter** (no condition, still `User`).
+- **A visual filter on a field the visual doesn't bind** (Region on the Country chart, East
+  ticked) is appended after the automatic ones with `howCreated: "User"` and an `In`. Adding it
+  made Desktop write **`ordinal` 0, 1, 2 on every filter of that visual** and
+  **`filterSortOrder: "Custom"`** on its `filterConfig`, though the order didn't change. Page and
+  visual filters combine with AND: with North on the page, the not-UK chart and the over-100
+  table drew nothing, and the chart's Region card offered no values to tick (step 8 was redone
+  with the page filter cleared: one FR bar, 150).
+- **Names are kept** across every later save (P8): the only key that can say a filter is
+  Blueprint's, since a filter container takes no `annotations` (`filterConfiguration` 1.3.0).
+- **Re-apply keeps them all**: `bp apply` of the unchanged spec over Desktop's save writes only
+  the manifest, and rebinding the chart (Country to Region) leaves its `filterConfig` byte for
+  byte, because `render.with_bindings` drops only condition-less filters without `howCreated` on
+  fields no longer bound (`tests/test_probe_replay.py::test_54_rebinding_keeps_every_filter_the_user_made`).
+- Not probed: filters on a measure, Top N, relative dates, report-level filters, locked/hidden
+  filters, `requireSingleSelect` (all at 0 in the survey).
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to
   2.13.0 (changelog: monthly minor bumps, mostly `visualConfiguration` formatting).
+- By probe 54 (2026-12-13) Desktop writes `visualContainer/2.15.0` and `report/3.4.0`, which
+  adds `linguisticSchemaSyncVersion: 2` to `report.json`. Vendored 3.3.0 rejects that key, so
+  `check` warns (as below); vendor 3.4.0 once Microsoft publishes it.
 - Each schema pins `$schema` with `const`, so validating against a different minor version means
   substituting the URL. `schemas.resolve()` picks the nearest vendored version with the same
   major version. All 31 sample files validate this way.

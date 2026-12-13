@@ -1,11 +1,12 @@
-"""Build the Desktop probe for visual and page filters, made by hand in Desktop (UNRUN).
+"""Build the Desktop probe for visual and page filters, made by hand in Desktop (probe 54).
 
 Usage:
-    python unverified-probes/visual-filters/probe.py <dest folder> <data cache .abf>
+    python scripts/probe_visual_filters.py <dest folder> <data cache .abf>
 
-**This probe has never been opened in Desktop.** Nothing in it may be cited as evidence, and no
-contract or writer may produce a filter because of what it predicts. See
-`unverified-probes/README.md`.
+Ran 2026-12-13; evidence `docs/probes/54-visual-filters.diff`, results in `blueprint/pbir/schema.md`
+("Filters, probe 54"). The predictions below are as written before it was opened: P4 failed (the
+condition's left side is an `Aggregation`, not the column), and step 8 was redone with the page
+filter cleared, because with it on the Region card offered no values.
 
 Why it is core: `scripts/survey_formatting.py` on the three sample reports (78 visuals, counts
 only) found **63 user-made filters**, 37 on pages and 26 on visuals: the most-used feature
@@ -82,13 +83,11 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "54"
 GUIDE = ROOT / "guidelines" / "example.yaml"

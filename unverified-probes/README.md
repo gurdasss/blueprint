@@ -17,11 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `visual-filters/` | **54** (built 2026-12-13 in `blueprint-probes\54-visual-filters`, not yet opened) | The shape Desktop writes for basic, inverted and advanced visual filters and for page filters, whether a filter keeps its `name` across saves, and when a filter is marked `howCreated`. Ranked first by `scripts/survey_formatting.py`: 63 user-made filters in the three samples. By hand only; a candidate and an acceptance probe follow. |
+**Probe 54** (`visual-filters/`) ran on 2026-12-13 and is now `scripts/probe_visual_filters.py`
+(evidence `docs/probes/54-visual-filters.diff`, facts in `schema.md` "Filters, probe 54").
 
 ## Earlier, run
 

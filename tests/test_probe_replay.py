@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53]
+              39, 40, 52, 53, 54]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -345,6 +345,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (36, ["specs/scatter-card.yaml", "specs/map.yaml"]),
     (40, ["specs/pie-accept.yaml", "specs/donut-accept.yaml", "specs/scatter-accept.yaml",
           "specs/map-accept.yaml", "specs/hierarchy-accept.yaml"]),
+    (54, ["specs/filters.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -820,6 +821,31 @@ def test_21_rebinding_after_desktops_save(replays, tmp_path, capsys):
     assert [f for f in found if f.rule == "format"] == []
     capsys.readouterr()
     assert main(args) == 0 and capsys.readouterr().out.startswith("No changes.")
+
+
+def test_54_rebinding_keeps_every_filter_the_user_made(replays, tmp_path, capsys):
+    """Probe 54: filters made in Desktop's pane. A filter edited in an automatic card keeps no
+    `howCreated` but gains a `filter` condition; one dragged in is `howCreated: "User"`. A rebind
+    drops only condition-less automatic filters on fields that went, so all of the user's stay,
+    `ordinal`s and `filterSortOrder` included."""
+    proj = _copy(_last(replays, 54), tmp_path)
+
+    def chart() -> dict:
+        [doc] = [d for d in _visual_docs(proj / "Fixture.Report")
+                 if {"name": "blueprint.visual", "value": "f-column"} in d.get("annotations", [])]
+        return doc
+
+    before = chart()
+    spec = proj / "specs" / "filters.yaml"
+    spec.write_text(spec.read_text().replace('category: "Sales[Country]"', 'category: "Sales[Region]"'))
+    capsys.readouterr()
+    assert main(["apply", str(spec), "--report", str(proj), "--guidelines", str(GUIDE)]) == 0
+    assert "rebind Category [Country]" in capsys.readouterr().out
+    after = chart()
+    assert after["filterConfig"] == before["filterConfig"]
+    assert [f.get("howCreated") for f in after["filterConfig"]["filters"]] == [None, None, "User"]
+    found = check_report(read_report(proj / "Fixture.Report"), _rules()).findings
+    assert [f for f in found if f.rule == "format" and "visual.json" in f.message] == []
 
 
 # --- probe 33: Desktop keeps the legend column, legend off and totals bp apply wrote ------------
