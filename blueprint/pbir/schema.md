@@ -1529,6 +1529,16 @@ the **Filters pane never opened**; step 02 opened it and clicked every chart.
   the save writes only the manifest
   (`tests/test_probe_replay.py::test_55_what_desktop_kept_of_the_filters_blueprint_wrote`).
 
+**Open (what `pbir/filters.py` writes that Desktop hasn't shown yet; acceptance probe 56):**
+- `ComparisonKind` 2, 3 and 4 (greater or equal, less than, less or equal). The codes are the
+  vendored `semanticQuery` 1.4.0 schema's (`QueryComparisonKind`: 0 Equal, 1 GreaterThan,
+  2 GreaterThanOrEqual, 3 LessThan, 4 LessThanOrEqual); Desktop has written only 1.
+- The query alias: Desktop named Sales `s` in every filter seen. Blueprint uses a table's first
+  letter, lowercased (`t` if that isn't a letter), which no other table has confirmed. If Desktop
+  rewrote the alias on a save, a re-apply would see an edit nobody made.
+- Whole numbers inside `In`, a `not_in` on a page, a sum filter written with `howCreated: "User"`
+  (probe 54's had none), and an apostrophe in a text value (written doubled, `'O''Neil'`).
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to

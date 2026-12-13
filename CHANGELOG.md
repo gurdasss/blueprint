@@ -4,6 +4,21 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+- **Filters.** A spec's top-level `filters:` (the page's) and a visual's `filters:` write Desktop's
+  own filter shapes (probes 54 and 55): a column with nothing selected, `in`, `not_in`, or a
+  comparison (`greater_than`, `greater_or_equal`, `less_than`, `less_or_equal`) with one whole
+  number; on a visual, `aggregate: sum` filters the visual's sums rather than the rows. Values are
+  checked against the column's data type in the model (text and whole numbers only). Each filter
+  is named from the page, the visual and the field, and a `blueprint.filters` annotation records
+  what was written, so a re-run rewrites, adds and removes only Blueprint's own filters and
+  refuses one edited in Desktop unless `--overwrite-edits`. Filters made in Desktop, and the
+  automatic ones it adds, are left alone. Only `greater_than` of the comparisons has been seen in
+  Desktop so far; acceptance probe 56 covers the rest.
+- `scripts/survey_formatting.py` counts container formatting and filter shapes in real reports
+  (counts only, never names or values).
+
 ## v0.15.1 (2026-11-28)
 
 - `layouts.conflicts`, the check that a layout's regions are on the grid, inside the margin and a

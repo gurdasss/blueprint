@@ -395,6 +395,33 @@ or the one a user set, alone. `labels` and `legend` options are available on eve
 (probe 38). On `pie` and `donut`, `labels` takes `"off"` as well as `"on"`, because detail labels
 are on by Desktop's default there.
 
+**Filters.** A spec's top-level `filters:` is the page's "Filters on this page"; a visual's
+`filters:` is its "Filters on this visual". Each entry is one column with at most one condition:
+none (the field sits in the pane with nothing selected), `in` or `not_in` with a list of values,
+or a comparison (`greater_than`, `greater_or_equal`, `less_than`, `less_or_equal`) with one whole
+number. Values must suit the column's data type in the model (text or whole numbers; other types
+are refused until a probe covers them). On a visual, `aggregate: sum` filters the visual's own
+sums instead of the rows, for a sum it shows (probes 54 and 55):
+
+```yaml
+page: Europe
+filters:
+  - field: "Sales[Region]"
+  - { field: "Sales[Country]", in: [UK, FR] }
+visuals:
+  - type: table
+    slots: { columns: ["Sales[Country]", { field: "Sales[Amount]", aggregate: sum }] }
+    filters:
+      - { field: "Sales[Amount]", aggregate: sum, greater_than: 100 }
+```
+
+Blueprint writes each filter in Desktop's own shape, named from the page, the visual and the
+field, and records what it wrote in a `blueprint.filters` annotation. On a re-run it rewrites,
+adds and removes only its own filters. Filters made in Desktop stay, as do the automatic ones
+Desktop adds, apart from an empty automatic card on a field the spec now filters, which the
+spec's filter replaces. A filter Blueprint wrote and you then edited in Desktop is refused unless
+`--overwrite-edits` is passed. Blueprint reads no data, so it can't check that a value exists.
+
 `column`, `bar` and `line` also take a **Legend column** (`legend: "Sales[Region]"`, one column,
 beside a drill-down if you like). Desktop refuses it together with several measures or a second
 Legend column, so Blueprint does too (probe 32). `legend: off` hides the legend, and the

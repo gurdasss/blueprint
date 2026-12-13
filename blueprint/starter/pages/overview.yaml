@@ -203,6 +203,33 @@ visuals:
 #   default stands; a sort you set in Desktop is left alone too.
 #
 #
+# ── Filters (a page's, or a visual's) ──
+#
+#   `filters:` at the top level is "Filters on this page"; on a visual
+#   it is "Filters on this visual". Each entry is one column and at
+#   most one condition (probes 54 and 55):
+#
+#   filters:
+#     - field: "Geography[Region]"              # in the pane, nothing selected
+#     - { field: "Geography[Country]", in: [UK, FR] }
+#     - { field: "Geography[Country]", not_in: [UK] }
+#     - { field: "Sales[Quantity]", greater_than: 100 }   # rows over 100
+#
+#   Conditions: in, not_in (a list of values); greater_than,
+#   greater_or_equal, less_than, less_or_equal (one whole number).
+#   Values are text for a text column and whole numbers for a
+#   whole-number column; quote text YAML would misread ("NO").
+#   On a visual, `aggregate: sum` filters the visual's own sums
+#   instead of the rows, for a sum the visual shows:
+#     - { field: "Sales[Amount]", aggregate: sum, greater_than: 1000 }
+#
+#   Blueprint reads no data, so it can't check a value exists: one
+#   that isn't there selects nothing. Not yet: filters on a measure,
+#   Top N, relative dates, two conditions on one field. Filters made
+#   in Desktop are left alone; one Blueprint wrote and you then edit
+#   in Desktop is refused on re-apply unless --overwrite-edits.
+#
+#
 # ── Saying more about a field: the long form ──
 #
 #   A slot entry can be a mapping instead of a string. The two forms
