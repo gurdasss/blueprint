@@ -14,8 +14,10 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   is named from the page, the visual and the field, and a `blueprint.filters` annotation records
   what was written, so a re-run rewrites, adds and removes only Blueprint's own filters and
   refuses one edited in Desktop unless `--overwrite-edits`. Filters made in Desktop, and the
-  automatic ones it adds, are left alone. Only `greater_than` of the comparisons has been seen in
-  Desktop so far; acceptance probe 56 covers the rest.
+  automatic ones it adds, are left alone. Acceptance probe 56, built entirely by `bp apply`,
+  showed Desktop drawing and keeping every condition (all four comparisons included), and a
+  re-apply over its saves replacing an automatic card, removing a dropped filter and refusing a
+  filter edited in Desktop.
 - **`bp new spec FILE --from-page PAGE --report R`** drafts a page spec from a page already in
   the report: types, titles, fields by slot (aggregates, format strings, whole hierarchies),
   options, sort and filters carried over exactly, `layout:` left empty to choose, each visual's

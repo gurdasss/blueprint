@@ -1,8 +1,13 @@
 """Build the acceptance probe for spec filters: every filter written by `bp apply` (probe 56).
 
 Usage:
-    python unverified-probes/accept-filters/probe.py build <dest folder> <data cache .abf>
-    python unverified-probes/accept-filters/probe.py reapply <dest folder>   # after step 03, Desktop open
+    python scripts/probe_accept_filters.py build <dest folder> <data cache .abf>
+    python scripts/probe_accept_filters.py reapply <dest folder>     # after step 03, Desktop open
+
+Ran 2026-12-13; evidence `docs/probes/56-accept-filters.diff`, results in `blueprint/pbir/schema.md`
+("Spec filters accepted, probe 56"). The predictions below are as written before it was opened:
+P5 failed (the step-01 save changed no visual) and P6 failed (step 02 added Desktop's automatic
+cards to every chart, and took `howCreated` off a-quote's and a-sum's filters); the rest held.
 
 Why: probes 54 and 55 showed Desktop's filter shapes and which of them survive a save, and
 `pbir/filters.py` writes those shapes from a spec's `filters:`. This is the **acceptance half**:
@@ -81,12 +86,11 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "56"
 GUIDE = ROOT / "guidelines" / "example.yaml"

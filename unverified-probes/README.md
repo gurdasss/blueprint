@@ -17,15 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `accept-filters/` | **56** (built 2026-12-13 in `blueprint-probes\56-accept-filters`, not yet opened) | Acceptance of spec `filters:` built entirely by `bp apply`: comparison codes 2-4, whole numbers in `In`, a doubled apostrophe, `not_in` on a page, a sum filter with `howCreated: "User"`; and on re-apply, Desktop's automatic card replaced, a dropped filter removed, a Desktop edit refused then overwritten. |
-
-**Probe 55** (`filter-candidates/`) ran on 2026-12-13 and is now `scripts/probe_filter_candidates.py`
-(evidence `docs/probes/55-filter-candidates.diff`, facts in `schema.md` "Filters Blueprint writes,
-probe 55").
+**Probe 56** (`accept-filters/`) ran on 2026-12-13 and is now `scripts/probe_accept_filters.py`
+(evidence `docs/probes/56-accept-filters.diff`, facts in `schema.md` "Spec filters accepted, probe 56").
 
 **Probe 54** (`visual-filters/`) ran on 2026-12-13 and is now `scripts/probe_visual_filters.py`
 (evidence `docs/probes/54-visual-filters.diff`, facts in `schema.md` "Filters, probe 54").

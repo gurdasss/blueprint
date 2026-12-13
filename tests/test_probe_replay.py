@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55]
+              39, 40, 52, 53, 54, 55, 56]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -347,6 +347,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
           "specs/map-accept.yaml", "specs/hierarchy-accept.yaml"]),
     (54, ["specs/filters.yaml"]),
     (55, ["specs/filter-candidates.yaml", "specs/page-filters.yaml"]),
+    (56, ["specs/comparisons.yaml", "specs/page-not-in.yaml", "specs/edits.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -849,13 +850,19 @@ def test_54_rebinding_keeps_every_filter_the_user_made(replays, tmp_path, capsys
     assert [f for f in found if f.rule == "format" and "visual.json" in f.message] == []
 
 
+def _filter_field_name(field: dict) -> str:
+    """A filter's column or measure; a sum filter (probe 54) names the column it sums."""
+    body = next(iter(field.values()))
+    return body["Property"] if "Property" in body else _filter_field_name(body["Expression"])
+
+
 def _filters_by_spec_id(report: Path) -> dict[str, list[tuple]]:
     """Each Blueprint visual's filters as (field, howCreated, has a condition, ordinal)."""
     out = {}
     for doc in _visual_docs(report):
         sid = next((a["value"] for a in doc.get("annotations", []) if a.get("name") == "blueprint.visual"), None)
         if sid and sid != "header-1":
-            out[sid] = [(next(iter(f["field"].values()))["Property"], f.get("howCreated"), "filter" in f,
+            out[sid] = [(_filter_field_name(f["field"]), f.get("howCreated"), "filter" in f,
                          f.get("ordinal")) for f in doc.get("filterConfig", {}).get("filters", [])]
     return out
 
@@ -882,6 +889,54 @@ def test_55_what_desktop_kept_of_the_filters_blueprint_wrote(replays):
     [page] = [p for p in pages if p["displayName"] == "Page Filters"]
     assert [(f["field"]["Column"]["Property"], f.get("howCreated"), "filter" in f)
             for f in page["filterConfig"]["filters"]] == [("Region", "User", False), ("Country", "User", True)]
+
+
+def test_56_desktop_kept_every_filter_bp_apply_wrote(replays, tmp_path, capsys):
+    """Probe 56, built entirely by `bp apply`: the comparison codes 2-4, whole numbers in `In`,
+    a doubled apostrophe, a page's `not_in` and a sum filter written `User` were all kept, by name
+    and condition, through every save. Step 01 (pane collapsed) changed no visual; step 02 (pane
+    open, every chart clicked) appended Desktop's automatic cards for the bound fields to **every**
+    chart and took `howCreated` off the two filters on a bound field (a-quote's `In` on Country
+    and a-sum's comparison on the bound sum). The Desktop edit in step 03 changed only the value,
+    and `bp apply` refused naming only that filter; the re-apply with `--overwrite-edits` replaced
+    Desktop's empty Country card, removed a dropped filter, and step 04 kept it byte for byte."""
+    steps = {s.name: s for s in replays[56]}
+    built = _filters_by_spec_id(steps["blueprint: apply specs/ (nine charts, filters from the specs)"].report)
+    s01 = _filters_by_spec_id(steps["01 refresh and save, pane collapsed"].report)
+    s02 = _filters_by_spec_id(steps["02 expand the pane, click each chart"].report)
+    assert s01 == built
+    country, measure = ("Country", None, False, None), ("Total Amount", None, False, None)
+    for sid in ("a-gte", "a-lt", "a-le", "a-in-int"):
+        assert s02[sid] == built[sid] + [country, measure], sid
+    assert s02["edit-me"] == built["edit-me"] + [country, measure]
+    assert s02["a-quote"] == [("Country", None, True, None), measure]
+    assert s02["a-sum"] == [("Amount", None, True, None), country]
+    assert s02["auto-later"] == [country, measure] and s02["p-chart"] == [country, measure]
+    docs01 = _filter_docs(steps["01 refresh and save, pane collapsed"])
+    docs_built = _filter_docs(steps["blueprint: apply specs/ (nine charts, filters from the specs)"])
+    for owner, filters in docs_built.items():
+        assert docs01[owner] == filters, owner  # byte for byte, names and conditions included
+    assert [f["filter"]["Where"][0]["Condition"]["Comparison"]["ComparisonKind"]
+            for sid in ("a-gte", "a-lt", "a-le") for f in docs01[sid]] == [2, 3, 4]
+
+    # step 03: only the value changed, and apply refuses naming only that filter
+    s03 = _filter_docs(steps["03 edit me: Region North to South"])
+    assert [_same_filter(a, b) for a, b in zip(s03["edit-me"], _filter_docs(
+        steps["02 expand the pane, click each chart"])["edit-me"])] == [False, True, True]
+    proj = _copy(steps["03 edit me: Region North to South"], tmp_path)
+    capsys.readouterr()
+    assert main(["apply", str(proj / "specs"), "--report", str(proj), "--guidelines",
+                 str(_pinned_guide(tmp_path)), "--dry-run"]) == 2
+    err = capsys.readouterr().err
+    assert "(edit-me): filter(s) Blueprint wrote were changed in Desktop (Sales[Region])" in err
+    assert err.count("changed in Desktop") == 1
+
+    re = _filters_by_spec_id(steps["blueprint: spec changed, re-applied with --overwrite-edits"].report)
+    assert re["auto-later"] == [measure, ("Country", "User", True, None)]  # the empty card replaced
+    assert re["a-quote"] == [measure]  # Blueprint's filter removed, Desktop's kept
+    assert re["edit-me"] == built["edit-me"] + [country, measure]
+    s04 = steps["04 check the re-applied charts and save (no changes)"]
+    assert _filter_docs(s04) == _filter_docs(steps["blueprint: spec changed, re-applied with --overwrite-edits"])
 
 
 def _filter_docs(step: Step) -> dict[str, list[dict]]:

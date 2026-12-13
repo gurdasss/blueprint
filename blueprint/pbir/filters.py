@@ -41,7 +41,7 @@ from blueprint.pbir.reader import FILTERS_ANNOTATION
 
 # Power BI's ComparisonKind codes, as the vendored semanticQuery 1.4.0 schema names them
 # (QueryComparisonKind: 0 Equal, 1 GreaterThan, 2 GreaterThanOrEqual, 3 LessThan, 4
-# LessThanOrEqual). Desktop has written 1 (probe 54); probe 56 is the acceptance probe for the rest.
+# LessThanOrEqual). Desktop wrote 1 (probe 54) and drew and kept 2-4 as Blueprint wrote them (probe 56).
 COMPARISON_KIND = {"greater_than": 1, "greater_or_equal": 2, "less_than": 3, "less_or_equal": 4}
 # What Desktop keeps changing on a filter that isn't the filter: left out of a filter's digest.
 _VOLATILE = ("howCreated", "ordinal")

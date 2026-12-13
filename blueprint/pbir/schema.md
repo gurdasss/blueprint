@@ -1529,15 +1529,47 @@ the **Filters pane never opened**; step 02 opened it and clicked every chart.
   the save writes only the manifest
   (`tests/test_probe_replay.py::test_55_what_desktop_kept_of_the_filters_blueprint_wrote`).
 
-**Open (what `pbir/filters.py` writes that Desktop hasn't shown yet; acceptance probe 56):**
-- `ComparisonKind` 2, 3 and 4 (greater or equal, less than, less or equal). The codes are the
-  vendored `semanticQuery` 1.4.0 schema's (`QueryComparisonKind`: 0 Equal, 1 GreaterThan,
-  2 GreaterThanOrEqual, 3 LessThan, 4 LessThanOrEqual); Desktop has written only 1.
-- The query alias: Desktop named Sales `s` in every filter seen. Blueprint uses a table's first
-  letter, lowercased (`t` if that isn't a letter), which no other table has confirmed. If Desktop
-  rewrote the alias on a save, a re-apply would see an edit nobody made.
-- Whole numbers inside `In`, a `not_in` on a page, a sum filter written with `howCreated: "User"`
-  (probe 54's had none), and an apostrophe in a text value (written doubled, `'O''Neil'`).
+## Spec filters accepted, probe 56
+
+**Verified 2026-12-13, probe 56** (`scripts/probe_accept_filters.py`; evidence
+`docs/probes/56-accept-filters.diff`, fixture 02, an **acceptance** probe: every filter came from a
+spec through `bp apply`, nothing was written by hand; all content invented). Three pages, nine
+Country-by-Total-Amount charts. Steps: 01 refresh and save with the Filters pane collapsed, 02
+pane open and every chart clicked, 03 a filter edited in the pane, then a Blueprint re-apply of
+changed specs while Desktop had the report open (reloaded through the bridge), 04 a save. The
+user reported no chart that differed from the expected bars in the probe's STEPS.
+
+- **Every condition Blueprint wrote drew as specified and was kept byte for byte**, names
+  included: `ComparisonKind` **2, 3 and 4** on a plain column mean greater-or-equal, less-than and
+  less-or-equal (P1, P2: `>= 150` kept FR/East 150, `<= 150` kept it and `< 150` didn't); whole
+  numbers inside `In` (`100L`, `150L`); the doubled apostrophe `'O''Neil'`; the alias `s`; a
+  page's `not_in` (`Not(In)` + `isInvertedSelectionMode`, P3); and an advanced filter on the
+  visual's `Aggregation` written with `howCreated: "User"` (P4, it filtered the sums).
+- **P5 failed: the step-01 save, pane collapsed, changed no visual at all.** In probe 55 the
+  same kind of save took `howCreated` off a basic `In` on a bound field and added an automatic
+  filter beside it; here a-quote (the same shape) was untouched until step 02. What decides it
+  is not known; a writer must allow either.
+- **P6 failed: step 02 appended Desktop's automatic cards to every chart**, Blueprint filter or
+  not: Country (`Categorical`) and Total Amount (`Advanced`), no condition, no `howCreated`, fresh
+  names, after Blueprint's own. Probe 55 saw them added only to the chart with no
+  `filterConfig`. Step 02 also took `howCreated` off the two Blueprint filters **on a bound
+  field**: a-quote's `In` on Country, and a-sum's comparison on the bound sum, which got no
+  Total Amount card (the chart binds no measure). Filters on unbound fields kept `howCreated`.
+- **A Desktop edit (P7)** changed only the `In` value (North to South): no `ordinal`, same
+  name. `bp apply` with the unchanged specs refused, naming only edit-me's Sales[Region].
+- **The re-apply (P8)** with changed specs and `--overwrite-edits` put Blueprint's Country filter
+  **in place of** Desktop's empty automatic Country card on auto-later (the Total Amount card
+  kept, Blueprint's filter now after it), removed a-quote's dropped filter (Desktop's automatic
+  filter kept), rewrote a-lt's value and put edit-me back to North. Desktop drew it all.
+- **Step 04 (P9) rewrote no page or visual file**: Desktop saved only the report- and
+  model-level files, byte for byte. A re-apply of the final specs changes nothing, the manifest
+  included.
+- `bp check` found no `format` problem in any `visual.json` or `page.json` (P10); `report.json`
+  keeps the 3.4.0 warning.
+
+**Still open:** the query alias for a table whose name doesn't start with `s` (Blueprint uses
+the first letter lowercased, `t` if it isn't a letter; fixture 02 has one table), and what makes
+Desktop rewrite a bound field's filter on one save and not another (P5).
 
 ## Schema versions
 
