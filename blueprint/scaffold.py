@@ -135,3 +135,52 @@ def page_text(page: str, layout: Layout, known: dict[str, Contract]) -> str:
         vtype = default_type(region.role, region.visual, known)
         lines += _visual_lines(region, vtype, page, known)
     return "\n".join(lines) + "\n"
+
+
+def _flow(value) -> str:
+    """A value as YAML flow: JSON is valid YAML, and reads back exactly."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _comment(text: str) -> str:
+    return " ".join(str(text).split())  # one line, whatever the report held
+
+
+def draft_text(d, page_name: str, layouts_available: list[str]) -> str:
+    """A page spec drafted from a page in the report (``pbir/draft.py``). ``layout`` is left
+    empty, so ``bp apply`` refuses it until the writer has chosen one."""
+    p = d.page
+    size = f"{p.width:g}x{p.height:g}" if p.width and p.height else "of no fixed size"
+    lines = [f"# Drafted by `bp new spec --from-page` from page {p.display_name!r} ({p.name}), {size}.",
+             "# `bp apply` builds it as a NEW page beside that one, which it never changes: compare",
+             "# the two, then delete the old page in Power BI Desktop. Choose a layout first",
+             "# (`bp describe --section layouts`); each visual's place on the original page is noted.",
+             ]
+    left_out = d.left_out + [f"page filter: {n}" for n in d.notes]
+    if left_out:
+        lines.append("# Not carried over:")
+        lines += [f"#   - {_comment(n)}" for n in left_out]
+    lines += [f"page: {scalar(page_name)}",
+              f"layout: \"\"  # choose one: {', '.join(layouts_available) or 'none on layouts.search_path'}"]
+    if d.filters:
+        lines.append("filters:")
+        lines += [f"  - {_flow(f)}" for f in d.filters]
+    lines.append("visuals:")
+    for v in d.visuals:
+        lines.append(f"  # was {_comment(v.where)}")
+        lines.append(f"  - type: {v.type}")
+        if v.title:
+            lines.append(f"    title: {_flow(v.title)}")
+        if v.slots:
+            lines.append("    slots:")
+            for name, value in v.slots.items():
+                lines.append(f"      {name}:" + ("" if value is None else f" {_flow(value)}"))
+        if v.options:
+            lines.append(f"    options: {_flow(v.options)}")
+        if v.sort:
+            lines.append(f"    sort: {_flow(v.sort)}")
+        if v.filters:
+            lines.append("    filters:")
+            lines += [f"      - {_flow(f)}" for f in v.filters]
+        lines += [f"    # not carried over: {_comment(n)}" for n in v.notes]
+    return "\n".join(lines) + "\n"

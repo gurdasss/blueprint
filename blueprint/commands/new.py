@@ -23,6 +23,11 @@ data calls for another; ``bp apply`` refuses the skeleton until every empty valu
 
 The file's name is the spec's id (as for any spec). Nothing is overwritten. The skeleton is also
 printed, so an agent has it without reading the file back.
+
+**spec --from-page PAGE --report R** drafts the spec from a page already in the report instead
+(``pbir/draft.py``): what a spec can say exactly is carried over, the layout is left for the
+writer to choose, and what can't be carried is listed in comments. The draft's page name gets
+" (Blueprint)" so applying it builds a new page beside the original (``--page`` names it).
 """
 
 from __future__ import annotations
@@ -34,13 +39,16 @@ from pathlib import Path
 import yaml
 
 from blueprint import guidelines, layouts, scaffold
+from blueprint.pbir import draft, semantic
+from blueprint.pbir.reader import read_report
 from blueprint.scaffold import ScaffoldError
 from blueprint.slots import contracts
 
 KINDS = ("project", "spec", "layout")
 # Each flag belongs to one kind: a flag given with another is refused, not ignored.
-FLAGS = {"layout": "spec", "page": "spec", "rows": "layout"}
-FLAG_NAMES = {"layout": "--layout", "page": "--page", "rows": "--row"}
+FLAGS = {"layout": "spec", "page": "spec", "from_page": "spec", "report": "spec", "rows": "layout"}
+FLAG_NAMES = {"layout": "--layout", "page": "--page", "from_page": "--from-page", "report": "--report",
+              "rows": "--row"}
 
 
 def run(args: argparse.Namespace) -> int:
@@ -120,6 +128,8 @@ def _spec(args: argparse.Namespace) -> int:
     if path.exists():
         raise ScaffoldError(f"{path} exists; nothing was written. Edit it, or choose "
                                      "another name")
+    if getattr(args, "from_page", None) or getattr(args, "report", None):
+        return _from_page(args, path)
     rules = guidelines.for_command(args)
     name = args.layout or rules.layouts.default
     if not name:
@@ -145,6 +155,54 @@ def _spec(args: argparse.Namespace) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.encode("utf-8"))  # bytes: the same file on Windows (no CRLF)
     print(f"Wrote {path}. Fill the empty values, then: bp apply {path} --report <report>")
+    return 0
+
+
+def _from_page(args: argparse.Namespace, path: Path) -> int:
+    if not args.from_page or not args.report:
+        raise ScaffoldError("`bp new spec --from-page PAGE` drafts a spec from a page of --report: "
+                            "give both")
+    if args.layout:
+        raise ScaffoldError("--layout is for a skeleton; a draft from a page leaves the layout for "
+                            "you to choose (`bp describe --section layouts`), so drop --layout")
+    report = read_report(args.report)
+    rules = guidelines.for_command(args, report.root)
+    found = [p for p in report.pages if p.name == args.from_page] or \
+        [p for p in report.pages if p.display_name == args.from_page]
+    if not found:
+        raise ScaffoldError(f"no page {args.from_page!r} in the report (pages: "
+                            + ", ".join(repr(p.display_name) for p in report.pages) + ")")
+    if len(found) > 1:
+        raise ScaffoldError(f"several pages are called {args.from_page!r}; give one's id: "
+                            + ", ".join(p.name for p in found))
+    page = found[0]
+    if page.spec is not None:
+        raise ScaffoldError(f"page {page.display_name!r} is built by spec {page.spec!r}: that spec "
+                            "is the page's source, so edit it rather than drafting another")
+    pbir = report.source.documents[Path("definition.pbir")].data
+    try:
+        model = semantic.load(semantic.model_dir_for(report.root, pbir))
+    except semantic.ModelError as exc:
+        raise ScaffoldError(f"the report's model can't be read ({exc}); a draft needs it to know "
+                            "the hierarchies") from exc
+    known = contracts(rules.visuals)
+    d = draft.draft(page, known, model)
+    if not d.visuals:
+        raise ScaffoldError(f"page {page.display_name!r} has no visual Blueprint can build: "
+                            + "; ".join(d.left_out or ["it is empty"]))
+    name = args.page or f"{page.display_name} (Blueprint)"
+    if any(p.display_name == name for p in report.pages):
+        raise ScaffoldError(f"the report already has a page called {name!r}; pass --page with "
+                            "another name for the new one")
+    text = scaffold.draft_text(d, name, layouts.available(rules.layouts.search_path))
+    print(text, end="")
+    if args.dry_run:
+        print("Dry run: nothing was written.")
+        return 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))  # bytes: the same file on Windows (no CRLF)
+    print(f"Wrote {path}. Choose its layout, fill anything left empty, then: "
+          f"bp apply {path} --report <report>")
     return 0
 
 

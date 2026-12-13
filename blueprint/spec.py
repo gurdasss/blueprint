@@ -235,7 +235,9 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
     if not isinstance(page, str) or not page.strip():
         problems.append("page: required, a non-empty page name")
     layout = data.get("layout")
-    if layout is not None and (not isinstance(layout, str) or not layout.strip()):
+    if isinstance(layout, str) and not layout.strip():  # a draft's (`bp new spec --from-page`)
+        problems.append("layout: empty; choose one (`bp describe --section layouts` lists them)")
+    elif layout is not None and not isinstance(layout, str):
         problems.append("layout: must be a layout name")
     spec_id = data.get("id", default_id)
     if not isinstance(spec_id, str) or not ID_RE.match(spec_id):

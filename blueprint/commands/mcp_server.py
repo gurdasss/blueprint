@@ -69,15 +69,16 @@ defaults to $BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, th
 # Appended to the tool descriptions (MCP only: `bp --help` stays short).
 DESCRIBE_RULES = (
     ". Call it first, before reading any file: these four tools are the whole interface to the "
-    "report. Without `section` it returns an index of sections and sizes: ask for the ones "
-    "needed (`all`: everything); `table`, `type`, `page` narrow them. Don't read or edit the report's own files (the .Report and .SemanticModel folders): "
+    "report. Without `section` it returns an index: ask for the sections needed; `table`, "
+    "`type`, `page` narrow them. Don't read or edit the report's own files (the .Report and .SemanticModel folders): "
     "sections `pages` and `model` say what they hold, and a hand edit is one `check` and `apply` "
     "know nothing about. A spec binds only the fields `model` lists; one the model lacks "
     "(year-over-year, % of total, a month column) is the user's to add in Power BI Desktop: tell "
     "them, never write it. In `types`, a slot without `required` or `list` is optional and takes "
     "one field")
 NEW_RULES = (". Start a page with kind `spec` rather than writing its YAML from scratch; a layout "
-             "none fits is kind `layout` with `rows`")
+             "none fits is kind `layout` with `rows`. `spec` with `from_page` drafts one from an "
+             "existing page (applied, a page beside it)")
 APPLY_RULES = (". The only way to change the report: never edit its files by hand. `theme` and "
                "`snap` change parts of the report the request may not be about (the whole "
                "report's look; a page's visuals, hand-placed ones included): use them only when "
@@ -209,6 +210,8 @@ def build_server() -> MCPServer:
         target: Annotated[str, _p("new", "target", ...)],
         layout: Annotated[Str, _p("new", "layout")] = None,
         page: Annotated[Str, _p("new", "page")] = None,
+        from_page: Annotated[Str, _p("new", "from_page")] = None,
+        report: Annotated[Str, _p("new", "report")] = None,
         rows: Annotated[Strs, _p("new", "rows")] = None,
         guidelines: Annotated[Str, _p("new", "guidelines")] = None,
         dry_run: Annotated[bool, _p("new", "dry_run", False)] = False,

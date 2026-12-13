@@ -63,7 +63,7 @@ exit code and output:
 | Tool | What it does |
 |---|---|
 | `describe` | Read. Everything a page spec can use: visual types and slots, layouts, guideline limits, and with `report`, the model's fields with their types, sort-by columns and format strings, the relationships, and every page with its visuals. Without `section` it returns an index of the sections and their sizes; `section` picks parts (or `all`), and `table`, `type` and `page` narrow them. Read-only. |
-| `new` | Scaffold a file to fill in, never over an existing one: kind `project` (starter guidelines, layouts and a page spec), `spec` (a page spec skeleton from a layout, every field empty) or `layout` (a rows layout from its `rows`, checked against the guidelines). |
+| `new` | Scaffold a file to fill in, never over an existing one: kind `project` (starter guidelines, layouts and a page spec), `spec` (a page spec skeleton from a layout, every field empty, or drafted `from_page` an existing page, which applies as a new page beside it) or `layout` (a rows layout from its `rows`, checked against the guidelines). |
 | `apply` | Write the report, one kind per call: pages from page spec files, the guidelines' theme (`theme`), or the named pages snapped to the grid (`snap`). `dry_run` shows the planned writes. |
 | `check` | Verify the report against the guidelines. Read-only. Exit 1 means findings; each says where its fix is. |
 

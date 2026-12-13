@@ -52,8 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", type=Path, help=REPORT_HELP + "; adds its model fields and pages")
     _guideline_flags(p)
     p.add_argument("--section", action="append", choices=describe_cmd.CHOICES, metavar="NAME",
-                   help="a part to print (repeatable): " + ", ".join(describe_cmd.SECTIONS)
-                        + " or all; without it, an index of their sizes")
+                   help="a part to print (repeatable), or all; without it, an index of the parts and "
+                        "their sizes")
     p.add_argument("--table", action="append", metavar="NAME",
                    help="only this table in model (repeatable)")
     p.add_argument("--type", action="append", metavar="NAME",
@@ -67,20 +67,20 @@ def build_parser() -> argparse.ArgumentParser:
                                    "over a file: a project's starter set, a page spec skeleton, or "
                                    "a rows layout")
     p.add_argument("kind", choices=new_cmd.KINDS,
-                   help="project: starter guidelines, layouts and a page spec, into the folder "
-                        "TARGET; spec: a page spec skeleton, one visual per region of --layout, every "
-                        "field empty, at the .yaml path TARGET (its name is the spec id); layout: a "
-                        "rows layout named TARGET (a bare name goes into layouts.search_path), from "
-                        "--row values")
+                   help="project: starter guidelines, layouts and a page spec, into folder "
+                        "TARGET; spec: a page spec at .yaml path TARGET (its name is the spec id), "
+                        "one visual per region of --layout, fields empty; layout: a rows layout "
+                        "from --row values")
     p.add_argument("target", type=Path,
-                   help="project: a folder (created if missing); spec: a .yaml path, e.g. "
-                        "pages/sales-overview.yaml; layout: a name, or a path ending in .yaml")
-    p.add_argument("--layout", help="spec: the layout to scaffold from (default: the guidelines' "
-                                    "layouts.default)")
+                   help="project: a folder; spec: a .yaml path, e.g. pages/sales.yaml; layout: a name "
+                        "or a .yaml path")
+    p.add_argument("--layout", help="spec: the layout (default: layouts.default)")
     p.add_argument("--page", help="spec: the page name (default: from the file name)")
+    p.add_argument("--from-page", metavar="PAGE",
+                   help="spec: draft it from this page (name or id) of --report")
+    p.add_argument("--report", type=Path, help="with --from-page: the report")
     p.add_argument("--row", dest="rows", action="append", metavar="ROW",
-                   help=f"layout: one row, top to bottom (repeatable): {ROW_SYNTAX}. The visual is "
-                        "the type `bp new spec` suggests there")
+                   help=f"layout: one row, top to bottom (repeatable): {ROW_SYNTAX}")
     _guideline_flags(p)
     p.add_argument("--dry-run", action="store_true", help="print what it would write; write nothing")
     p.set_defaults(func=new_cmd.run)
@@ -89,30 +89,28 @@ def build_parser() -> argparse.ArgumentParser:
                                      "the guidelines' theme (--theme), or named pages snapped to "
                                      "the grid (--snap)")
     p.add_argument("spec", type=Path, nargs="*",
-                   help="page spec YAML file(s), or folders of them; all are checked before any is "
-                        "written")
+                   help="page spec files or folders; all are checked before any is written")
     p.add_argument("--report", type=Path, required=True, help=REPORT_HELP)
     p.add_argument("--theme", action="store_true",
-                   help="write a custom theme from the guidelines' palette and typography and use "
-                        "it (what clears check's theme findings)")
+                   help="write the guidelines' palette and typography as the report's theme (what "
+                        "clears check's theme findings)")
     p.add_argument("--replace-theme", action="store_true",
                    help="with --theme: switch away from the report's existing custom theme (its "
                         "file is kept)")
     p.add_argument("--snap", action="append", metavar="PAGE",
-                   help="snap the visuals on this page (display name or id; repeatable) to the "
-                        "grid, hand-placed ones included. There is no all-pages form: name each")
+                   help="snap the visuals on this page (name or id; repeatable) to the grid, "
+                        "hand-placed ones included; name each page")
     _guideline_flags(p)
     p.add_argument("--dry-run", action="store_true", help="print the planned writes; change nothing")
     p.add_argument("--force-schema", action="store_true",
                    help="write even when a file's schema major version is unknown")
     p.add_argument("--take-over", action="store_true",
-                   help="specs: build a page that another spec built (it becomes this spec's page)")
+                   help="specs: build a page another spec built (it becomes this spec's)")
     p.add_argument("--overwrite-edits", action="store_true",
-                   help="specs: rebind Blueprint visuals whose fields were changed in Desktop to "
-                        "what the spec says")
+                   help="specs: rebind Blueprint visuals edited in Desktop to what the spec says")
     p.add_argument("--resize-pages", action="store_true",
-                   help="specs: resize a page built at another canvas to the guidelines' canvas "
-                        "and re-place its Blueprint visuals; hand-placed visuals stay where they are")
+                   help="specs: resize a page built at another canvas to the guidelines' canvas, "
+                        "re-placing its Blueprint visuals (hand-placed ones stay)")
     p.set_defaults(func=apply_cmd.run)
 
     p = sub.add_parser("check", help="verify against the guidelines (read-only; exit 1 on errors)")
