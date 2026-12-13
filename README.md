@@ -216,7 +216,7 @@ family of related jobs instead of each job having a command of its own.
 
 | Command | What it does |
 |---|---|
-| `bp describe` | **Read.** Everything a spec can use: spec syntax, visual types and slots, layouts (their roles and suggested types), guideline limits, and with `--report` the model's fields in spec syntax (each field's type, sort-by column, summarization and format string, and the relationships) and every page with its visuals (type, region, title, fields, position). `--section` keeps only the named parts. Read-only. |
+| `bp describe` | **Read.** Everything a spec can use: spec syntax, visual types and slots, layouts (their roles and suggested types), guideline limits, and with `--report` the model's fields in spec syntax (each field's type, sort-by column, summarization and format string, and the relationships) and every page with its visuals (type, region, title, fields, position). With no `--section` it prints only an index (each section, what it holds and its size); `--section NAME` (repeatable, or `all`) prints those parts, and `--table`, `--type` and `--page` narrow the model, types and pages to the ones named. Read-only. |
 | `bp new project <dir>` | **Scaffold** a starter set to edit: guidelines with every core key, seven layouts and a page spec. |
 | `bp new spec <file.yaml> [--layout NAME]` | A page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Prints the skeleton. `bp apply` refuses it until every empty value is filled. |
 | `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
@@ -243,7 +243,7 @@ A key outside the core is refused there as in a file, naming the closest real on
 (`--set spacing.margn=4` → `did you mean margin?`).
 
 **For agents writing specs:** start with `bp new project <dir>` for a working set of guidelines,
-layouts and a page spec to edit, then run `bp describe --report <report> --json`. That's the whole
+layouts and a page spec to edit, then run `bp describe --report <report> --json --section all`. That's the whole
 vocabulary in one call: which types, slots, layouts and fields exist, written the way a spec uses
 them, in compact JSON. Ask only for the parts you need with `--section` (repeatable; `spec`,
 `guidelines`, `types`, `layouts`, `model`, `pages`). The model section gives every field's

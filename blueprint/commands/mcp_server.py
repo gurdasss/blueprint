@@ -69,7 +69,8 @@ defaults to $BLUEPRINT_GUIDELINES. If the report is open in Power BI Desktop, th
 # Appended to the tool descriptions (MCP only: `bp --help` stays short).
 DESCRIBE_RULES = (
     ". Call it first, before reading any file: these four tools are the whole interface to the "
-    "report. Don't read or edit the report's own files (the .Report and .SemanticModel folders): "
+    "report. Without `section` it returns an index of sections and sizes: ask for the ones "
+    "needed (`all`: everything); `table`, `type`, `page` narrow them. Don't read or edit the report's own files (the .Report and .SemanticModel folders): "
     "sections `pages` and `model` say what they hold, and a hand edit is one `check` and `apply` "
     "know nothing about. A spec binds only the fields `model` lists; one the model lacks "
     "(year-over-year, % of total, a month column) is the user's to add in Power BI Desktop: tell "
@@ -179,7 +180,7 @@ def _writes(idempotent: bool) -> ToolAnnotations:
 Str = str | None
 Strs = list[str] | None
 # describe --section's choices, so the tool schema lists them as an enum
-Sections = list[Literal[describe_cmd.SECTIONS]] | None  # type: ignore[valid-type]
+Sections = list[Literal[describe_cmd.CHOICES]] | None  # type: ignore[valid-type]
 
 
 Kinds = Literal[new_cmd.KINDS]  # type: ignore[valid-type]
@@ -194,6 +195,9 @@ def build_server() -> MCPServer:
         report: Annotated[Str, _p("describe", "report")] = None,
         guidelines: Annotated[Str, _p("describe", "guidelines")] = None,
         section: Annotated[Sections, _p("describe", "section")] = None,
+        table: Annotated[Strs, _p("describe", "table")] = None,
+        type: Annotated[Strs, _p("describe", "type")] = None,
+        page: Annotated[Strs, _p("describe", "page")] = None,
     ) -> dict[str, Any]:
         return run_tool("describe", locals())
 

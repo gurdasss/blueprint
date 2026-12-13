@@ -31,7 +31,7 @@ run() {
 }
 
 run version  --version
-run describe describe --guidelines guidelines/example.yaml --json
+run describe describe --guidelines guidelines/example.yaml --json --section types
 run describe-report describe --report report --guidelines guidelines/example.yaml --json
 run apply    apply sales-overview.yaml --report report --guidelines guidelines/example.yaml
 run reapply  apply sales-overview.yaml --report report --guidelines guidelines/example.yaml

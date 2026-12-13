@@ -51,9 +51,15 @@ def build_parser() -> argparse.ArgumentParser:
                                         "fields and every page's visuals (read-only)")
     p.add_argument("--report", type=Path, help=REPORT_HELP + "; adds its model fields and pages")
     _guideline_flags(p)
-    p.add_argument("--section", action="append", choices=describe_cmd.SECTIONS, metavar="NAME",
-                   help="only this part (repeatable): " + ", ".join(describe_cmd.SECTIONS)
-                        + " (model and pages need --report)")
+    p.add_argument("--section", action="append", choices=describe_cmd.CHOICES, metavar="NAME",
+                   help="a part to print (repeatable): " + ", ".join(describe_cmd.SECTIONS)
+                        + " or all; without it, an index of their sizes")
+    p.add_argument("--table", action="append", metavar="NAME",
+                   help="only this table in model (repeatable)")
+    p.add_argument("--type", action="append", metavar="NAME",
+                   help="only this type in types (repeatable)")
+    p.add_argument("--page", action="append", metavar="NAME",
+                   help="only this page (name or id) in pages (repeatable)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.set_defaults(func=describe_cmd.run)
 

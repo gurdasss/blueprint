@@ -91,7 +91,7 @@ def _tree(root: Path) -> dict[str, bytes]:
 
 
 STEPS = [
-    ("describe", {"report": "{report}", "guidelines": "{guidelines}"}),
+    ("describe", {"report": "{report}", "guidelines": "{guidelines}", "section": ["types"]}),
     ("check", {"report": "{report}", "guidelines": "{guidelines}"}),
     ("describe", {"report": "{report}", "guidelines": "{guidelines}", "section": ["pages"]}),
     ("apply", {"spec": ["{spec}"], "report": "{report}", "guidelines": "{guidelines}",
@@ -218,7 +218,7 @@ def test_contracts_are_reloaded_on_every_call(tmp_path):
     guide.write_text(GUIDELINES.read_text(encoding="utf-8")
                      + "\nextensions:\n  custom_visuals:\n    search_path: [my-visuals]\n",
                      encoding="utf-8")
-    args = {"guidelines": str(guide)}
+    args = {"guidelines": str(guide), "section": ["types"]}
     first = json.loads(mcp_server.run_tool("describe", args)["stdout"])["types"]
     (mine / "waterfall.yaml").write_text(  # the custom-contract shape tests/test_visual_types uses
         "type: waterfall\nvisual_type: waterfallChart\ninherits: column\n", encoding="utf-8")
@@ -236,7 +236,7 @@ def test_stdio_session_against_bp_mcp():
     async def go():
         async with Client(params) as client:
             tools = (await client.list_tools()).tools
-            r = await client.call_tool("describe", {"guidelines": str(GUIDELINES)})
+            r = await client.call_tool("describe", {"guidelines": str(GUIDELINES), "section": ["types"]})
             return tools, r
     tools, r = asyncio.run(go())
     assert [t.name for t in tools] == list(mcp_server.TOOLS)

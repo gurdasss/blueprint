@@ -34,7 +34,7 @@ bp apply --theme --report <report> --guidelines <g>   # write the guidelines' th
 bp new project <dir>                              # starter guidelines + 7 layouts + a page spec; never overwrites
 bp new layout <name> --row header:64 --row main:fillx2:line,column --guidelines <g>   # a rows layout, checked, into search_path
 bp new spec pages/<id>.yaml --layout <name> --guidelines <g>   # page skeleton: one visual per region, fields empty
-bp describe --report <report> --guidelines guidelines/example.yaml [--json] [--section model ...]   # what a spec can use
+bp describe --report <report> --guidelines guidelines/example.yaml [--json] [--section model ...|all] [--table T] [--type column] [--page P]   # bare: an index of sections + sizes
 BLUEPRINT_UPDATE_GOLDEN=1 pytest tests/test_apply_golden.py   # regenerate apply's golden output after an intended change
 bash scripts/copilot_eval_setup.sh <new dir>      # folder for evaluating Copilot by hand (docs/copilot-checklist.md)
 python scripts/copilot_eval_report.py <dir>        # grade a task: inputs unchanged, pages/fields/gaps, new check findings

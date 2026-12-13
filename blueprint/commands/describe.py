@@ -3,8 +3,12 @@
 Meant for whoever writes specs, usually an LLM agent: the spec syntax, the visual types and their
 slots, the layouts the guidelines can use (with their regions), the guideline limits a page must
 respect, and, with ``--report``, the model's fields written in spec syntax and the pages specs
-have already built. ``--json`` gives the same content in machine-readable form, and
-``--section`` (repeatable) keeps only the named parts, so an agent can ask for just what it needs.
+have already built. ``--json`` gives the same content in machine-readable form.
+
+With no ``--section``, it prints only an **index**: each section, what it holds and how big it is,
+so a reader asks for the parts it needs (``--section all`` for everything). ``--table``, ``--type``
+and ``--page`` narrow the model, types and pages sections to the named tables, visual types and
+pages, and ask for their section by themselves.
 
 The model section gives each field's type, sort-by column, default summarization and format
 string, as the TMDL writes them, and the relationships. A property the TMDL doesn't write is an
@@ -128,6 +132,21 @@ MODEL_BOUNDARY = ("a spec can bind only the fields listed here. Blueprint never 
 
 SECTIONS = ("spec", "guidelines", "types", "layouts", "model", "pages")
 REPORT_SECTIONS = ("model", "pages")  # only with --report
+CHOICES = (*SECTIONS, "all")
+# What each section holds, for the index a bare `describe` prints.
+ABOUT = {
+    "spec": "how to write a page spec: page and visual keys, field syntax, slot and filter keys, "
+            "an example",
+    "guidelines": "the canvas, spacing and page rules a page must respect, and the default layout",
+    "types": "each visual type's slots and options (narrow with --type NAME)",
+    "layouts": "each layout's region roles and the visual types it suggests",
+    "model": "the report's tables, columns, measures, hierarchies and relationships: what a spec "
+             "can bind (narrow with --table NAME)",
+    "pages": "every page of the report and its visuals: type, region, title, fields, position "
+             "(narrow with --page NAME)",
+}
+# A narrowing flag -> the section it narrows (and asks for).
+NARROWS = {"table": "model", "type": "types", "page": "pages"}
 
 
 class DescribeError(Exception):
@@ -135,37 +154,81 @@ class DescribeError(Exception):
 
 
 def run(args: argparse.Namespace) -> int:
-    wanted = list(dict.fromkeys(getattr(args, "section", None) or SECTIONS))
-    needs_report = [s for s in wanted if s in REPORT_SECTIONS]
-    if needs_report and not args.report and getattr(args, "section", None):
-        raise DescribeError(f"--section {', '.join(needs_report)} needs --report")
+    asked = list(getattr(args, "section", None) or [])
+    narrow = {flag: list(getattr(args, flag, None) or []) for flag in NARROWS}
+    implied = [NARROWS[flag] for flag, names in narrow.items() if names]
+    needs_report = [f"--{flag}" for flag in ("table", "page") if narrow[flag]]
+    needs_report += [f"--section {s}" for s in asked if s in REPORT_SECTIONS]
+    if needs_report and not args.report:
+        raise DescribeError(f"{', '.join(needs_report)} needs --report")
     report = read_report(args.report) if args.report else None
     rules = guidelines.for_command(args, report.root if report else None)
-    data = describe(rules, report, tuple(wanted))
+    if not asked and not implied:
+        data = index(rules, report, args.json)
+    else:
+        wanted = SECTIONS if "all" in asked else tuple(dict.fromkeys([*asked, *implied]))
+        data = describe(rules, report, wanted, tables=tuple(narrow["table"]),
+                        types=tuple(narrow["type"]), pages=tuple(narrow["page"]))
     # Compact: --json is read by programs and agents, and indentation was half of its size.
     print(json.dumps(data, ensure_ascii=False, separators=(",", ":")) if args.json
           else to_text(data))
     return 0
 
 
+def index(rules: Guidelines, report: Report | None, as_json: bool) -> dict[str, Any]:
+    """What a bare `describe` prints: each section, what it holds and its size in characters, in
+    the output format asked for, so a reader can tell what is worth asking for."""
+    full = describe(rules, report, SECTIONS)
+    entries: dict[str, Any] = {}
+    for name in SECTIONS:
+        entry: dict[str, Any] = {"about": ABOUT[name]}
+        if name in full:
+            part = {name: full[name]}
+            entry["size"] = len(json.dumps(part, ensure_ascii=False, separators=(",", ":")) if as_json
+                                else to_text(part))
+        else:
+            entry["needs"] = "--report"
+        entries[name] = entry
+    return {"index": entries,
+            "usage": "ask for the sections you need: --section NAME (repeatable), or --section all; "
+                     "--table, --type and --page narrow model, types and pages"}
+
+
 def describe(rules: Guidelines, report: Report | None,
-             sections: tuple[str, ...] = SECTIONS) -> dict[str, Any]:
+             sections: tuple[str, ...] = SECTIONS, *, tables: tuple[str, ...] = (),
+             types: tuple[str, ...] = (), pages: tuple[str, ...] = ()) -> dict[str, Any]:
     """The named sections, in SECTIONS order. Only those are built: the model reads the TMDL and
-    the pages walk every visual, which an agent asking for `types` alone shouldn't pay for."""
+    the pages walk every visual, which an agent asking for `types` alone shouldn't pay for.
+    ``tables``, ``types`` and ``pages`` keep only the named ones in their section."""
     build = {
         "spec": lambda: SPEC_SYNTAX,
         "guidelines": lambda: _guidelines(rules),
-        "types": lambda: _types(rules.visuals),
+        "types": lambda: _types(rules.visuals, types),
         "layouts": lambda: _layouts(rules),
-        "model": lambda: _model(report),
-        "pages": lambda: [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
-                           "size": [p.width, p.height],
-                           "visuals": [_visual(v, rules.visuals) for v in
-                                       sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
-                          for p in report.pages],
+        "model": lambda: _model(report, tables),
+        "pages": lambda: _pages(report, rules.visuals, pages),
     }
     return {name: build[name]() for name in SECTIONS
             if name in sections and (report is not None or name not in REPORT_SECTIONS)}
+
+
+def _pick(what: str, names: tuple[str, ...], known: list[str]) -> None:
+    """Refuse a name that isn't there, naming what is."""
+    for name in names:
+        if name not in known:
+            raise DescribeError(f"no {what} {name!r}" + semantic._did_you_mean(name, known, repr)
+                                + f" ({what}s: {', '.join(known) or 'none'})")
+
+
+def _pages(report: Report, visual_dirs: tuple[Path, ...], names: tuple[str, ...] = ()) -> list[dict]:
+    """Every page, or the ones named (by display name or id)."""
+    _pick("page", tuple(n for n in names if n not in {p.name for p in report.pages}),
+          [p.display_name for p in report.pages])
+    return [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
+             "size": [p.width, p.height],
+             "visuals": [_visual(v, visual_dirs) for v in
+                         sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
+            for p in report.pages if not names or p.display_name in names or p.name in names]
 
 
 def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
@@ -205,9 +268,13 @@ def _guidelines(rules: Guidelines) -> dict[str, Any]:
     }
 
 
-def _types(visual_dirs: tuple[Path, ...] = ()) -> dict[str, Any]:
+def _types(visual_dirs: tuple[Path, ...] = (), names: tuple[str, ...] = ()) -> dict[str, Any]:
+    known = contracts(visual_dirs)
+    _pick("visual type", names, list(known))
     out = {}
-    for name, c in contracts(visual_dirs).items():
+    for name, c in known.items():
+        if names and name not in names:
+            continue
         out[name] = {
             "visual_type": c.visual_type,
             "region": c.region,
@@ -266,7 +333,7 @@ def _ref(model: semantic.SemanticModel, quoted_table: str, name: str, is_measure
     return f"[{name}]" + (f"  (ambiguous: in {', '.join(homes)})" if len(homes) > 1 else "")
 
 
-def _model(report: Report) -> dict[str, Any]:
+def _model(report: Report, names: tuple[str, ...] = ()) -> dict[str, Any]:
     pbir = report.source.documents.get(Path("definition.pbir"))
     try:
         model = semantic.load(semantic.model_dir_for(report.root, pbir.data if pbir else {}))
@@ -276,6 +343,7 @@ def _model(report: Report) -> dict[str, Any]:
     # pane comes first. A hidden table's columns count as hidden, but its own visible measures are
     # listed (a hidden table holding the measures is a common pattern: the Procurement sample's
     # visuals use them). A hidden table with nothing visible (auto-date tables) is left out.
+    _pick("table", names, sorted(model.tables))
     tables: dict[str, Any] = {}
     left_out = []
     for table in sorted(model.tables):
@@ -301,6 +369,11 @@ def _model(report: Report) -> dict[str, Any]:
         }
     shown = set(tables)
     rels = [r for r in model.relationships if r.from_table in shown and r.to_table in shown]
+    rels_left_out = len(model.relationships) - len(rels)  # an end in a table that isn't listed
+    if names:  # the named tables, and the relationships that touch them
+        tables = {t: v for t, v in tables.items() if t in names}
+        rels = [r for r in rels if r.from_table in names or r.to_table in names]
+        left_out = [t for t in left_out if t in names]
     # Always there: a Copilot eval asked for year-over-year growth and every run wrote a measure
     # into the TMDL itself, because nothing it read said that is not Blueprint's to do.
     notes = [MODEL_BOUNDARY]
@@ -313,7 +386,7 @@ def _model(report: Report) -> dict[str, Any]:
             "relationships": [{"from": f"{_quote(r.from_table)}[{r.from_column}]",
                                "to": f"{_quote(r.to_table)}[{r.to_column}]",
                                "properties": r.properties} for r in rels],
-            "relationships_left_out": len(model.relationships) - len(rels)}
+            "relationships_left_out": rels_left_out}
 
 
 def _field(model: semantic.SemanticModel, table: str, q: str, name: str, is_measure: bool,
@@ -330,6 +403,13 @@ def _field(model: semantic.SemanticModel, table: str, q: str, name: str, is_meas
 
 def to_text(data: dict[str, Any]) -> str:
     lines: list[str] = []
+    if "index" in data:
+        lines.append("Sections (bp describe --section NAME, repeatable; --section all for everything)")
+        width = max(map(len, data["index"]))
+        for name, entry in data["index"].items():
+            size = f"{entry['size']:>6} chars" if "size" in entry else f"needs {entry['needs']:<6}"
+            lines.append(f"  {name:<{width}}  {size}  {entry['about']}")
+        lines.append(f"  {data['usage']}")
     if "guidelines" in data:
         lines += _text_guidelines(data["guidelines"])
     if "spec" in data:
@@ -365,6 +445,11 @@ def _text_spec(s: dict[str, Any]) -> list[str]:
     lines += [f"    {k}: {v}" for k, v in s["visual_keys"].items()]
     lines.append("  field references:")
     lines += [f"    {k:<17} {v}" for k, v in s["fields"].items()]
+    lines.append("  a slot entry as a mapping:")
+    lines += [f"    {k}: {v}" for k, v in s["slot_keys"].items()]
+    lines.append("  each filter (page or visual filters:):")
+    lines += [f"    {k}: {v}" for k, v in s["filter_keys"].items()]
+    lines += [f"    {s['filter_rules']}", f"    e.g. {s['filter_example']}"]
     lines.append("  example:")
     lines += [f"    {ln}" for ln in s["example"].splitlines()]
     lines.append("")

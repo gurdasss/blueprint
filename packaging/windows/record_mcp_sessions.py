@@ -29,7 +29,7 @@ from mcp import Client, StdioServerParameters
 HERE = Path(__file__).resolve().parent
 G = {"guidelines": "guidelines/example.yaml"}
 CALLS = [
-    ("describe", {"report": "report", **G}),  # request 3: the extension's test reads its types
+    ("describe", {"report": "report", **G, "section": ["types"]}),  # request 3: the extension's test reads its types
     ("describe", {"report": "report", **G, "section": ["pages"]}),
     ("check", {"report": "report", **G}),
     ("apply", {"spec": ["sales-overview.yaml"], "report": "report", **G}),

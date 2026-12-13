@@ -4,9 +4,11 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
+
 from blueprint import guidelines, spec
 from blueprint.cli import main
-from blueprint.commands.describe import SPEC_SYNTAX, describe
+from blueprint.commands.describe import SECTIONS, SPEC_SYNTAX, describe
 from blueprint.slots import CORE_TYPES
 from tests.builders import make_report
 
@@ -20,7 +22,7 @@ def _describe(capsys, *args) -> dict:
 
 
 def test_types_layouts_and_limits_without_a_report(capsys):
-    d = _describe(capsys)
+    d = _describe(capsys, "--section", "all")
     # describe shows what a spec may use: the core, plus any contracts of the client's own
     assert sorted(d["types"]) == sorted(CORE_TYPES)  # the core, whatever it holds today
     # Defaults are left out (SPEC_SYNTAX["types_section"] says so): optional, one field.
@@ -44,7 +46,7 @@ def test_types_layouts_and_limits_without_a_report(capsys):
 
 def test_model_fields_are_written_in_spec_syntax(capsys, tmp_path: Path):
     shutil.copytree(ROOT / "fixtures" / "02-card-and-chart", tmp_path / "proj")
-    d = _describe(capsys, "--report", str(tmp_path / "proj"))
+    d = _describe(capsys, "--report", str(tmp_path / "proj"), "--section", "all")
     sales = d["model"]["tables"]["Sales"]
     assert {k: v for k, v in sales.items() if k != "fields"} == {
         "columns": ["Sales[Amount]", "Sales[Country]", "Sales[Region]"],
@@ -88,15 +90,16 @@ def test_unusable_layouts_are_flagged(tmp_path: Path):
 
 def test_report_without_a_local_model_still_describes(capsys, tmp_path: Path):
     rd = make_report(tmp_path / "r", {"p": []})
-    d = _describe(capsys, "--report", str(rd))
+    d = _describe(capsys, "--report", str(rd), "--section", "all")
     assert d["model"]["available"] is False and d["model"]["tables"] == {}
-    assert main(["describe", "--report", str(rd)]) == 0
+    assert main(["describe", "--report", str(rd), "--section", "model"]) == 0
     assert "Model fields\n  not available:" in capsys.readouterr().out
 
 
 def test_text_output(capsys, tmp_path: Path):
     shutil.copytree(ROOT / "fixtures" / "02-card-and-chart", tmp_path / "proj")
-    assert main(["describe", "--report", str(tmp_path / "proj"), "--guidelines", str(GUIDE)]) == 0
+    assert main(["describe", "--report", str(tmp_path / "proj"), "--guidelines", str(GUIDE),
+                 "--section", "all"]) == 0
     out = capsys.readouterr().out
     assert ("  kpi                region kpi-row  value*: measure, trend*: column, "
             "target: measure\n") in out
@@ -111,7 +114,7 @@ def test_text_output(capsys, tmp_path: Path):
         "slots:\n  value: { role: Y, accepts: measure, required: true }\n")
     assert "  gauge" not in out
     assert main(["describe", "--report", str(tmp_path / "proj"), "--guidelines", str(GUIDE),
-                 "--visuals", str(mine)]) == 0
+                 "--visuals", str(mine), "--section", "types"]) == 0
     assert "  gauge              region main     value*: measure" in capsys.readouterr().out
     assert "  standard-4-up (default): 1 header, 1 kpi-row, 2 main" in out
     assert "    measures: [Total Amount]" in out
@@ -161,13 +164,62 @@ def test_section_keeps_only_the_named_parts(capsys, tmp_path: Path):
     assert list(_describe(capsys, "--section", "types")) == ["types"]
     assert list(_describe(capsys, "--report", rd, "--section", "model", "--section", "pages")) == [
         "model", "pages"]
-    assert list(_describe(capsys, "--report", rd)) == [
-        "spec", "guidelines", "types", "layouts", "model", "pages"]  # no --section: everything
+    assert list(_describe(capsys, "--report", rd, "--section", "all")) == [
+        "spec", "guidelines", "types", "layouts", "model", "pages"]
     assert main(["describe", "--guidelines", str(GUIDE), "--section", "layouts"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("Layouts") and "Visual types" not in out and "Guidelines:" not in out
     assert main(["describe", "--report", rd, "--guidelines", str(GUIDE), "--section", "model"]) == 0
     assert "Calendar[Month] sorts by Calendar[Month Number]" in capsys.readouterr().out
+
+
+def test_no_section_prints_only_an_index_with_each_sections_size(capsys, tmp_path: Path):
+    """A bare describe is an index: what each section holds and how big it is in the output
+    format asked for, so a reader asks only for what it needs."""
+    rd = str(_model_report(tmp_path))
+    d = _describe(capsys, "--report", rd)
+    assert list(d) == ["index", "usage"] and list(d["index"]) == list(SECTIONS)
+    for name in SECTIONS:
+        alone = json.dumps(_describe(capsys, "--report", rd, "--section", name),
+                           ensure_ascii=False, separators=(",", ":"))
+        assert d["index"][name]["size"] == len(alone), name
+    bare = _describe(capsys)["index"]
+    assert bare["model"]["needs"] == bare["pages"]["needs"] == "--report" and "size" in bare["types"]
+    assert main(["describe", "--guidelines", str(GUIDE)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("Sections (bp describe --section NAME") and "needs --report" in text
+
+
+def test_narrowing_flags_keep_only_what_they_name_and_ask_for_their_section(capsys, tmp_path: Path):
+    rd = str(_model_report(tmp_path))
+    d = _describe(capsys, "--type", "column", "--type", "card")
+    assert list(d) == ["types"] and list(d["types"]) == ["card", "column"]
+    full = _describe(capsys, "--report", rd, "--section", "model")["model"]
+    m = _describe(capsys, "--report", rd, "--table", "Calendar")["model"]
+    assert list(m["tables"]) == ["Calendar"] and m["tables"]["Calendar"] == full["tables"]["Calendar"]
+    assert m["relationships"] == full["relationships"]  # it touches Calendar
+    assert m["relationships_left_out"] == full["relationships_left_out"]
+    both = _describe(capsys, "--report", rd, "--section", "types", "--table", "Calendar", "--type", "card")
+    assert list(both) == ["types", "model"] and list(both["types"]) == ["card"]
+    pages = _describe(capsys, "--report", rd, "--section", "pages")["pages"]
+    one = _describe(capsys, "--report", rd, "--page", pages[0]["name"])["pages"]
+    assert one == pages[:1] == _describe(capsys, "--report", rd, "--page", pages[0]["id"])["pages"]
+
+
+@pytest.mark.parametrize("args, match", [
+    (["--type", "colum"], "no visual type 'colum' (did you mean 'column'?)"),
+    (["--table", "Calender"], "no table 'Calender'"),
+    (["--page", "Nope"], "no page 'Nope'"),
+])
+def test_a_name_that_isnt_there_is_refused(capsys, tmp_path: Path, args, match):
+    rd = str(_model_report(tmp_path))
+    assert main(["describe", "--report", rd, "--guidelines", str(GUIDE), *args]) == 2
+    assert match in capsys.readouterr().err
+
+
+def test_table_and_page_need_a_report(capsys):
+    assert main(["describe", "--guidelines", str(GUIDE), "--table", "Sales", "--page", "P"]) == 2
+    assert "--table, --page needs --report" in capsys.readouterr().err
 
 
 def test_a_report_section_without_a_report_is_a_clear_error(capsys):
