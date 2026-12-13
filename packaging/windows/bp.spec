@@ -21,7 +21,7 @@ from PyInstaller.utils.hooks import collect_data_files
 datas = collect_data_files(
     "blueprint",
     includes=["*.yaml", "visuals/*.yaml", "starter/*.yaml", "starter/layouts/*.yaml",
-              "starter/pages/*.yaml", "pbir/schemas/**/*.json"],
+              "starter/pages/*.yaml", "starter/images/*.svg", "pbir/schemas/**/*.json"],
 )
 
 a = Analysis(

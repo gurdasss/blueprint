@@ -154,7 +154,7 @@ def test_new_project_tool_matches_the_cli(tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(tool["argv"]) == tool["exit_code"] == 0
     assert capsys.readouterr().out == tool["stdout"]
-    assert _tree(target) == written and len(written) == 9
+    assert _tree(target) == written and len(written) == 10
 
 
 def test_paths_are_made_absolute(card_chart_fixture, tmp_path, monkeypatch):

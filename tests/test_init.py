@@ -17,6 +17,7 @@ SOURCES = {
     "guidelines.yaml": ROOT / "template" / "guidelines.template.yaml",
     "layouts/standard-dashboard.yaml": ROOT / "template" / "layout.template.yaml",
     "pages/overview.yaml": ROOT / "template" / "page.template.yaml",
+    "images/arrow-right.svg": ROOT / "template" / "images" / "arrow-right.svg",
     **{f"layouts/{p.name}": p for p in (ROOT / "guidelines" / "layouts").glob("*.yaml")},
 }
 

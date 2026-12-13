@@ -29,13 +29,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from blueprint import guidelines, layouts, manifest, spec
+from blueprint import guidelines, images, layouts, manifest, spec
 from blueprint.commands import snap as snap_cmd
 from blueprint.commands import theme as theme_cmd
 from blueprint.grid import EPS
 from blueprint.model import Page, Rect, Report, Visual
 from blueprint.pbir import filters as pbir_filters
-from blueprint.pbir import ids, registry, render, semantic, writer
+from blueprint.pbir import ids, registry, render, resources, semantic, writer
 from blueprint.pbir.reader import read_report
 from blueprint.plan import Plan, tell_written
 from blueprint.slots import contracts
@@ -328,6 +328,9 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     placements = layouts.place(page_spec, layout, rules.visuals)
     bindings, sorts = _resolve(placements, report, rules.visuals, rules.palette)
     page_filters, visual_filters = _resolve_filters(page_spec, report)
+    found = {vs.image: images.find(vs.image, rules.images) for vs in page_spec.visuals
+             if vs.image and not vs.ignore}
+    links = _resolve_links(page_spec, report, {page_spec.page: page_spec.id, **getattr(args, "run_pages", {})})
     overwrite = getattr(args, "overwrite_edits", False)
     known = contracts(rules.visuals)
     plan = Plan(root=report.root)
@@ -336,6 +339,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules))
     plan.warnings.extend(layouts.cramped(layout))
     plan.notes.extend(layout.notes)
+    _store_images(plan, report, found, force_schema=args.force_schema)
     built_with = f"{rules.name}@{rules.version}"
     rule = rules.typography.get("header")
     header_style = render.text_style(rule.fonts[0] if rule and rule.fonts else None,
@@ -410,6 +414,10 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     for p in placements:
         vs, contract, rect = p.visual, known[p.visual.type], p.region.rect
         want = bindings.get(vs.id, {})
+        img = found.get(vs.image) if vs.image else None
+        parts = render.element_parts(
+            contract, render.image_ref(img.file_name, img.stored_name, resources.PACKAGE) if img else None,
+            vs.text, links.get(vs.link) if vs.link else None)
         current = existing.pop(vs.id, None)
         if current is not None:
             if current.visual_type != contract.visual_type:
@@ -505,6 +513,10 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if current.region != p.region.key:
                 current.source.data = render.with_annotations(
                     current.source.data, render.visual_annotations(vs.id, p.region.key))
+            if parts:
+                current.source.data, changed = render.with_parts(current.source.data, parts)
+                if changed:
+                    current.notes.append(_parts_said(vs))
             if vs.type == "header":
                 updated = render.with_textbox(current.source.data, vs.title or "", header_style)
                 if updated is None:
@@ -530,12 +542,15 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                             sort=sorts.get(vs.id), active_roles=contract.active_roles,
                             all_level_roles=contract.all_level_roles)
         doc = pbir_filters.reconcile(doc, (pid, vs.id), visual_filters.get(vs.id, [])).doc
+        if parts or contract.objects or contract.visual_flags or contract.how_created:
+            doc = render.element(doc, contract, parts)
         if parent is not None:
             doc = render.with_parent(doc, parent)
         writer.add_create(plan, PAGES / pid / "visuals" / vid / "visual.json", doc,
                           f"new {vs.type} {vs.id!r} in region {p.region.key} at "
                           f"{rect.x},{rect.y} {rect.width}x{rect.height}"
                           + (f", in group {vs.group!r}" if parent else "")
+                          + (f", {_parts_said(vs)}" if parts else "")
                           + _filters_said(visual_filters.get(vs.id, [])))
         z, tab = z + STEP, tab + STEP
         plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
@@ -672,7 +687,63 @@ def _print(paths: list[Path], plans: list[Plan]) -> None:
     print("\n\n".join(f"== {path}\n{plan.render()}" for path, plan in zip(paths, plans, strict=True)))
 
 
-_SPEC_PROBLEMS = (spec.SpecError, layouts.LayoutError, semantic.ModelError, ApplyError)
+_SPEC_PROBLEMS = (spec.SpecError, layouts.LayoutError, semantic.ModelError, ApplyError, images.ImageError)
+
+
+def _parts_said(vs: spec.VisualSpec) -> str:
+    said = [f"image {vs.image!r}" if vs.image else "", f"text {vs.text!r}" if vs.text else "",
+            f"goes to page {vs.link!r}" if vs.link else ""]
+    return ", ".join(s for s in said if s)
+
+
+def _resolve_links(page_spec: spec.PageSpec, report: Report, run_pages: dict[str, str]) -> dict[str, str]:
+    """Each ``page:`` a visual links to, by display name, as the page's folder name: what
+    ``visualLink.navigationSection`` holds (probe 59). A page another spec in this run builds
+    gets the folder its spec built before (a renamed page keeps it), else the name it will be
+    created with (``ids.page_id`` derives it from the page's name), so the pre-flight, which sees
+    the report before any spec writes, can plan it. ``run_pages``: page name -> spec id."""
+    out: dict[str, str] = {}
+    for vs in page_spec.visuals:
+        if not vs.link or vs.ignore or vs.link in out:
+            continue
+        built = [p for p in report.pages if vs.link in run_pages and p.spec == run_pages[vs.link]]
+        named = built or [p for p in report.pages if p.display_name == vs.link]
+        if len(named) > 1:
+            raise ApplyError(f"visuals[{vs.index}] ({vs.id}).page: {len(named)} pages are named "
+                             f"{vs.link!r}; rename one in Desktop so the link can say which")
+        if named:
+            out[vs.link] = named[0].name
+        elif vs.link in run_pages:
+            out[vs.link] = ids.page_id(vs.link, {p.name for p in report.pages})
+        else:
+            pages = ", ".join(repr(p.display_name) for p in report.pages)
+            raise ApplyError(f"visuals[{vs.index}] ({vs.id}).page: no page {vs.link!r} in the report "
+                             f"({pages}) or in the specs of this run; apply its spec with this one, "
+                             "or name a page that exists")
+    return out
+
+
+def _store_images(plan: Plan, report: Report, found: dict[str, images.Image], *, force_schema: bool) -> None:
+    """Copy each image the spec names into RegisteredResources, byte for byte (probe 59), and
+    list it in report.json. A copy whose source changed is rewritten in place."""
+    if not found:
+        return
+    report_doc = report.source.documents.get(Path("definition/report.json"))
+    if report_doc is None:
+        raise ApplyError("definition/report.json is missing; open and save the report in Power BI "
+                         "Desktop first")
+    for img in sorted(found.values(), key=lambda i: i.name):
+        writer.add_file(plan, Path("StaticResources") / resources.PACKAGE / img.stored_name,
+                        img.path.read_bytes(), f"image {img.name!r} ({img.path.name}) stored as "
+                        f"{img.stored_name}")
+    have = resources.items(report_doc.data)
+    wanted = [{"name": i.stored_name, "path": i.stored_name, "type": "Image"}
+              for i in sorted(found.values(), key=lambda i: i.name)]
+    missing = [w for w in wanted if have.get(w["name"]) != w]
+    if missing:
+        writer.add_modify(plan, report_doc, resources.with_items(report_doc.data, missing),
+                          "register " + ", ".join(w["name"] for w in missing) + " in RegisteredResources",
+                          force_schema=force_schema)
 
 
 def _same_page_twice(paths: list[Path]) -> list[str]:
@@ -688,6 +759,19 @@ def _same_page_twice(paths: list[Path]) -> list[str]:
                 problems.append(f"{path}: {what} {key!r} is also used by {seen[key]}")
             seen.setdefault(key, path)
     return problems
+
+
+def _run_pages(paths: list[Path]) -> dict[str, str]:
+    """The pages this run's specs build (name -> spec id): what a `page:` link may name before
+    the page exists, or before a renamed page has its new name."""
+    out = {}
+    for path in paths:
+        try:
+            s = spec.load(path)
+        except spec.SpecError:
+            continue
+        out.setdefault(s.page, s.id)
+    return out
 
 
 # One kind of write per run, and each flag only with its kind: three separate plans of the same
@@ -727,6 +811,7 @@ def run(args: argparse.Namespace) -> int:
     paths = spec_paths(args.spec)
     # Pre-flight: every spec against the report as it is now. Nothing is written unless all pass.
     problems = _same_page_twice(paths)
+    args.run_pages = _run_pages(paths)
     plans: list[Plan] = []
     for path in paths:
         try:

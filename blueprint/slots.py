@@ -17,13 +17,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 VISUALS_DIR = Path(__file__).resolve().parent / "visuals"
-CORE_TYPES = ("area", "bar", "card", "column", "donut", "header", "kpi", "line", "map",
-               "matrix", "multi-row-card", "pie", "scatter", "slicer", "stacked-bar",
-               "stacked-column", "stacked-column-100", "table")
+CORE_TYPES = ("area", "bar", "button", "card", "column", "donut", "header", "image", "kpi", "line",
+              "map", "matrix", "multi-row-card", "pie", "scatter", "shape", "slicer", "stacked-bar",
+              "stacked-column", "stacked-column-100", "table")
 # "hierarchy": a hierarchy built in the model, written like a column (Table[Hierarchy]). It's one
 # field, as in Desktop's wells, that binds all its levels in order (probes 16, 18). So a slot that
 # takes a single field can take one, without also allowing a list of columns there.
@@ -82,12 +83,49 @@ class Option:
 
 
 @dataclass(frozen=True)
+class Entry:
+    """One entry of ``visual.objects.<object>`` a fresh visual of the type carries (probe 59: a
+    blank button's icon, a rectangle's shape): its selector id (None: no selector) and literals."""
+    object: str
+    selector: str | None
+    properties: dict[str, str]  # property -> PBIR literal
+
+
+@dataclass(frozen=True)
+class ImagePart:
+    """Where a spec's image goes (probe 59): ``objects.<object>`` entry ``selector``, property
+    ``property`` = ``{image: {name, url, scaling}}``, beside the ``with`` literals."""
+    key: str  # the spec key naming the image: `image` on an image, `icon` on a button
+    object: str
+    property: str
+    selector: str | None = None
+    with_: dict[str, str] = field(default_factory=dict)
+    required: bool = False
+
+
+@dataclass(frozen=True)
+class TextPart:
+    """Where a spec's ``text:`` goes (probe 59, a button): ``objects.<object>`` = a ``show: true``
+    entry with no selector, then ``text`` under selector ``selector``."""
+    object: str
+    selector: str | None = None
+
+
+@dataclass(frozen=True)
 class Contract:
     type: str
     visual_type: str
-    region: str
+    region: str | None  # the role it fills by default; None: a spec must say (`region:`)
     slots: dict[str, Slot]
     options: dict[str, Option] = field(default_factory=dict)
+    # Elements (probe 59): what a fresh visual of the type carries beside its objects, and the
+    # spec keys it takes. A type with none of these is a data visual, as before.
+    how_created: str | None = None  # the container's top-level `howCreated`
+    visual_flags: dict[str, Any] = field(default_factory=dict)  # `visual.<key>` on a fresh one
+    objects: tuple[Entry, ...] = ()  # objects entries on a fresh one
+    image: ImagePart | None = None
+    text: TextPart | None = None
+    link: bool = False  # takes `page:`, a page link (`visualContainerObjects.visualLink`)
 
     @property
     def active_roles(self) -> frozenset[str]:
@@ -152,6 +190,42 @@ def _resolve(name: str, raw: dict[str, tuple[Path, dict]], chain: tuple[str, ...
     return merged
 
 
+_ELEMENT_KEYS = ("how_created", "visual", "objects", "image", "text", "link")
+
+
+def _literals(raw: Any, where: str) -> dict[str, str]:
+    if not isinstance(raw, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise ContractError(f"{where}: properties must map names to quoted PBIR literals")
+    return dict(raw)
+
+
+def _elements(data: dict, where: str) -> dict[str, Any]:
+    """The element keys of a contract (probe 59), as ``Contract`` fields."""
+    out: dict[str, Any] = {}
+    if (hc := data.get("how_created")) is not None:
+        if not isinstance(hc, str):
+            raise ContractError(f"{where}: how_created must be text")
+        out["how_created"] = hc
+    if (flags := data.get("visual")) is not None:
+        if not isinstance(flags, dict):
+            raise ContractError(f"{where}: visual must be a mapping of visual-level keys")
+        out["visual_flags"] = dict(flags)
+    entries = []
+    for e in data.get("objects") or []:
+        entries.append(Entry(str(e["object"]), e.get("selector"), _literals(e["properties"], where)))
+    out["objects"] = tuple(entries)
+    if (img := data.get("image")) is not None:
+        out["image"] = ImagePart(str(img["key"]), str(img["object"]), str(img["property"]),
+                                 img.get("selector"), _literals(img.get("with") or {}, where),
+                                 bool(img.get("required", False)))
+        if out["image"].key not in ("image", "icon"):
+            raise ContractError(f"{where}: image.key must be image or icon (the spec keys)")
+    if (text := data.get("text")) is not None:
+        out["text"] = TextPart(str(text["object"]), text.get("selector"))
+    out["link"] = bool(data.get("link", False))
+    return out
+
+
 def _contract(data: dict, where: str, stem: str) -> Contract:
     try:
         slots = {}
@@ -183,7 +257,8 @@ def _contract(data: dict, where: str, stem: str) -> Contract:
                 else:
                     literals[key] = str(raw)
             options[name] = Option(name, spec["object"], spec["property"], literals, props)
-        contract = Contract(data["type"], data["visual_type"], data["region"], slots, options)
+        contract = Contract(data["type"], data["visual_type"], data["region"], slots, options,
+                            **_elements(data, where))
         for slot in slots.values():
             unknown = [s for s in slot.list_excludes if s not in slots]
             if unknown or (slot.list_excludes and not slot.ordered):

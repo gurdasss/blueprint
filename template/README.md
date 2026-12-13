@@ -9,6 +9,7 @@ spec** per page — and writes Power BI PBIR pages from them.
 | `guidelines.template.yaml` | Your house standard: canvas, grid, margin, gutter, palette, fonts, page rules. One per organisation. | **Copy it.** Save as anything, e.g. `my-guidelines.yaml`. |
 | `layout.template.yaml` | One named arrangement of rows and columns. The guidelines give it pixels, so it fits any canvas. | **Copy it** to `layouts/<name>.yaml` — see the warning below. |
 | `page.template.yaml` | One page: which visuals, and what data goes in them. One per page. | **Copy it** per page, e.g. `overview.yaml`. |
+| `images/` | Your icons and logos, `<name>.svg` or `<name>.png`. A spec names one (`image: logo`, `icon: arrow-right`) as it names a layout. `arrow-right.svg` is an example. | **Add yours** beside it. |
 
 That's the whole folder: three files to copy, and this page. `bp new project <folder>` copies them
 for you, with the layout already named to match, the six shipped layouts beside it, and the

@@ -1,7 +1,7 @@
 """`bp new project|spec|layout TARGET`: write the files Blueprint reads, to fill in rather than
 write from scratch. It never touches a report and never overwrites a file.
 
-- ``project DIR``: the starter set, guidelines + layouts + a page spec (:func:`_project`);
+- ``project DIR``: the starter set, guidelines + layouts + a page spec + an example icon (:func:`_project`);
 - ``spec FILE --layout NAME``: a page spec skeleton, one visual per region (:func:`_spec`);
 - ``layout NAME --row ...``: a rows layout from its rows (:func:`_layout`).
 
@@ -80,7 +80,8 @@ STARTER_DIR = Path(__file__).resolve().parent.parent / "starter"
 
 def starter_files() -> list[Path]:
     """The starter files, relative to ``STARTER_DIR``, in a stable order."""
-    return sorted(p.relative_to(STARTER_DIR) for p in STARTER_DIR.rglob("*.yaml"))
+    return sorted(p.relative_to(STARTER_DIR) for p in STARTER_DIR.rglob("*")
+                  if p.is_file() and p.suffix in (".yaml", ".svg"))
 
 
 def _project(args: argparse.Namespace) -> int:
@@ -102,6 +103,7 @@ def _project(args: argparse.Namespace) -> int:
     print("                       layouts. Every key is commented; edit the values")
     print(f"  layouts/             {len(layouts)} layouts, found by guidelines.yaml's layouts.search_path")
     print("  pages/overview.yaml  a page spec. Its field names are invented: replace them")
+    print("  images/              icons and logos a spec names (image: <name>, icon: <name>)")
     print("Next:")
     print("  1. bp describe --report <your report> --guidelines guidelines.yaml")
     print("     lists the visual types, layouts and your model's real field names")

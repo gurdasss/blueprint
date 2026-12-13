@@ -87,6 +87,12 @@ def draft(page: Page, known: dict[str, Contract], model: SemanticModel) -> Draft
                             + (f" titled {v.title!r}" if v.title else "")
                             + ": no visual type of Blueprint's describes it")
             continue
+        if contract.image or contract.text or contract.link or contract.objects:
+            # Its image is the report's own copy, and no guidelines image name says which file it
+            # was; its link and text could be read, but an element half carried over isn't exact.
+            left_out.append(f"{contract.type} {_where(v)}: an image, button or shape is left out; "
+                            "add it to the spec by hand (images by their name in the guidelines)")
+            continue
         if not contract.slots:  # a text box: which one is the title is the writer's call
             text = (v.text or "").strip().replace("\n", " ")
             left_out.append(f"text box {_where(v)}"

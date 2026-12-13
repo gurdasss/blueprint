@@ -495,3 +495,88 @@ def with_parent(doc: dict, group_name: str | None) -> dict:
         at = next((i + 1 for i, (k, _) in enumerate(items) if k == "position"), len(items))
         out = dict([*items[:at], ("parentGroupName", group_name), *items[at:]])
     return out
+
+
+# ── Elements: images, buttons and shapes (probe 59) ────────────────────────────────────────────
+# Where each part goes is the type's contract's (slots.Entry/ImagePart/TextPart); these write the
+# shapes probe 59 recorded, whatever the type.
+
+# A part Blueprint owns: (container, object, selector id or None, properties) where container is
+# "objects" or "visualContainerObjects".
+Part = tuple[str, str, "str | None", dict]
+_BODY_ORDER = ("visualType", "query", "objects", "visualContainerObjects")
+
+
+def image_ref(file_name: str, stored_name: str, package: str) -> dict:
+    """``{image: {name, url, scaling}}``: an image stored in ``package`` (probe 59)."""
+    return {"image": {
+        "name": _literal(_quote(file_name)),
+        "url": {"expr": {"ResourcePackageItem": {"PackageName": package, "PackageType": 1,
+                                                  "ItemName": stored_name}}},
+        "scaling": _literal("'Normal'"),
+    }}
+
+
+def element_parts(contract: Any, image: dict | None, text: str | None, page: str | None) -> list[Part]:
+    """What a spec's ``image:``/``icon:``, ``text:`` and ``page:`` write, in the order Desktop
+    wrote them. ``image`` is an :func:`image_ref`; ``page`` the target page's folder name."""
+    out: list[Part] = []
+    if image is not None and contract.image is not None:
+        part = contract.image
+        out.append(("objects", part.object, part.selector,
+                    {**{k: _literal(v) for k, v in part.with_.items()}, part.property: image}))
+    if text is not None and contract.text is not None:
+        out.append(("objects", contract.text.object, None, {"show": _literal("true")}))
+        out.append(("objects", contract.text.object, contract.text.selector, {"text": _literal(_quote(text))}))
+    if page is not None:
+        out.append(("visualContainerObjects", "visualLink", None,
+                    {"show": _literal("true"), "type": _literal("'PageNavigation'"),
+                     "navigationSection": _literal(_quote(page))}))
+    return out
+
+
+def _ordered(body: dict) -> dict:
+    head = {k: body[k] for k in _BODY_ORDER if k in body}
+    return {**head, **{k: v for k, v in body.items() if k not in head}}
+
+
+def _matches(entry: Any, selector: str | None) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    return entry.get("selector") == {"id": selector} if selector else "selector" not in entry
+
+
+def with_parts(visual_doc: dict, parts: list[Part]) -> tuple[dict, bool]:
+    """``visual_doc`` with each part's properties set in its entry (the one with its selector,
+    appended if there is none), every other property and entry left as it is; and whether
+    anything changed."""
+    body = dict(visual_doc.get("visual") or {})
+    changed = False
+    for container, obj, selector, props in parts:
+        objects = dict(body.get(container) or {})
+        entries = list(objects.get(obj) or [])
+        at = next((i for i, e in enumerate(entries) if _matches(e, selector)), None)
+        if at is None:
+            entries.append({"properties": dict(props), **({"selector": {"id": selector}} if selector else {})})
+            changed = True
+        else:
+            have = dict(entries[at].get("properties") or {})
+            if any(have.get(k) != v for k, v in props.items()):
+                entries[at] = {**entries[at], "properties": {**have, **props}}
+                changed = True
+        objects[obj] = entries
+        body[container] = objects
+    return {**visual_doc, "visual": _ordered(body)}, changed
+
+
+def element(visual_doc: dict, contract: Any, parts: list[Part]) -> dict:
+    """A fresh visual of an element type: the contract's own entries, the spec's parts, its
+    ``visual`` flags last in ``visual`` and ``howCreated`` last in the container (probe 59)."""
+    fixed: list[Part] = [("objects", e.object, e.selector, {k: _literal(v) for k, v in e.properties.items()})
+                         for e in contract.objects]
+    doc, _ = with_parts(visual_doc, [*fixed, *parts])
+    body = {k: v for k, v in doc["visual"].items() if k not in contract.visual_flags}
+    doc = {**doc, "visual": {**body, **contract.visual_flags}}
+    if contract.how_created is not None:
+        doc = {**{k: v for k, v in doc.items() if k != "howCreated"}, "howCreated": contract.how_created}
+    return doc

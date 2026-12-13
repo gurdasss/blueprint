@@ -1,0 +1,12 @@
+# Spec type `shape`: a rectangle. Probe 59 (by hand): `visualType: shape`, `shape.tileShape
+# 'rectangle'`, `rotation.shapeAngle 0L` and `howCreated: InsertVisualButton`. Its fill and outline
+# are Desktop's defaults: no probe has written them.
+type: shape
+visual_type: shape
+region: null  # no default: a spec puts it with `region:` (a header icon, a nav row, a band)
+slots: {}
+how_created: InsertVisualButton
+visual: { drillFilterOtherVisuals: true }
+objects:
+  - { object: shape, properties: { tileShape: "'rectangle'" } }
+  - { object: rotation, properties: { shapeAngle: "0L" } }

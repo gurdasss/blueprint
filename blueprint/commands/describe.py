@@ -23,7 +23,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from blueprint import guidelines, layouts, manifest, spec
+from blueprint import guidelines, images, layouts, manifest, spec
 from blueprint.guidelines import Guidelines
 from blueprint.model import Report, Visual
 from blueprint.pbir import semantic
@@ -62,6 +62,12 @@ SPEC_SYNTAX = {
                    "filter_keys). Not on a header",
         "group": "optional group name; visuals sharing it (two or more) become one Desktop group "
                  "around their regions. Each is still placed in its own region",
+        "image": "an image's picture (required there): the name of one of the guidelines' images "
+                 "(see guidelines.images), never a path",
+        "icon": "optional; a button's icon: the name of one of the guidelines' images",
+        "text": "optional; a button's text",
+        "page": "optional, on an image or a button: the name of the page it goes to when clicked "
+                "(a page in the report, or one this run's specs build)",
     },
     "fields": {
         "Table[Column]": "a column ('Table name'[Column] when the name has spaces or symbols)",
@@ -269,6 +275,8 @@ def _guidelines(rules: Guidelines) -> dict[str, Any]:
         "require_title": rules.page.require_title,
         "title_region": rules.page.title_region,
         "default_layout": rules.layouts.default,
+        # what a spec's `image:` or `icon:` may name
+        "images": images.available(rules.images),
     }
 
 
@@ -285,6 +293,10 @@ def _types(visual_dirs: tuple[Path, ...] = (), names: tuple[str, ...] = ()) -> d
             "slots": {s.name: _slot(s) for s in c.slots.values()},
             "options": {o.name: list(o.values) for o in c.options.values()},
         }
+        takes = ([f"{c.image.key}" + (" (required)" if c.image.required else "")] if c.image else []) \
+            + (["text"] if c.text else []) + (["page"] if c.link else [])
+        if takes:
+            out[name]["takes"] = takes
     return out
 
 
@@ -470,7 +482,7 @@ def _text_spec(s: dict[str, Any]) -> list[str]:
 
 
 def _text_types(types: dict[str, Any]) -> list[str]:
-    lines = ["Visual types (type -> default region; slots: accepted kinds, * required, [] list allowed)"]
+    lines = ["Visual types (type -> default region, (set): the spec says; slots: accepted kinds, * required, [] list allowed)"]
     for name, t in types.items():
         slots = ", ".join(f"{n}{'*' if sl.get('required') else ''}{'[]' if sl.get('list') else ''}: "
                           f"{'|'.join(sl['accepts'])}"
@@ -479,8 +491,12 @@ def _text_types(types: dict[str, Any]) -> list[str]:
                           for n, sl in t["slots"].items())
         options = "; options " + ", ".join(f"{n}: {'|'.join(v)}" for n, v in t["options"].items()) \
             if t["options"] else ""
+        takes = "takes " + ", ".join(t["takes"]) if t.get("takes") else ""
         width = max(map(len, types))
-        lines.append(f"  {name:<{width}} region {t['region']:<8} {slots or '(no slots)'}{options}")
+        region = t["region"] or "(set)"  # no default: the spec's region: says
+        body = slots or takes or "(no slots)"
+        extra = f"; {takes}" if slots and takes else ""
+        lines.append(f"  {name:<{width}} region {region:<8} {body}{options}{extra}")
     lines.append("")
     return lines
 

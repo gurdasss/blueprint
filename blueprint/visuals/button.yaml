@@ -1,0 +1,16 @@
+# Spec type `button`: Desktop's blank button, with an optional icon from the guidelines' images
+# (`icon: <name>`), text (`text:`) and a page link (`page:`). Probe 59 (by hand): a blank button is
+# `actionButton` with `icon.shapeType 'blank'` under selector `default` and top-level
+# `howCreated: InsertVisualButton`; a custom icon is `shapeType 'custom'` plus `image: {image:
+# {name, url, scaling}}` in that entry; text is `text: [{show: true}, {text, selector default}]`.
+type: button
+visual_type: actionButton
+region: null  # no default: a spec puts it with `region:` (a header icon, a nav row, a band)
+slots: {}
+how_created: InsertVisualButton
+visual: { drillFilterOtherVisuals: true }
+objects:
+  - { object: icon, selector: default, properties: { shapeType: "'blank'" } }
+image: { key: icon, object: icon, property: image, selector: default, with: { shapeType: "'custom'" } }
+text: { object: text, selector: default }
+link: true

@@ -237,10 +237,10 @@ def test_which_well_carries_active_is_declared_by_each_contract():
     fact about one well of one type, so each contract declares it."""
     c = contracts()
     assert {t: sorted(c[t].active_roles) for t in CORE_TYPES} == {
-        "area": ["Category"], "bar": ["Category"], "card": [], "column": ["Category"],
-        "donut": ["Category"], "header": [], "kpi": [], "line": ["Category"],
+        "area": ["Category"], "bar": ["Category"], "button": [], "card": [], "column": ["Category"],
+        "donut": ["Category"], "header": [], "image": [], "kpi": [], "line": ["Category"],
         "matrix": ["Columns", "Rows"], "pie": ["Category"], "slicer": ["Values"],
-        "map": ["Category"], "multi-row-card": [], "scatter": ["Category"],
+        "map": ["Category"], "multi-row-card": [], "scatter": ["Category"], "shape": [],
         "stacked-bar": ["Category"], "stacked-column": ["Category"],
         "stacked-column-100": ["Category"], "table": []}
 

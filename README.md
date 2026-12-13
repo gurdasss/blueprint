@@ -133,7 +133,7 @@ Built and tested on **WSL2 (Ubuntu) + Python 3.12**.
 pip install blueprint-pbi
 ```
 
-That gives you the `bp` command, the 18 visual contracts and the vendored PBIR schemas.
+That gives you the `bp` command, the 21 visual contracts and the vendored PBIR schemas.
 Layouts and guidelines are files you write: `bp new project` writes a starter set to edit (the
 repository's `template/` and `guidelines/layouts/`, copied into the folder you name).
 
@@ -465,7 +465,43 @@ visuals:
 
 The core ships every type a Desktop probe has verified: `header`, `card`, `multi-row-card`,
 `kpi`, `column`, `bar`, `line`, `area`, `scatter`, `table`, `matrix`, `slicer`, `pie`, `donut`,
-`map`, `stacked-column`, `stacked-column-100` and `stacked-bar`.
+`map`, `stacked-column`, `stacked-column-100` and `stacked-bar`, and three elements that bind
+no data: `image`, `button` and `shape`.
+
+**Images, buttons and shapes.** Icons and logos are part of the guidelines, as layouts are:
+`images.search_path` lists folders of `<name>.svg` or `<name>.png`, and a spec names one.
+
+```yaml
+# guidelines.yaml
+images:
+  search_path: ["images"]      # relative to this file
+```
+
+```yaml
+# a page spec; layout icon-header's first row is { role: header, height: 64, columns: [48, fill, 120] }
+page: Sales overview
+layout: icon-header
+visuals:
+  - { type: image,  id: logo, image: logo, region: header }
+  - { type: header, id: title, title: Sales overview }
+  - { type: button, id: to-detail, icon: arrow-right, text: Detail, page: Detail, region: header }
+  - { type: shape,  id: band, region: main }   # a rectangle
+```
+
+- **`image:`** (an image, required) and **`icon:`** (a button) name an image, never a path. `bp
+  describe` lists the names (`guidelines.images`). `bp apply` copies the file byte for byte into
+  the report's `StaticResources/RegisteredResources` and lists it in `report.json`, as Desktop
+  does when you insert an image (probe 59). The copy is named from the image's name, so every
+  visual using it shares one copy, and an edited file is rewritten there on the next run.
+- **`page:`** (an image or a button) is the page it goes to when clicked, by name: a page in the
+  report, or one the same run builds. Blueprint writes the page's folder name, as Desktop does,
+  so the link survives a rename of the target page.
+- **`text:`** is a button's text. A button with no `icon:` is Desktop's blank button.
+- **These have no default region**, because they go anywhere: a header icon, a row of nav
+  buttons, a band. Say where with `region:`. Visuals fill a row's regions in the spec's order, so
+  in a `[48, fill]` header list the icon before the title.
+- A spec that drops `icon:`, `text:` or `page:` leaves what is there, as with options; a shape's
+  fill and outline are Desktop's defaults (no probe has written them).
 
 > **`map` needs turning on.** Power BI Desktop disables map visuals by default (File > Options
 > and settings > Options > Global > Security). Where that is off, Desktop shows a message in
@@ -752,7 +788,8 @@ layouts:
 
 The core file is small on purpose: `version`, `name`, `canvas` (width and height), `spacing`
 (`grid`, `margin`, `gutter`), `page`, `palette`, `typography` (`page_title`, `visual_title`,
-`body`) and `layouts`. Rule severities are fixed in code. `palette` also takes optional sentiment
+`body`), `layouts` and `images` (`search_path`, the folders of icons and logos a spec names).
+Rule severities are fixed in code. `palette` also takes optional sentiment
 colours, `good`, `neutral` and `bad` (hex): `bp apply --theme` writes them as the theme's own keys, a KPI
 draws `good` at or above its goal and `bad` below it (probes 42, 43; no probe has yet seen what
 draws `neutral`), and `bp check` compares them with the theme. Divergent colours `minimum`,

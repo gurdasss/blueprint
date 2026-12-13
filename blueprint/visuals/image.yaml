@@ -1,0 +1,13 @@
+# Spec type `image`: a logo or icon from the guidelines' images (`images.search_path`), named by
+# `image: <name>` as a layout is named. Probe 59 (by hand): Desktop stores the file byte for byte
+# in RegisteredResources (SVG exactly like PNG) and references it from `objects.image[0]
+# .properties.sourceFile.image {name, url, scaling}`; a fresh image also carries
+# `drillFilterOtherVisuals: true` and no `howCreated`. `page:` is a page link (`visualLink`), the
+# same shape probe 59 made on an image and on a button.
+type: image
+visual_type: image
+region: null  # no default: a spec puts it with `region:` (a header icon, a nav row, a band)
+slots: {}
+image: { key: image, object: image, property: sourceFile, required: true }
+link: true
+visual: { drillFilterOtherVisuals: true }

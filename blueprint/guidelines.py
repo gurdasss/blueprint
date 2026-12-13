@@ -206,6 +206,7 @@ class Guidelines:
     palette: Palette
     typography: dict[str, FontRule]  # keyed by internal role (see CORE_ROLES)
     layouts: Layouts
+    images: tuple[Path, ...]  # images.search_path: folders of <name>.svg|.png, absolute
     check: CheckRules
     visuals: tuple[Path, ...]  # extra directories of visual contracts; the core always load
     max_resize: float | None
@@ -326,6 +327,7 @@ CORE_KEYS: dict[str, tuple[str, ...]] = {
                 *STRUCTURAL),
     "typography": tuple(CORE_ROLES),
     "layouts": ("search_path", "default"),
+    "images": ("search_path",),
 }
 PASS_THROUGH = "extensions"
 
@@ -387,6 +389,7 @@ def _build(raw: dict[str, Any], sources: tuple[str, ...],
         palette=_palette(raw),
         typography=_typography(raw, ext),
         layouts=_layouts(raw),
+        images=_images(raw),
         check=CheckRules(severity=_severity(ext), decorative_types=_decorative(ext)),
         visuals=declared + tuple(d for d in extra if d not in declared),
         max_resize=_max_resize(ext),
@@ -581,13 +584,14 @@ def _title_region(raw: dict[str, Any]) -> str | None:
 
 
 def _anchor(layer: dict[str, Any], path: Path) -> dict[str, Any]:
-    """Resolve a layer's relative search_path entries (layouts, and extensions.custom_visuals)
+    """Resolve a layer's relative search_path entries (layouts, images, extensions.custom_visuals)
     against the file declaring them, so a guidelines file works from any current directory."""
     base = path.resolve().parent
     out = layer
-    section = out.get("layouts")
-    if isinstance(section, dict) and isinstance(section.get("search_path"), list):
-        out = {**out, "layouts": {**section, "search_path": _resolve_paths(section["search_path"], base)}}
+    for key in ("layouts", "images"):
+        section = out.get(key)
+        if isinstance(section, dict) and isinstance(section.get("search_path"), list):
+            out = {**out, key: {**section, "search_path": _resolve_paths(section["search_path"], base)}}
     ext = out.get("extensions")
     visuals = ext.get("custom_visuals") if isinstance(ext, dict) else None
     if isinstance(visuals, dict) and isinstance(visuals.get("search_path"), list):
@@ -599,6 +603,13 @@ def _anchor(layer: dict[str, Any], path: Path) -> dict[str, Any]:
 
 def _resolve_paths(entries: list[Any], base: Path) -> list[Any]:
     return [str((base / p).resolve()) if isinstance(p, str) else p for p in entries]
+
+
+def _images(raw: dict[str, Any]) -> tuple[Path, ...]:
+    search = _get(raw, "images.search_path", [])
+    if not isinstance(search, list) or not all(isinstance(p, str) and p for p in search):
+        raise GuidelinesError("images.search_path must be a list of directories")
+    return tuple(Path(p) for p in search)
 
 
 def _layouts(raw: dict[str, Any]) -> Layouts:

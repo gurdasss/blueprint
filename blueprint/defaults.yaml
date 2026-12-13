@@ -49,6 +49,9 @@ layouts:
   search_path: []      # directories of <name>.yaml layouts; relative to the file declaring them
   default: null        # layout used when a page spec doesn't name one
 
+images:
+  search_path: []      # directories of <name>.svg / <name>.png a spec names by `image:` or `icon:`
+
 # typography: per text role, the allowed font face(s) and size(s) in pt. Core roles:
 # page_title (the textboxes bp apply creates for `type: header`),
 # visual_title (a visual's own title),

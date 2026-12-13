@@ -369,6 +369,11 @@ def place(spec: PageSpec, layout: Layout, visual_dirs: tuple[Path, ...] = ()) ->
         if v.ignore:
             continue
         role = v.region or known[v.type].region
+        if role is None:
+            problems.append(f"visuals[{v.index}] ({v.type}): a {v.type} has no region of its own; "
+                            f"say where it goes with region: (layout {layout.name!r} has "
+                            f"{', '.join(roles)})")
+            continue
         region = next((r for r in free if r.role == role), None)
         if region is None and v.region and role not in roles:
             problems.append(f"visuals[{v.index}].region: layout {layout.name!r} has no {role!r} "

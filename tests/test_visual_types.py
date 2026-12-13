@@ -55,12 +55,13 @@ DESKTOP = {
 
 
 def test_the_core_ships_every_probe_verified_type():
-    """The core is the 18 probe-verified types, each with its Desktop evidence: a type joins it
-    only when a probe has recorded its shape and Desktop has accepted what `bp apply` writes."""
+    """The core is the 21 probe-verified types, each with its Desktop evidence: a type joins it
+    only when a probe has recorded its shape and Desktop has accepted what `bp apply` writes
+    (image, button and shape: probe 59 by hand, probe 60 the acceptance)."""
     assert sorted(contracts()) == [
-        "area", "bar", "card", "column", "donut", "header", "kpi", "line", "map", "matrix",
-        "multi-row-card", "pie", "scatter", "slicer", "stacked-bar", "stacked-column",
-        "stacked-column-100", "table"]
+        "area", "bar", "button", "card", "column", "donut", "header", "image", "kpi", "line", "map",
+        "matrix", "multi-row-card", "pie", "scatter", "shape", "slicer", "stacked-bar",
+        "stacked-column", "stacked-column-100", "table"]
 
 
 def test_contracts_ship_the_probed_types():

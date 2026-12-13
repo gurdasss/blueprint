@@ -8,7 +8,7 @@
 
 A visual definition is a YAML file that says what a visual type **is** —
 its Power BI type string, what data slots it has, and what formatting
-options it supports. Blueprint ships 18 of these in `blueprint/visuals/`,
+options it supports. Blueprint ships 21 of these in `blueprint/visuals/`,
 one per probe-verified type.
 
 The first time anything asks for the contracts, Blueprint reads every visual
@@ -81,6 +81,32 @@ options:
 
 That's the complete definition. The engine needs nothing else to create
 a column chart.
+
+### Elements: images, buttons and shapes
+
+A type that binds no data says what a fresh one carries and which element keys a spec may set
+(probe 59 recorded each shape):
+
+```yaml
+# blueprint/visuals/button.yaml
+type: button
+visual_type: actionButton
+region: null                          # no default role: a spec says `region:`
+slots: {}
+how_created: InsertVisualButton       # the container's top-level howCreated
+visual: { drillFilterOtherVisuals: true }   # visual-level keys on a fresh one
+objects:                              # objects entries on a fresh one
+  - { object: icon, selector: default, properties: { shapeType: "'blank'" } }
+image: { key: icon, object: icon, property: image, selector: default, with: { shapeType: "'custom'" } }
+text: { object: text, selector: default }
+link: true                            # takes page: (visualContainerObjects.visualLink)
+```
+
+`image.key` is the spec key (`image` or `icon`); the image is written as `{image: {name, url,
+scaling}}` at `objects.<object>` entry `selector`, property `property`, beside the `with`
+literals, and `required: true` makes the key required. `text` writes a `show: true` entry, then
+the text under the selector. The core code names none of these types: a custom element type
+needs no code change either.
 
 ---
 
@@ -214,7 +240,7 @@ Desktop will either ignore the visual or draw something nobody intended.
 ### Load order
 
 ```
-1. blueprint/visuals/*                              ← the 18 core types, always loaded
+1. blueprint/visuals/*                              ← the 21 core types, always loaded
 2. extensions.custom_visuals.search_path            ← yours, declared in guidelines
 3. --visuals DIR                                    ← yours, for one run
 ```
@@ -259,7 +285,7 @@ The engine combines them into **PBIR JSON** (what Power BI reads).
 
 ## The core types
 
-All 18 are core and load automatically, with no opt-in. The ones a
+All 21 are core and load automatically, with no opt-in. The ones a
 standard report is built from come first:
 
 | Type | What it shows | Slots |
@@ -278,6 +304,9 @@ standard report is built from come first:
 | **scatter** | Two measures per category | category, x, y, size, legend |
 | **multi-row-card** | A row per value, fields side by side | fields (columns and measures) |
 | **map** | Bubbles per location | category, size, legend |
+| **image** | A logo or icon from the guidelines' images | (none; takes `image`, `page`) |
+| **button** | Desktop's blank button, with an icon, text and a page link | (none; takes `icon`, `text`, `page`) |
+| **shape** | A rectangle | (none) |
 
 Each contract cites the probe that verified its PBIR shape, and a type with
 no probe behind it doesn't ship. `map` also needs Desktop's "Map and filled

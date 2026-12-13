@@ -6,6 +6,14 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
 
 ## Unreleased
 
+- **Images, buttons and shapes.** `type: image` (`image: <name>`), `type: button` (`icon:`,
+  `text:`, `page:`) and `type: shape` (a rectangle), in the shapes Desktop wrote in probe 59.
+  Images come from the guidelines' new `images.search_path` (folders of `<name>.svg` or
+  `<name>.png`), named as layouts are; `bp apply` stores each file byte for byte in the report's
+  `RegisteredResources`, shared by every visual using it and rewritten when the file changes.
+  `page:` links to a page by name (one in the report, or one the same run builds). These three
+  have no default region: a spec says `region:`. `describe` lists the images and what each type
+  takes; `bp new project` adds an example icon.
 - **Column widths in a layout row.** `columns: [48, fill]` gives each column its own width,
   pixels (a minimum, rounded up to the grid) or `fill`, the gaps one gutter, so a header can
   hold an icon beside its title; `bp new layout --row header:64x48+fill` writes one, and

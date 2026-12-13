@@ -29,9 +29,10 @@ from pathlib import Path
 from typing import Any
 
 from blueprint.guidelines import ROLE_KEY, Guidelines
+from blueprint.pbir import resources
 
 FILE_NAME = "blueprint-theme.json"
-PACKAGE = "RegisteredResources"
+PACKAGE = resources.PACKAGE
 REL_PATH = Path("StaticResources") / PACKAGE / FILE_NAME
 # Theme text classes seen in Desktop's base theme (probe 02); all get palette.text as colour.
 TEXT_CLASSES = ("callout", "title", "header", "label")
@@ -154,24 +155,5 @@ def with_theme(report_doc: dict, *, replace: bool) -> dict:
     entry["type"] = PACKAGE
     collection["customTheme"] = entry
 
-    packages = [dict(p) if isinstance(p, dict) else p for p in report_doc.get("resourcePackages") or []]
-    pkg = next((p for p in packages if isinstance(p, dict) and p.get("name") == PACKAGE), None)
-    if pkg is None:
-        pkg = {"name": PACKAGE, "type": PACKAGE, "items": []}
-        packages.insert(0, pkg)
-    items = [i for i in pkg.get("items") or [] if not (isinstance(i, dict) and i.get("name") == FILE_NAME)]
-    items.append({"name": FILE_NAME, "path": FILE_NAME, "type": "CustomTheme"})
-    # Desktop listed the new theme before the existing image item (probe 03): sorted by name.
-    pkg["items"] = sorted(items, key=lambda i: str(i.get("name", "")).casefold() if isinstance(i, dict) else "")
     out = {**report_doc, "themeCollection": collection}
-    if "resourcePackages" in out:
-        out["resourcePackages"] = packages
-        return out
-    # Desktop's key order is themeCollection, objects, resourcePackages, settings (probe 04).
-    ordered: dict[str, Any] = {}
-    for key, value in out.items():
-        if key == "settings":
-            ordered["resourcePackages"] = packages
-        ordered[key] = value
-    ordered.setdefault("resourcePackages", packages)
-    return ordered
+    return resources.with_items(out, [{"name": FILE_NAME, "path": FILE_NAME, "type": "CustomTheme"}])

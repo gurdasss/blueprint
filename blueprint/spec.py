@@ -48,7 +48,10 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _COLUMN = re.compile(r"^(?:'(?P<qt>(?:[^']|'')+)'|(?P<t>[A-Za-z_][\w ]*?))\[(?P<c>[^\]]+)\]$")
 _MEASURE = re.compile(r"^\[(?P<m>[^\]]+)\]$")
 _SPEC_KEYS = {"id", "page", "layout", "visuals", "filters"}
-_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters", "group"}
+_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters", "group",
+                "image", "icon", "text", "page"}
+# An image's name in the guidelines' images.search_path: a file name without its extension.
+IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 _ROLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -131,6 +134,9 @@ class VisualSpec:
     sort: SortSpec | None = None  # the visual's sort; None: Desktop's own (probe 31)
     filters: tuple[FilterSpec, ...] = ()  # "Filters on this visual" the spec owns
     group: str | None = None  # the name of the group it is in; visuals sharing it are one group
+    image: str | None = None  # an image's `image:` or a button's `icon:`: a name in images.search_path
+    text: str | None = None  # a button's text
+    link: str | None = None  # `page:`: the display name of the page it goes to
 
 
 @dataclass(frozen=True)
@@ -331,7 +337,46 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
         elif ignore:
             problems.append(f"{at}.group: an ignored visual is never written, so it can't be in a group")
             group = None
-    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters, group)
+    image, text, link = (None, None, None) if ignore else _element_keys(at, raw, known[vtype], problems)
+    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters, group,
+                      image, text, link)
+
+
+def _element_keys(at: str, raw: dict, contract: Contract,
+                  problems: list[str]) -> tuple[str | None, str | None, str | None]:
+    """``image:``/``icon:``, ``text:`` and ``page:``, each only where the type's contract takes it."""
+    part = contract.image
+    for key in ("image", "icon"):
+        if raw.get(key) is not None and (part is None or part.key != key):
+            takes = f"; a {contract.type} takes {part.key}:" if part else ""
+            problems.append(f"{at}.{key}: a {contract.type} has no {key}{takes}")
+    image = raw.get(part.key) if part else None
+    if image is not None and (not isinstance(image, str) or not IMAGE_NAME_RE.match(image)):
+        problems.append(f"{at}.{part.key}: {image!r} must be an image's name in the guidelines' "
+                        "images.search_path (its file name without .svg or .png)")
+        image = None
+    if part is not None and part.required and image is None and raw.get(part.key) is None:
+        problems.append(f"{at}.{part.key}: a {contract.type} needs one: the name of an image in the "
+                        "guidelines' images.search_path")
+    text = raw.get("text")
+    if text is not None:
+        if contract.text is None:
+            problems.append(f"{at}.text: a {contract.type} has no text"
+                            + ("; a header's text is its title" if contract.type == "header" else ""))
+            text = None
+        elif not isinstance(text, str) or not text:
+            problems.append(f"{at}.text: must be text")
+            text = None
+    link = raw.get("page")
+    if link is not None:
+        if not contract.link:
+            problems.append(f"{at}.page: a {contract.type} can't link to a page (no probe has "
+                            "verified a page link on one)")
+            link = None
+        elif not isinstance(link, str) or not link.strip():
+            problems.append(f"{at}.page: must be the name of the page it goes to")
+            link = None
+    return image, text, link
 
 
 _FILTER_KEYS = ("field", "aggregate", *FILTER_CONDITIONS)
