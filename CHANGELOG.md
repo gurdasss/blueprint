@@ -6,6 +6,11 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
 
 ## Unreleased
 
+- **Fixed: a re-apply moved a Blueprint visual out of a group made in Desktop.** A grouped
+  visual's position is relative to its group (probe 57), and `apply` wrote the layout's page
+  coordinates there, throwing it off by the group's offset. It now leaves a grouped visual where
+  the group put it, with a note, and checks overlaps in page coordinates, so a visual no longer
+  "overlaps" its own group.
 - **Filters.** A spec's top-level `filters:` (the page's) and a visual's `filters:` write Desktop's
   own filter shapes (probes 54 and 55): a column with nothing selected, `in`, `not_in`, or a
   comparison (`greater_than`, `greater_or_equal`, `less_than`, `less_or_equal`) with one whole

@@ -33,7 +33,7 @@ from blueprint import guidelines, layouts, manifest, spec
 from blueprint.commands import snap as snap_cmd
 from blueprint.commands import theme as theme_cmd
 from blueprint.grid import EPS
-from blueprint.model import Page, Report, Visual
+from blueprint.model import Page, Rect, Report, Visual
 from blueprint.pbir import filters as pbir_filters
 from blueprint.pbir import ids, registry, render, semantic, writer
 from blueprint.pbir.reader import read_report
@@ -393,6 +393,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
 
     existing: dict[str, Visual] = {v.spec_id: v for v in (page.visuals if page else []) if v.spec_id}
     hand_placed = [v for v in (page.visuals if page else []) if not v.spec_id]
+    # What a new or moved Blueprint visual may land on: every visual Blueprint doesn't place,
+    # including its own once a user put them in a group, by page coordinates. A group container
+    # is only the box around its children, so it isn't one.
+    obstacles = [(v, page.page_rect(v)) for v in (page.visuals if page else [])
+                 if not v.is_group and v.positioned and (not v.spec_id or v.parent_group)]
     taken = {v.name for v in (page.visuals if page else [])}
     z, tab = _next(page, "z"), _next(page, "tabOrder")
     problems: list[str] = []
@@ -467,11 +472,19 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                     current.source.data = render.with_option(current.source.data, opt.object, prop,
                                                              opt.values[value], clear=others)
                     current.notes.append(f"option {name} -> {value}")
-            moved = not current.positioned or current.rect != rect
-            current.rect = rect
-            current.positioned = True  # the layout owns this visual's position: restore it
-            if moved:  # a resize or a layout change can put it on a hand-placed visual
-                plan.warnings.extend(_overlap_warnings(vs.id, rect, hand_placed))
+            if current.parent_group:
+                # Put in a group in Desktop: its position is now relative to the group (probe
+                # 57), and the group, not the layout, places it. Writing the region's page
+                # coordinates there would throw it out of the group, so it is left as it is.
+                plan.notes.append(f"{vs.id}: in a group made in Desktop, which places it now; "
+                                  "its position is left as it is (ungroup it in Desktop to give "
+                                  "it back to the layout)")
+            else:
+                moved = not current.positioned or current.rect != rect
+                current.rect = rect
+                current.positioned = True  # the layout owns this visual's position: restore it
+                if moved:  # a resize or a layout change can put it on a hand-placed visual
+                    plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
             if current.region != p.region.key:
                 current.source.data = render.with_annotations(
                     current.source.data, render.visual_annotations(vs.id, p.region.key))
@@ -504,7 +517,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                           f"{rect.x},{rect.y} {rect.width}x{rect.height}"
                           + _filters_said(visual_filters.get(vs.id, [])))
         z, tab = z + STEP, tab + STEP
-        plan.warnings.extend(_overlap_warnings(vs.id, rect, hand_placed))
+        plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
     if page is not None and (page.width, page.height) != (layout.width, layout.height):
         problems.extend(_outside_after_resize(page, [*hand_placed, *existing.values()],
                                               layout.width, layout.height))
@@ -532,15 +545,17 @@ def _filters_said(fs: list[pbir_filters.Filter]) -> str:
     return f", filter(s) {'; '.join(f.label for f in fs)}" if fs else ""
 
 
-def _overlap_warnings(spec_id: str, rect, hand_placed: list[Visual]) -> list[str]:
-    return [f"{spec_id}: overlaps hand-placed visual {other.name} ({other.visual_type})"
-            for other in hand_placed if other.positioned and _intersects(rect, other.rect)]
+def _overlap_warnings(spec_id: str, rect, obstacles: list[tuple[Visual, Rect]]) -> list[str]:
+    return [f"{spec_id}: overlaps " + (f"grouped visual {other.spec_id!r}" if other.spec_id else
+                                       f"hand-placed visual {other.name} ({other.visual_type})")
+            for other, at in obstacles if _intersects(rect, at)]
 
 
 def _outside_after_resize(page: Page, staying: list[Visual], width: int, height: int) -> list[str]:
     """Visuals a resize leaves where they are (hand-placed, ignored, or dropped from the spec)
     that would end up outside the new page. Blueprint never moves them, so it refuses instead.
-    A visual inside a group is positioned relative to it, so only top-level ones are checked."""
+    A visual inside a group is positioned relative to it (probe 57) and the group's box holds its
+    children, so only top-level ones are checked."""
     out = []
     for v in staying:
         if not v.positioned or v.parent_group:

@@ -142,7 +142,7 @@ def test_ignored_exempt_and_groups_noted(tmp_path: Path):
     r = read_report(make_report(tmp_path, {"p": vs}))
     res = check_report(r, rules(tmp_path))
     assert res.findings == []
-    assert res.notes == ["P: 1 grouped visual(s) not checked (group-relative positioning is unverified)"]
+    assert res.notes == ["P: 1 grouped visual(s) not checked (their positions are relative to their group, probe 57; not checked yet)"]
 
 
 def test_snapped_rects_are_never_off_grid():

@@ -141,6 +141,18 @@ class Page:
     colors: list[ColorUse] = field(default_factory=list)
     source: Any = field(default=None, repr=False, compare=False)
 
+    def page_rect(self, v: Visual) -> Rect:
+        """``v``'s rectangle in page coordinates. A grouped visual's position is relative to its
+        group's top-left corner, and a group's to its own group (probe 57), so the offsets of
+        every enclosing group are added. A group that isn't on the page adds nothing."""
+        by_name = {u.name: u for u in self.visuals}
+        x, y, seen, parent = v.rect.x, v.rect.y, {v.name}, v.parent_group
+        while parent in by_name and parent not in seen:
+            seen.add(parent)
+            g = by_name[parent]
+            x, y, parent = x + g.rect.x, y + g.rect.y, g.parent_group
+        return Rect(x, y, v.rect.width, v.rect.height)
+
 
 @dataclass
 class Report:

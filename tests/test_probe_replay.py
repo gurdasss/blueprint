@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56]
+              39, 40, 52, 53, 54, 55, 56, 57]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -348,6 +348,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (54, ["specs/filters.yaml"]),
     (55, ["specs/filter-candidates.yaml", "specs/page-filters.yaml"]),
     (56, ["specs/comparisons.yaml", "specs/page-not-in.yaml", "specs/edits.yaml"]),
+    (57, ["specs/groups.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -1050,3 +1051,44 @@ def test_54_55_a_draft_of_each_saved_page_carries_or_names_every_filter(replays)
                     spec.parse(data)
                 checked += 1
     assert checked >= 10
+
+
+def test_57_a_grouped_visual_is_placed_relative_to_its_group(replays, tmp_path, capsys):
+    """Probe 57, groups made by hand in Desktop: a child's position is its offset from its
+    group's top-left corner, and a group's from its own group, so `Page.page_rect` gives back
+    each Blueprint visual's page position through grouping, moving and nesting. Resizing a
+    `ScaleMode` group scales its children. A re-apply leaves a grouped Blueprint visual where the
+    group put it (writing the layout's page coordinates would throw it out of the group), says
+    so, and finds no overlap with its own group."""
+    steps = {s.name: s for s in replays[57]}
+
+    def page(step):
+        [p] = [p for p in read_report(steps[step].report).pages if p.display_name == "Groups"]
+        return p, {v.spec_id or v.name: v for v in p.visuals}
+
+    built = {k: v.rect for k, v in page("01 refresh and save")[1].items()}
+    # grouping keeps every page position; nesting keeps them as the move left them
+    for before, step, grouped in (("01 refresh and save", "02 group C and D", ("g-c", "g-d")),
+                                  ("03 move the group", "04 group the group with A", ("g-a", "g-c", "g-d"))):
+        was, now = page(before), page(step)
+        [g1] = [v for v in now[0].visuals if v.is_group and v.source.data["visualGroup"]["displayName"] == "Group 1"]
+        assert g1.source.data["visualGroup"]["groupMode"] == "ScaleMode" and not g1.source.data.get("visual")
+        for sid in grouped:
+            assert now[1][sid].parent_group, (step, sid)
+            assert now[0].page_rect(now[1][sid]) == was[0].page_rect(was[1][sid]), (step, sid)
+    p, vs = page("03 move the group")  # moving rewrote only the group: children keep their offsets
+    assert (vs["g-c"].rect, vs["g-d"].rect) == (page("02 group C and D")[1]["g-c"].rect,
+                                                page("02 group C and D")[1]["g-d"].rect)
+    p, vs = page("05 rename inner, hide outer")
+    outer = next(v for v in p.visuals if v.is_group and not v.parent_group)
+    assert outer.hidden and not any(v.hidden for v in p.visuals if v is not outer)
+    p, vs = page("06 show outer, resize Pair")  # ScaleMode: the children shrank with the group
+    assert vs["g-c"].rect.width < built["g-c"].width and vs["g-a"].rect.width == built["g-a"].width
+
+    proj = _copy(steps["06 show outer, resize Pair"], tmp_path)
+    capsys.readouterr()
+    assert main(["apply", str(proj / "specs"), "--report", str(proj), "--guidelines",
+                 str(_pinned_guide(tmp_path)), "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "No changes." in out and "overlaps" not in out
+    assert sum("in a group made in Desktop" in line for line in out.splitlines()) == 3

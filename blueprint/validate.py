@@ -139,7 +139,7 @@ def _check_geometry(page: Page, rules: Guidelines, c: _Collector) -> None:
         candidates.append(v)
     if grouped:
         c.result.notes.append(f"{page.display_name}: {grouped} grouped visual(s) not checked "
-                              "(group-relative positioning is unverified)")
+                              "(their positions are relative to their group, probe 57; not checked yet)")
 
     for v in candidates:
         r = v.rect

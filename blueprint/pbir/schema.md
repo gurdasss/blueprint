@@ -182,8 +182,48 @@ bridge and the user saved.
 - Desktop keeps files it doesn't know in the `.Report` folder (`.blueprint.yaml` survived).
 
 **Open:** does copy/paste of a visual keep its annotations, and what name does the copy
-get? (Probe 01 step 4 was not done.) Are grouped visuals' positions relative to the
-group or to the page?
+get? (Probe 01 step 4 was not done.) Grouped visuals' positions: settled by probe 57, below
+("Groups, probe 57").
+
+## Groups, probe 57
+
+**Verified 2026-12-13, probe 57** (`scripts/probe_visual_groups.py`; evidence
+`docs/probes/57-visual-groups.diff`, fixture 02, by hand: `bp apply` built one page of six
+visuals, A to F, and the user grouped, moved, nested, renamed, hid and resized groups in Desktop;
+all content invented). None of the three samples has a group (0 of 78 visuals).
+
+- **Grouping** (C and D) added one visual folder: `visualGroup: {displayName: "Group 1",
+  groupMode: "ScaleMode"}`, no `visual`, and a `position` that is the children's **bounding box**
+  (C at 864,96 and D at 16,408, each 400x296, gave 16,96 1248x608), with `z` and `tabOrder` one
+  above the page's highest (6001). Each child gained `parentGroupName` (the folder name) and kept
+  its annotations, bindings and size (P1).
+- **A child's position is relative to its group's top-left corner** (P2, the question the probe
+  existed for): C became 848,0 and D 0,312. Moving the group rewrote **only the group's**
+  position (P3); the children's offsets were unchanged. The drag also changed the group's size
+  by under a pixel (1248x608 to 1247.35x607.89), as any drag does (probe 01).
+- **Nesting** (the group with A) added `Group 2` around both; `Group 1` gained `parentGroupName`
+  and a position relative to `Group 2` (16.93,0.06), A became 0,0, and C and D stayed relative to
+  `Group 1` (P4). `Group 2` was 1264.28 wide from x 16, so 0.28px outside the 1280 page: Desktop
+  doesn't clamp a group's box.
+- **Renaming** changed only `displayName` (`"Pair"`). **Hiding** the outer group wrote
+  `isHidden: true` on that group only, its children untouched; showing it removed the key (P5).
+- **Resizing** `Pair` in `ScaleMode` rewrote its size and **scaled its children's positions and
+  sizes** (400x296 to 324.77x196.43, sub-pixel floats); the outer group's box shrank to fit too
+  (P6).
+- **P7 partly failed:** groups carry `z` and `tabOrder` like any visual, but Desktop dropped
+  `tabOrder` from the moved group and its children (step 03) and renumbered every visual's `z`
+  and `tabOrder` on the page in later steps. Neither is a Blueprint field.
+- Clicking charts with the Filters pane in some state added or removed Desktop's automatic
+  filter cards on some visuals (probe 55's habit); not group related.
+- `bp check` found no `format` problem in any group's file (P8).
+- **What it means for Blueprint:** a visual's page position is its own plus every enclosing
+  group's offset (`model.Page.page_rect`). A Blueprint visual a user put in a group is placed by
+  the group now: `apply` leaves its position alone and says so, because writing the layout's
+  page coordinates there would move it out of the group by the group's offset (before probe 57
+  it did). `check` and `apply --snap` still skip grouped visuals.
+
+**Open:** a group's `objects` (background), ungrouping, copy-paste of a group, `ScrollMode`, and
+groups Blueprint writes (the acceptance half, once a spec can say `group:`).
 
 ## Colours, fonts and theme
 

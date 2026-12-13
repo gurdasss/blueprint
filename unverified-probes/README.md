@@ -17,11 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `visual-groups/` | **57** (built 2026-12-13 in `blueprint-probes\57-visual-groups`, not yet opened) | Groups made by hand: whether a grouped visual's position is relative to its group or to the page, what a group container holds, and what moving, nesting, renaming, hiding and resizing a group change. |
+**Probe 57** (`visual-groups/`) ran on 2026-12-13 and is now `scripts/probe_visual_groups.py`
+(evidence `docs/probes/57-visual-groups.diff`, facts in `schema.md` "Groups, probe 57").
 
 **Probe 56** (`accept-filters/`) ran on 2026-12-13 and is now `scripts/probe_accept_filters.py`
 (evidence `docs/probes/56-accept-filters.diff`, facts in `schema.md` "Spec filters accepted, probe 56").

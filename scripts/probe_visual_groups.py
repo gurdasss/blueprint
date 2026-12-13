@@ -1,7 +1,12 @@
-"""Build the Desktop probe for visual groups made by hand (probe 57, UNRUN).
+"""Build the Desktop probe for visual groups made by hand (probe 57).
 
 Usage:
-    python unverified-probes/visual-groups/probe.py <dest folder> <data cache .abf>
+    python scripts/probe_visual_groups.py <dest folder> <data cache .abf>
+
+Ran 2026-12-13; evidence `docs/probes/57-visual-groups.diff`, results in `blueprint/pbir/schema.md`
+("Groups, probe 57"). The predictions below are as written before it was opened: P1-P6 and P8
+held (positions are relative to the group); P7 held only in part (Desktop dropped `tabOrder`
+from a moved group and its children and renumbered `z`/`tabOrder` across the page).
 
 Why: none of the three sample reports has a group (0 of 78 visuals, survey 2026-12-13), so the
 shape is known only from the vendored schema: a container with `visualGroup {displayName,
@@ -57,12 +62,11 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "57"
 GUIDE = ROOT / "guidelines" / "example.yaml"
