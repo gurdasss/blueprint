@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56, 57]
+              39, 40, 52, 53, 54, 55, 56, 57, 58]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -349,6 +349,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (55, ["specs/filter-candidates.yaml", "specs/page-filters.yaml"]),
     (56, ["specs/comparisons.yaml", "specs/page-not-in.yaml", "specs/edits.yaml"]),
     (57, ["specs/groups.yaml"]),
+    (58, ["specs/grouped.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -1099,3 +1100,29 @@ def test_57_a_grouped_visual_is_placed_relative_to_its_group(replays, tmp_path, 
     out = capsys.readouterr().out
     assert "No changes." in out and "overlaps" not in out
     assert sum("in a group made in Desktop" in line for line in out.splitlines()) == 3
+
+
+def test_58_desktop_kept_the_groups_bp_apply_wrote(replays):
+    """Probe 58, built entirely by `bp apply`: Desktop kept both groups byte for byte (the
+    `blueprint.group` annotation included) through a save, kept the annotation when the user
+    dragged a group and Desktop rewrote its file, and drew the re-applied page (the group put back,
+    a visual taken out of it) without moving anything."""
+    steps = {s.name: s for s in replays[58]}
+
+    def groups(step):
+        [p] = [p for p in read_report(steps[step].report).pages if p.display_name == "Grouped"]
+        return p, {v.group_name or v.spec_id: v for v in p.visuals}
+
+    built, s01 = groups("blueprint: apply specs/grouped.yaml (two groups)"), groups("01 refresh and save")
+    for key, v in built[1].items():
+        assert s01[1][key].source.raw == v.source.raw, key
+    page, vs = groups("02 move pair")
+    assert vs["pair"].group_name == "pair" and vs["pair"].rect.x != built[1]["pair"].rect.x
+    for sid in ("c", "d", "e"):  # only the group moved; its children kept their offsets
+        assert vs[sid].rect == built[1][sid].rect
+    page, vs = groups("03 check the re-applied page and save")
+    assert vs["pair"].rect == Rect(16, 96, 1248, 608) and vs["e"].parent_group is None
+    for sid in ("a", "b", "c", "d", "e", "f", "header-1"):
+        assert page.placed_by_blueprint(vs[sid])
+    assert page.page_rect(vs["e"]) == Rect(440, 408, 400, 296)
+    assert page.page_rect(vs["c"]) == Rect(864, 96, 400, 296)

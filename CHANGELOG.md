@@ -7,7 +7,7 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
 ## Unreleased
 
 - **Groups.** A visual's `group: <name>` puts it, with the other visuals sharing the name, in one
-  Desktop group (probe 57's shapes: `visualGroup` with `ScaleMode`, the box around the visuals'
+  Desktop group (probe 57's shapes, accepted by probe 58: `visualGroup` with `ScaleMode`, the box around the visuals'
   regions, each child relative to it). A re-run moves the group with its visuals and takes a
   visual that left the group back to the page; a group the spec no longer has is refused
   (Blueprint never deletes). `check` now checks visuals in Blueprint's groups where they are on

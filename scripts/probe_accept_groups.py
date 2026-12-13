@@ -1,8 +1,12 @@
-"""Build the acceptance probe for spec groups: every group written by `bp apply` (probe 58, UNRUN).
+"""Build the acceptance probe for spec groups: every group written by `bp apply` (probe 58).
 
 Usage:
-    python unverified-probes/accept-groups/probe.py build <dest folder> <data cache .abf>
-    python unverified-probes/accept-groups/probe.py reapply <dest folder>   # after step 02, Desktop open
+    python scripts/probe_accept_groups.py build <dest folder> <data cache .abf>
+    python scripts/probe_accept_groups.py reapply <dest folder>     # after step 02, Desktop open
+
+Ran 2026-12-13; evidence `docs/probes/58-accept-groups.diff`, results in `blueprint/pbir/schema.md`
+("Spec groups accepted, probe 58"). The predictions below are as written before it was opened;
+all of them held.
 
 Why: probe 57 showed what Desktop writes when a user groups visuals (`schema.md`, "Groups, probe
 57"), and `render.group`/`with_parent` write those shapes from a spec's `group:`. This is the
@@ -58,12 +62,11 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "58"
 GUIDE = ROOT / "guidelines" / "example.yaml"

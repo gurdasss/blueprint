@@ -222,8 +222,29 @@ all content invented). None of the three samples has a group (0 of 78 visuals).
   page coordinates there would move it out of the group by the group's offset (before probe 57
   it did). `check` and `apply --snap` still skip grouped visuals.
 
-**Open:** a group's `objects` (background), ungrouping, copy-paste of a group, `ScrollMode`, and
-groups Blueprint writes (the acceptance half, once a spec can say `group:`).
+**Open:** a group's `objects` (background), ungrouping, copy-paste of a group, `ScrollMode`.
+
+## Spec groups accepted, probe 58
+
+**Verified 2026-12-13, probe 58** (`scripts/probe_accept_groups.py`; evidence
+`docs/probes/58-accept-groups.diff`, fixture 02, an **acceptance** probe: `bp apply` wrote both
+groups from a spec's `group:`; all content invented). Page Grouped (`grid-2x3`): `banner` (header
+and card A, 16,16 1248x376) and `pair` (C, D, E, 16,96 1248x608, covering B and F).
+
+- **Step 01 (refresh and save) rewrote no visual file** (P2): both group containers
+  (`visualGroup`, `ScaleMode`, position, the `blueprint.group` annotation) and every child's
+  `parentGroupName` and relative position were kept byte for byte. Every visual drew in its
+  region and the Selection pane showed both groups by name (P1; the user reported nothing
+  different).
+- **Step 02 (drag `pair`)** rewrote only `pair`'s file: its position (by about 15px, and its size
+  by under 1.4px), `tabOrder` dropped, and **the `blueprint.group` annotation kept** (P3), the
+  one fact no earlier probe had shown for a group container. C, D and E were untouched.
+- **The re-apply** (E taken out of `pair` in the spec) put `pair` back at 16,96 1248x608 and
+  moved E to its page position 440,408 without `parentGroupName` (P4). Desktop reloaded and drew
+  it; **step 03 changed only E's automatic filter cards** (Desktop's habit once a visual is
+  clicked, probe 55), and a re-apply after it changes nothing (P5).
+- `bp check` found nothing on page Grouped at any step (P6): visuals in Blueprint's groups are
+  checked where they are on the page.
 
 ## Colours, fonts and theme
 
