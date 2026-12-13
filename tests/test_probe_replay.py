@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54]
+              39, 40, 52, 53, 54, 55]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -346,6 +346,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (40, ["specs/pie-accept.yaml", "specs/donut-accept.yaml", "specs/scatter-accept.yaml",
           "specs/map-accept.yaml", "specs/hierarchy-accept.yaml"]),
     (54, ["specs/filters.yaml"]),
+    (55, ["specs/filter-candidates.yaml", "specs/page-filters.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -846,6 +847,41 @@ def test_54_rebinding_keeps_every_filter_the_user_made(replays, tmp_path, capsys
     assert [f.get("howCreated") for f in after["filterConfig"]["filters"]] == [None, None, "User"]
     found = check_report(read_report(proj / "Fixture.Report"), _rules()).findings
     assert [f for f in found if f.rule == "format" and "visual.json" in f.message] == []
+
+
+def _filters_by_spec_id(report: Path) -> dict[str, list[tuple]]:
+    """Each Blueprint visual's filters as (field, howCreated, has a condition, ordinal)."""
+    out = {}
+    for doc in _visual_docs(report):
+        sid = next((a["value"] for a in doc.get("annotations", []) if a.get("name") == "blueprint.visual"), None)
+        if sid and sid != "header-1":
+            out[sid] = [(next(iter(f["field"].values()))["Property"], f.get("howCreated"), "filter" in f,
+                         f.get("ordinal")) for f in doc.get("filterConfig", {}).get("filters", [])]
+    return out
+
+
+def test_55_what_desktop_kept_of_the_filters_blueprint_wrote(replays):
+    """Probe 55: filters in probe 54's shapes, saved with the Filters pane never opened (step 01),
+    then with it open and every chart clicked (step 02). Every condition, every name and both
+    condition-less `User` filters (on a visual and on a page) were kept. A basic `In` on a field
+    the chart binds became Desktop's automatic card for it: it lost `howCreated` and Desktop
+    added the automatic filter for the chart's measure beside it. An inverted one (`Not(In)`,
+    `User`) on the same field was left alone; why is not known."""
+    steps = {s.name: s for s in replays[55]}
+    candidates = _filters_by_spec_id(steps["probe: candidate filters in probe 54's shapes"].report)
+    saved = _filters_by_spec_id(steps["02 expand the pane, click each chart"].report)
+    measure = ("Total Amount", None, False, None)
+    assert saved["fc-in-plain"] == candidates["fc-in-plain"] + [measure]
+    assert candidates["fc-in-user"] == [("Country", "User", True, None)]
+    assert saved["fc-in-user"] == [("Country", None, True, None), measure]
+    for sid in ("fc-user-nocond", "fc-not-in", "fc-adv-column", "fc-ordinal"):
+        assert saved[sid] == candidates[sid], sid
+    assert saved["pf-chart"] == [("Country", None, False, None), measure]  # added in step 02
+    pages = [jsonfmt.load(p) for p in steps["02 expand the pane, click each chart"].report.glob(
+        "definition/pages/*/page.json")]
+    [page] = [p for p in pages if p["displayName"] == "Page Filters"]
+    assert [(f["field"]["Column"]["Property"], f.get("howCreated"), "filter" in f)
+            for f in page["filterConfig"]["filters"]] == [("Region", "User", False), ("Country", "User", True)]
 
 
 # --- probe 33: Desktop keeps the legend column, legend off and totals bp apply wrote ------------

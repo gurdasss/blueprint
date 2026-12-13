@@ -1491,6 +1491,44 @@ pages and 26 on visuals, every condition a column compared with literals.
 - Not probed: filters on a measure, Top N, relative dates, report-level filters, locked/hidden
   filters, `requireSingleSelect` (all at 0 in the survey).
 
+## Filters Blueprint writes, probe 55
+
+**Verified 2026-12-13, probe 55** (`scripts/probe_filter_candidates.py`; evidence
+`docs/probes/55-filter-candidates.diff`, fixture 02, candidates: `bp apply` built seven column
+charts (Country by Total Amount) on two pages, then the probe added `filterConfig` in probe 54's
+shapes with names from `pbir/ids.py`; all content invented). Step 01 was a refresh and save with
+the **Filters pane never opened**; step 02 opened it and clicked every chart.
+
+- **Every chart drew as predicted** (the user checked each against the table in the probe's
+  STEPS). `In`, `Not(In)` + `isInvertedSelectionMode`, `In` on a field the chart doesn't bind,
+  and two page filters (Region with no condition, Country `In ['FR']`) all applied.
+- **An advanced filter on the plain column filters rows** (P1): `Comparison` `ComparisonKind` 1,
+  `Left` the **column** `Amount`, `Right` `Literal "100L"`, `type` "Advanced", on a chart that
+  doesn't bind Amount, drew UK 200 and FR 150 (the rows over 100). Probe 54's form, with the
+  visual's `Aggregation` on the left, compares the visual's sums instead. The left side decides.
+- **Kept byte for byte through both saves, pane collapsed or not:** every condition; every name
+  Blueprint wrote (P8); a condition-less `howCreated: "User"` filter **on a visual** and **on a
+  page** (P3, the question the probe existed for); `ordinal: 0` with `filterSortOrder: "Custom"`
+  (P5); and the `Not(In)` + `isInvertedSelectionMode` filter on a bound field, `User` and all.
+- **P4 failed: a save with the pane collapsed still rewrote two charts.** Both held a basic `In`
+  on **Country, which the chart binds**. Desktop treated each as its own automatic card for that
+  field: on the one marked `"User"` it **removed `howCreated`**, and on both it **appended the
+  automatic filter for the bound measure** (`Total Amount`, `Advanced`, no condition), with a
+  fresh name. The condition and the name of Blueprint's filter were untouched. The `Not(In)`
+  filter on the same bound field was not rewritten, and nothing here says why.
+- **P6 held only in part:** step 02 added the automatic filters (Country, Total Amount) only to
+  the chart that had **no** `filterConfig` (on Page Filters). The six charts that had one gained
+  nothing, though each was clicked with the pane open (the user saw Country and Total Amount
+  cards on the Page Filters chart). No chart got a second filter on a field it already had.
+- No `ordinal` was added anywhere (P7). `bp check` found no `format` problem in any `visual.json`
+  or `page.json` (P9); `report.json` has probe 54's 3.4.0 warning.
+- **What this means for a writer:** write every filter with `howCreated: "User"` (a
+  condition-less one survives only with it; probes 05 and 21 saw unmarked ones dropped), expect
+  Desktop to take `howCreated` off a basic filter on a bound field and to add automatic filters
+  beside Blueprint's, and know Blueprint's filters by name alone. A re-apply of both specs over
+  the save writes only the manifest
+  (`tests/test_probe_replay.py::test_55_what_desktop_kept_of_the_filters_blueprint_wrote`).
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to

@@ -17,11 +17,11 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `filter-candidates/` | **55** (built 2026-12-13 in `blueprint-probes\55-filter-candidates`, not yet opened) | Which filter shapes Blueprint writes (probe 54's, plus a plain-column advanced filter) survive a save with the Filters pane never opened, so whether every Blueprint filter must carry `howCreated: "User"`; whether Desktop numbers them; what expanding the pane adds beside them. |
+**Probe 55** (`filter-candidates/`) ran on 2026-12-13 and is now `scripts/probe_filter_candidates.py`
+(evidence `docs/probes/55-filter-candidates.diff`, facts in `schema.md` "Filters Blueprint writes,
+probe 55").
 
 **Probe 54** (`visual-filters/`) ran on 2026-12-13 and is now `scripts/probe_visual_filters.py`
 (evidence `docs/probes/54-visual-filters.diff`, facts in `schema.md` "Filters, probe 54").

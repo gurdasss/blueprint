@@ -1,11 +1,13 @@
-"""Build the Desktop probe for filters Blueprint writes itself, saved with the pane collapsed (UNRUN).
+"""Build the Desktop probe for filters Blueprint writes itself, saved with the pane collapsed (probe 55).
 
 Usage:
-    python unverified-probes/filter-candidates/probe.py <dest folder> <data cache .abf>
+    python scripts/probe_filter_candidates.py <dest folder> <data cache .abf>
 
-**This probe has never been opened in Desktop.** Nothing in it may be cited as evidence, and no
-contract or writer may produce a filter because of what it predicts. See
-`unverified-probes/README.md`.
+Ran 2026-12-13; evidence `docs/probes/55-filter-candidates.diff`, results in `blueprint/pbir/schema.md`
+("Filters Blueprint writes, probe 55"). The predictions below are as written before it was opened:
+P4 failed (the save with the pane collapsed added an automatic filter to two charts and took
+`howCreated` off one), and P6 held only in part (step 2 added automatic filters only to the chart
+that had none).
 
 Why: probe 54 recorded the shapes Desktop writes for visual and page filters (`schema.md`,
 "Filters, probe 54"), but every one of them was made with the Filters pane open. Desktop removes
@@ -79,14 +81,12 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe, rebuild_manifest
 
 from blueprint.cli import main as bp
 from blueprint.pbir import ids, jsonfmt
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "55"
 GUIDE = ROOT / "guidelines" / "example.yaml"
