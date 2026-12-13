@@ -19,6 +19,12 @@ A page spec describes *intent* (README "Page specs"):
         region: kpi-row            # optional; overrides the region role the type's contract sets
       - type: table
         blueprint: ignore          # hand-placed on purpose; never touched or placed
+    filters:                       # optional: the page's own filters ("Filters on this page")
+      - field: "Sales[Region]"     # in the pane, nothing selected
+      - {field: "Sales[Country]", in: [UK, FR]}
+
+A visual takes ``filters:`` too, in the same form, plus ``aggregate:`` to filter the visual's
+summarised values rather than the rows (probes 54 and 55; see ``FILTER_CONDITIONS``).
 
 Field references are syntactic here: ``Table[Column]`` or ``'Table name'[Column]`` is a
 column and ``[Name]`` is a measure (its table is resolved against the semantic model later).
@@ -41,8 +47,8 @@ from blueprint.slots import Contract, contracts
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _COLUMN = re.compile(r"^(?:'(?P<qt>(?:[^']|'')+)'|(?P<t>[A-Za-z_][\w ]*?))\[(?P<c>[^\]]+)\]$")
 _MEASURE = re.compile(r"^\[(?P<m>[^\]]+)\]$")
-_SPEC_KEYS = {"id", "page", "layout", "visuals"}
-_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint"}
+_SPEC_KEYS = {"id", "page", "layout", "visuals", "filters"}
+_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters"}
 _ROLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -87,6 +93,31 @@ class SortSpec:
     direction: str  # a key of DIRECTIONS
 
 
+# A filter's condition: spec key -> what it is. `in`/`not_in` take a list of values (Desktop's
+# basic filtering: ticked values, or "Select all" with values unticked); the comparisons take one
+# value (its advanced filtering). Probes 54 and 55 verified `in`, `not_in` and `greater_than`.
+FILTER_CONDITIONS = ("in", "not_in", "greater_than", "greater_or_equal", "less_than", "less_or_equal")
+COMPARISONS = FILTER_CONDITIONS[2:]
+# Probe 54 saw a filter on a summarised column only as a sum, compared with a whole number.
+FILTER_AGGREGATES = ("sum",)
+
+
+@dataclass(frozen=True)
+class FilterSpec:
+    """One filter on a page or a visual: a column, optionally the visual's aggregate of it, and at
+    most one condition. No condition puts the field in the Filters pane with nothing selected."""
+    field: FieldRef
+    condition: str | None = None  # one of FILTER_CONDITIONS
+    values: tuple[str | int, ...] = ()  # one for a comparison; one or more for in/not_in
+
+    def __str__(self) -> str:
+        if self.condition is None:
+            return f"{self.field} (nothing selected)"
+        shown = ", ".join(map(str, self.values))
+        return f"{self.field} {self.condition} [{shown}]" if self.condition in ("in", "not_in") \
+            else f"{self.field} {self.condition} {shown}"
+
+
 @dataclass(frozen=True)
 class VisualSpec:
     index: int  # position in the spec's visuals list
@@ -98,6 +129,7 @@ class VisualSpec:
     region: str | None = None  # region role chosen in the spec; None: the contract's role
     options: dict[str, str] = field(default_factory=dict)  # option name -> value (contract options)
     sort: SortSpec | None = None  # the visual's sort; None: Desktop's own (probe 31)
+    filters: tuple[FilterSpec, ...] = ()  # "Filters on this visual" the spec owns
 
 
 @dataclass(frozen=True)
@@ -107,6 +139,7 @@ class PageSpec:
     visuals: tuple[VisualSpec, ...]
     source: str = "<spec>"
     id: str = "spec"  # stable identity: links the spec to the page it builds, across renames
+    filters: tuple[FilterSpec, ...] = ()  # "Filters on this page" the spec owns
 
 
 def default_id(path: Path) -> str:
@@ -225,9 +258,12 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
         seen_ids.setdefault(v.id, i)
         visuals.append(v)
 
+    filters = _filters("filters", data.get("filters"), None, problems)
+
     if problems:
         raise SpecError(source, problems)
-    return PageSpec(page.strip(), layout.strip() if layout else None, tuple(visuals), source, spec_id)
+    return PageSpec(page.strip(), layout.strip() if layout else None, tuple(visuals), source, spec_id,
+                    filters)
 
 
 def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int],
@@ -270,7 +306,117 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
     slots = {} if ignore else _slots(at, raw.get("slots"), known[vtype], problems)
     options = {} if ignore else _options(at, raw.get("options"), known[vtype], problems)
     sort = None if ignore else _sort(at, raw.get("sort"), slots, problems)
-    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort)
+    filters: tuple[FilterSpec, ...] = ()
+    if not ignore and raw.get("filters") is not None:
+        if not known[vtype].slots:
+            problems.append(f"{at}.filters: a {vtype} binds no fields, so it takes no filters")
+        else:
+            filters = _filters(f"{at}.filters", raw.get("filters"), slots, problems)
+    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters)
+
+
+_FILTER_KEYS = ("field", "aggregate", *FILTER_CONDITIONS)
+
+
+def _filters(at: str, raw: Any, slots: dict[str, tuple[FieldRef, ...]] | None,
+             problems: list[str]) -> tuple[FilterSpec, ...]:
+    """A page's (``slots`` None) or a visual's ``filters:`` list. Each entry is a column, at most
+    one condition, and on a visual optionally ``aggregate:``; one filter per field."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list) or not raw:
+        problems.append(f"{at}: must be a list of filters, e.g. - {{field: \"Sales[Country]\", in: [UK]}}")
+        return ()
+    out: list[FilterSpec] = []
+    seen: dict[tuple, int] = {}
+    for j, item in enumerate(raw):
+        f = _filter(f"{at}[{j}]", item, slots, problems)
+        if f is None:
+            continue
+        key = (f.field.table, f.field.name, f.field.aggregate)
+        if key in seen:
+            problems.append(f"{at}[{j}]: {f.field} is already filtered by {at}[{seen[key]}]; Desktop "
+                            "keeps one filter card per field, and a filter takes one condition")
+            continue
+        seen[key] = j
+        out.append(f)
+    return tuple(out)
+
+
+def _filter(at: str, item: Any, slots: dict[str, tuple[FieldRef, ...]] | None,
+            problems: list[str]) -> FilterSpec | None:
+    if not isinstance(item, dict):
+        problems.append(f"{at}: must be a mapping with field and at most one condition "
+                        f"({', '.join(FILTER_CONDITIONS)})")
+        return None
+    unknown = set(item) - set(_FILTER_KEYS)
+    if unknown:
+        problems.append(f"{at}: unknown keys {', '.join(sorted(map(str, unknown)))} "
+                        f"(a filter takes {', '.join(_FILTER_KEYS)})")
+        return None
+    ref = parse_field(item.get("field"))
+    if ref is None:
+        problems.append(f"{at}.field: {item.get('field')!r} is not a column reference (use Table[Column])")
+        return None
+    if ref.kind != "column":
+        # The survey of real reports found no filter on a measure, and no probe has made one.
+        problems.append(f"{at}.field: {ref} is a measure; a filter takes a column (no Desktop probe "
+                        "has verified a filter on a measure)")
+        return None
+    conditions = [c for c in FILTER_CONDITIONS if c in item]
+    if len(conditions) > 1:
+        problems.append(f"{at}: one condition per filter, not {' and '.join(conditions)} (no Desktop "
+                        "probe has verified two conditions on one field)")
+        return None
+    condition = conditions[0] if conditions else None
+    aggregate = item.get("aggregate")
+    if aggregate is not None:
+        if slots is None:
+            problems.append(f"{at}.aggregate: a page filter filters rows; aggregate filters a "
+                            "visual's summarised values, so it belongs in a visual's filters")
+            return None
+        if aggregate not in FILTER_AGGREGATES:
+            problems.append(f"{at}.aggregate: {aggregate!r}: only {', '.join(FILTER_AGGREGATES)} "
+                            "(probe 54 verified a filter on a sum)")
+            return None
+        if condition not in COMPARISONS:
+            problems.append(f"{at}.aggregate: filters the visual's values, so it needs a comparison "
+                            f"({', '.join(COMPARISONS)})")
+            return None
+        bound = [r for refs in slots.values() for r in refs]
+        if not any(r.kind == "column" and r.table == ref.table and r.name == ref.name
+                   and r.aggregate == aggregate for r in bound):
+            problems.append(f"{at}: the visual doesn't show {aggregate} of {ref}; a filter on a "
+                            "visual's values must be on one it binds (probe 54), or drop aggregate "
+                            "to filter the rows")
+            return None
+        ref = replace(ref, aggregate=aggregate)
+    if condition is None:
+        return FilterSpec(ref)
+    value = item[condition]
+    if condition in ("in", "not_in"):
+        values = value if isinstance(value, list) else None
+        if not values:
+            problems.append(f"{at}.{condition}: a list of one or more values, e.g. {condition}: [UK]")
+            return None
+    else:
+        if isinstance(value, list):
+            problems.append(f"{at}.{condition}: one value, not a list")
+            return None
+        values = [value]
+    for v in values:
+        if isinstance(v, bool):  # YAML 1.1 reads a bare yes/no/on/off as true/false
+            problems.append(f"{at}.{condition}: {v!r} was read as true/false; quote the value "
+                            "(e.g. \"NO\") to filter on that text")
+            return None
+        if not isinstance(v, (str, int)):
+            problems.append(f"{at}.{condition}: {v!r} must be text or a whole number (no probe has "
+                            "verified other values)")
+            return None
+    if len(set(values)) != len(values):
+        problems.append(f"{at}.{condition}: a value is listed twice")
+        return None
+    return FilterSpec(ref, condition, tuple(values))
 
 
 def _sort(at: str, raw: Any, slots: dict[str, tuple[FieldRef, ...]],

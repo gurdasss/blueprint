@@ -884,6 +884,54 @@ def test_55_what_desktop_kept_of_the_filters_blueprint_wrote(replays):
             for f in page["filterConfig"]["filters"]] == [("Region", "User", False), ("Country", "User", True)]
 
 
+def _filter_docs(step: Step) -> dict[str, list[dict]]:
+    """A step's filters by owner: each page's display name, and each Blueprint visual's spec id."""
+    out: dict[str, list[dict]] = {}
+    for path in step.report.glob("definition/pages/*/page.json"):
+        out[jsonfmt.load(path)["displayName"]] = jsonfmt.load(path).get("filterConfig", {}).get("filters", [])
+    for doc in _visual_docs(step.report):
+        sid = next((a["value"] for a in doc.get("annotations", []) if a.get("name") == "blueprint.visual"), None)
+        if sid:
+            out[sid] = doc.get("filterConfig", {}).get("filters", [])
+    return out
+
+
+def _same_filter(rendered: dict, desktop: dict) -> bool:
+    """Equal but for what is not the filter: its name, and the keys Desktop sets on its own."""
+    def strip(f):
+        return {k: v for k, v in f.items() if k not in ("name", "howCreated", "ordinal")}
+    return strip(rendered) == strip(desktop)
+
+
+def test_54_55_blueprint_renders_the_filters_desktop_wrote_and_kept(replays):
+    """`pbir/filters.py` against Desktop: the filters it made by hand in probe 54, and the ones
+    it kept in probe 55. Every one is rendered by `filters.container` from a spec's terms."""
+    from blueprint.pbir import filters
+
+    def F(column, condition=None, values=(), code=None):
+        return filters.container(("p",), filters.Filter("Sales", column, condition, values, code))
+
+    by_step = {}
+    for probe, step in ((54, "03 chart country is UK"), (54, "05 table amount greater than 100"),
+                        (54, "08 chart filter on unbound region is East"),
+                        (55, "02 expand the pane, click each chart")):
+        by_step[(probe, step)] = _filter_docs(next(s for s in replays[probe] if s.name == step))
+    s54 = by_step[(54, "03 chart country is UK")]
+    assert _same_filter(F("Country", "in", ("UK",)), s54["f-column"][0])
+    assert _same_filter(F("Amount", "greater_than", (100,), 0),
+                        by_step[(54, "05 table amount greater than 100")]["f-table"][2])
+    s8 = by_step[(54, "08 chart filter on unbound region is East")]
+    assert _same_filter(F("Region", "in", ("East",)), s8["f-column"][2])
+    assert _same_filter(F("Region"), s8["Filters"][0])  # cleared: no condition, still User
+    s55 = by_step[(55, "02 expand the pane, click each chart")]
+    assert _same_filter(F("Country", "not_in", ("UK",)), s55["fc-not-in"][0])
+    assert _same_filter(F("Amount", "greater_than", (100,)), s55["fc-adv-column"][0])
+    assert _same_filter(F("Region", "in", ("North", "East")), s55["fc-ordinal"][0])
+    assert _same_filter(F("Region"), s55["fc-user-nocond"][0])
+    assert _same_filter(F("Region"), s55["Page Filters"][0])
+    assert _same_filter(F("Country", "in", ("FR",)), s55["Page Filters"][1])
+
+
 # --- probe 33: Desktop keeps the legend column, legend off and totals bp apply wrote ------------
 
 

@@ -38,6 +38,7 @@ SPEC_SYNTAX = {
         "id": "optional; the spec's stable identity (default: the file name). Lowercase letters, "
               "digits, hyphens. Re-applying a spec updates the page it built",
         "visuals": "required; a list. Visuals fill free layout regions of their role in list order",
+        "filters": "optional; the page's filters (\"Filters on this page\"), a list (see filter_keys)",
     },
     "visual_keys": {
         "type": "required; one of the visual types",
@@ -53,6 +54,8 @@ SPEC_SYNTAX = {
                 "aggregated column (a plain Table[Column] follows the visual's only aggregate of it; "
                 "probe 41). Left out: Desktop's own default sort (probe 31)",
         "blueprint": "`ignore`: leave this visual alone (it takes no region)",
+        "filters": "optional; the visual's filters (\"Filters on this visual\"), a list (see "
+                   "filter_keys). Not on a header",
     },
     "fields": {
         "Table[Column]": "a column ('Table name'[Column] when the name has spaces or symbols)",
@@ -75,6 +78,26 @@ SPEC_SYNTAX = {
                   "'\"$\" #,0.00;(\"$\" #,0.00);\"$\" #,0.00' (probe 29). Blueprint writes the "
                   "string as given: it never invents a currency symbol",
     },
+    "filter_keys": {
+        "field": "required; a column, Table[Column] (not a measure or a hierarchy). One filter per "
+                 "field in a list. With none of the condition keys, the field is in the pane with "
+                 "nothing selected",
+        "aggregate": "optional, on a visual only: `sum` filters the visual's sums instead of the "
+                     "rows, for a sum the visual shows; needs a comparison",
+        "in": "a list of values to keep (Desktop's basic filtering)",
+        "not_in": "a list of values to leave out (\"Select all\", then untick them)",
+        "greater_than": "one whole number; a comparison, on a whole-number column",
+        "greater_or_equal": "one whole number",
+        "less_than": "one whole number",
+        "less_or_equal": "one whole number",
+    },
+    "filter_rules": "at most one condition key per filter. Values are text for a text column and "
+                    "whole numbers for a whole-number column (other column types are refused). "
+                    "Blueprint reads no data, so a value that isn't there selects nothing. Filters "
+                    "made in Desktop are left alone; one Blueprint wrote and the user edited is "
+                    "refused unless --overwrite-edits",
+    "filter_example": "filters: [{field: \"Sales[Region]\"}, {field: \"Sales[Country]\", in: [UK, FR]}, "
+                      "{field: \"Sales[Amount]\", greater_than: 100}]",
     "example": (
         "page: Sales Overview\n"
         "layout: standard-4-up\n"

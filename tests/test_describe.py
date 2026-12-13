@@ -70,6 +70,7 @@ def test_the_documented_example_spec_applies(tmp_path: Path, capsys):
 def test_spec_keys_documented_match_the_parser():
     assert set(SPEC_SYNTAX["page_keys"]) == spec._SPEC_KEYS
     assert set(SPEC_SYNTAX["visual_keys"]) == spec._VISUAL_KEYS
+    assert list(SPEC_SYNTAX["filter_keys"]) == list(spec._FILTER_KEYS)
 
 
 def test_unusable_layouts_are_flagged(tmp_path: Path):

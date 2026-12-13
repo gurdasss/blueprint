@@ -20,6 +20,7 @@ from typing import Any
 
 from blueprint.model import Rect
 from blueprint.pbir import schemas
+from blueprint.pbir.filters import mark as filters_mark
 from blueprint.pbir.reader import (
     BINDINGS_ANNOTATION,
     GUIDELINES_ANNOTATION,
@@ -352,7 +353,7 @@ def with_bindings(visual_doc: dict, bindings: dict[str, list[Binding]],
     - ``query.sortDefinition``: kept only if every field it sorts on is still bound;
     - ``filterConfig`` filters Desktop adds on its own (no ``filter`` condition, no ``howCreated``,
       probe 21) on fields no longer bound: dropped (Desktop adds them again on save); filters with
-      a condition or made by the user are kept;
+      a condition or made by the user, and Blueprint's own (``blueprint.filters``), are kept;
     - ``expansionStates`` (a slicer's expanded nodes, probe 20) naming a field no longer bound:
       dropped.
 
@@ -388,8 +389,13 @@ def with_bindings(visual_doc: dict, bindings: dict[str, list[Binding]],
     out = {**visual_doc, "visual": body}
     config = visual_doc.get("filterConfig")
     if isinstance(config, dict) and isinstance(config.get("filters"), list):
+        # Blueprint's own filters are the spec's to keep or drop (pbir/filters.py), whatever
+        # Desktop did to their howCreated (probe 55)
+        recorded = filters_mark(visual_doc)
+        ours = set(recorded or {})
         filters = [f for f in config["filters"] if not (
-            isinstance(f, dict) and "filter" not in f and "howCreated" not in f and f.get("field") not in bound)]
+            isinstance(f, dict) and "filter" not in f and "howCreated" not in f and f.get("field") not in bound
+            and f.get("name") not in ours)]
         if filters:
             out["filterConfig"] = {**config, "filters": filters}
         else:

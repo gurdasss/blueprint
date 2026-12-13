@@ -34,6 +34,7 @@ from blueprint.commands import snap as snap_cmd
 from blueprint.commands import theme as theme_cmd
 from blueprint.grid import EPS
 from blueprint.model import Page, Report, Visual
+from blueprint.pbir import filters as pbir_filters
 from blueprint.pbir import ids, registry, render, semantic, writer
 from blueprint.pbir.reader import read_report
 from blueprint.plan import Plan, tell_written
@@ -130,6 +131,73 @@ def _resolve(placements: list[layouts.Placement], report: Report, visual_dirs: t
     if problems:
         raise ApplyError("field references don't match the semantic model:\n  " + "\n  ".join(problems))
     return out, sorts
+
+
+# Column data types a filter's values have been verified for (probes 54, 55): text, and whole
+# numbers written as `100L`. A comparison needs a number.
+FILTER_TYPES = {"string": str, "int64": int}
+
+
+def _resolve_filters(page_spec: spec.PageSpec, report: Report) -> tuple[
+        list[pbir_filters.Filter], dict[str, list[pbir_filters.Filter]]]:
+    """The spec's page and visual filters, checked against the semantic model: the column exists,
+    isn't a hierarchy, and its data type takes the values given."""
+    lists = [("filters", None, page_spec.filters)] + [
+        (f"visuals[{v.index}].filters", v.id, v.filters) for v in page_spec.visuals if v.filters and not v.ignore]
+    if not any(fs for _, _, fs in lists):
+        return [], {}
+    pbir = report.source.documents[Path("definition.pbir")].data
+    model = semantic.load(semantic.model_dir_for(report.root, pbir))
+    problems: list[str] = []
+    page_out: list[pbir_filters.Filter] = []
+    visual_out: dict[str, list[pbir_filters.Filter]] = {}
+    for at, vid, specs in lists:
+        out = page_out if vid is None else visual_out.setdefault(vid, [])
+        for j, f in enumerate(specs):
+            where, ref = f"{at}[{j}]", f.field
+            if (ref.table, ref.name) in model.hierarchies:
+                problems.append(f"{where}: {ref.table}[{ref.name}] is a hierarchy; filter one of its "
+                                "columns (no Desktop probe has verified a filter on a hierarchy)")
+                continue
+            try:
+                model.check_column(ref.table, ref.name)
+            except semantic.ModelError as exc:
+                problems.append(f"{where}: {exc}")
+                continue
+            dtype = model.properties.get((ref.table, ref.name), {}).get("dataType")
+            kind = FILTER_TYPES.get(dtype)
+            if kind is None:
+                problems.append(f"{where}: {ref.table}[{ref.name}] is {dtype or 'of no stated type'}; "
+                                "filters are verified on text (string) and whole-number (int64) "
+                                "columns only")
+                continue
+            if f.condition in spec.COMPARISONS and kind is not int:
+                problems.append(f"{where}.{f.condition}: {ref.table}[{ref.name}] is text; a comparison "
+                                "needs a whole-number column (use in or not_in for text)")
+                continue
+            wrong = [v for v in f.values if not isinstance(v, kind)]
+            if wrong:
+                what = "text" if kind is str else "whole numbers"
+                problems.append(f"{where}.{f.condition}: {ref.table}[{ref.name}] is {dtype}, so its "
+                                f"values are {what}, not {', '.join(map(repr, wrong))}"
+                                + (" (quote a number to compare it as text)" if kind is str else ""))
+                continue
+            code = render.AGGREGATIONS[spec.AGGREGATIONS[ref.aggregate]][0] if ref.aggregate else None
+            out.append(pbir_filters.Filter(ref.table, ref.name, f.condition, f.values, code, str(f)))
+    if problems:
+        raise ApplyError("filters don't match the semantic model:\n  " + "\n  ".join(problems))
+    return page_out, visual_out
+
+
+def _filter_edits(what: str, edited: list[str]) -> str:
+    return (f"{what}: filter(s) Blueprint wrote were changed in Desktop ({', '.join(edited)}). Put "
+            "the Desktop change in the spec, or pass --overwrite-edits to replace it")
+
+
+# Said once when a spec filters on values: Blueprint reads no data, so it can't tell a value
+# that isn't there, which silently filters everything out.
+FILTER_VALUES = ("filter values are written as the spec gives them; Blueprint reads no data, so "
+                 "it can't check they exist, and a value that isn't in the data selects nothing")
 
 
 def _find_page(report: Report, page_spec: spec.PageSpec, take_over: bool) -> Page | None:
@@ -259,6 +327,8 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     layout = layouts.load(layout_name, rules.layouts.search_path, layouts.Frame.of(rules))
     placements = layouts.place(page_spec, layout, rules.visuals)
     bindings, sorts = _resolve(placements, report, rules.visuals, rules.palette)
+    page_filters, visual_filters = _resolve_filters(page_spec, report)
+    overwrite = getattr(args, "overwrite_edits", False)
     known = contracts(rules.visuals)
     plan = Plan(root=report.root)
     plan.warnings.extend(report.warnings)
@@ -274,10 +344,12 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     page = _find_page(report, page_spec, getattr(args, "take_over", False))
     if page is None:
         pid = ids.page_id(page_spec.page, {p.name for p in report.pages})
-        writer.add_create(plan, PAGES / pid / "page.json",
-                          render.page(pid, page_spec.page, layout.width, layout.height, page_spec.page,
-                                      layout.name, built_with, page_spec.id),
-                          f"new page {page_spec.page!r} ({layout.width}x{layout.height}, layout {layout.name})")
+        page_doc = render.page(pid, page_spec.page, layout.width, layout.height, page_spec.page,
+                               layout.name, built_with, page_spec.id)
+        page_doc = pbir_filters.reconcile(page_doc, (pid,), page_filters).doc
+        writer.add_create(plan, PAGES / pid / "page.json", page_doc,
+                          f"new page {page_spec.page!r} ({layout.width}x{layout.height}, layout {layout.name})"
+                          + _filters_said(page_filters))
         registry_doc = report.source.documents.get(PAGES / "pages.json")
         if registry_doc is None:
             raise ApplyError("definition/pages/pages.json is missing; open and save the report in "
@@ -310,6 +382,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if (page.layout, page.guidelines) != (layout.name, built_with):
                 notes.append(f"layout {layout.name}, guidelines {built_with} "
                              f"(was {page.layout}, {page.guidelines})")
+        outcome = pbir_filters.reconcile(data, (pid,), page_filters, overwrite=overwrite)
+        if outcome.edited:
+            raise ApplyError(_filter_edits(f"page {page.display_name!r}", outcome.edited))
+        data = outcome.doc
+        notes.extend(outcome.notes)
         if notes:
             writer.add_modify(plan, page.source, data, "page: " + "; ".join(notes),
                               force_schema=args.force_schema)
@@ -364,6 +441,13 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                 mark = render.bindings_fingerprint(_bound(want))
                 current.source.data = render.with_annotations(current.source.data,
                                                               render.bindings_annotation(mark))
+            outcome = pbir_filters.reconcile(current.source.data, (pid, vs.id),
+                                             visual_filters.get(vs.id, []), overwrite=overwrite)
+            if outcome.edited:
+                problems.append(_filter_edits(f"visuals[{vs.index}] ({vs.id})", outcome.edited))
+                continue
+            current.source.data = outcome.doc
+            current.notes.extend(outcome.notes)
             # The sort the spec asks for is set in place. A spec that says nothing about sorting
             # leaves whatever is there: Desktop's own default sort, or the user's (probe 31).
             wanted_sort = sorts.get(vs.id)
@@ -414,9 +498,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                             bindings_mark=render.bindings_fingerprint(_bound(want)) if want else None,
                             sort=sorts.get(vs.id), active_roles=contract.active_roles,
                             all_level_roles=contract.all_level_roles)
+        doc = pbir_filters.reconcile(doc, (pid, vs.id), visual_filters.get(vs.id, [])).doc
         writer.add_create(plan, PAGES / pid / "visuals" / vid / "visual.json", doc,
                           f"new {vs.type} {vs.id!r} in region {p.region.key} at "
-                          f"{rect.x},{rect.y} {rect.width}x{rect.height}")
+                          f"{rect.x},{rect.y} {rect.width}x{rect.height}"
+                          + _filters_said(visual_filters.get(vs.id, [])))
         z, tab = z + STEP, tab + STEP
         plan.warnings.extend(_overlap_warnings(vs.id, rect, hand_placed))
     if page is not None and (page.width, page.height) != (layout.width, layout.height):
@@ -435,9 +521,15 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                                     for refs in vs.slots.values() for ref in refs if ref.aggregate))
     if summarised:
         plan.notes.append(f"{', '.join(summarised)}: {SUMMARISED_COLUMN}")
+    if any(f.values for f in [*page_filters, *(f for fs in visual_filters.values() for f in fs)]):
+        plan.notes.append(FILTER_VALUES)
 
     plan.writes.extend(writer.plan_writes(report, force_schema=args.force_schema).writes)
     return plan
+
+
+def _filters_said(fs: list[pbir_filters.Filter]) -> str:
+    return f", filter(s) {'; '.join(f.label for f in fs)}" if fs else ""
 
 
 def _overlap_warnings(spec_id: str, rect, hand_placed: list[Visual]) -> list[str]:

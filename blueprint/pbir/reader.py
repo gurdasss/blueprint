@@ -34,6 +34,9 @@ REGION_ANNOTATION = "blueprint.region"  # on a Blueprint visual: "<role>#<n>" (n
 # on a Blueprint visual: fingerprint of the bindings bp apply last wrote (render.bindings_fingerprint),
 # so a re-run can tell a spec change (rebind) from an edit made in Desktop (refuse)
 BINDINGS_ANNOTATION = "blueprint.bindings"
+# on a Blueprint page or visual: "<fingerprint>:<name>,<name>" of the filters bp apply last wrote
+# (pbir/filters.py), the only way to know them: a filter container takes no annotations
+FILTERS_ANNOTATION = "blueprint.filters"
 
 
 def annotations(doc: dict) -> dict[str, str]:
