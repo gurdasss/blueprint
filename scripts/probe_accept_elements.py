@@ -1,9 +1,14 @@
 """Build the acceptance probe for images, buttons and shapes: every element written by `bp apply`
-(probe 60, UNRUN).
+(probe 60).
 
 Usage:
-    python unverified-probes/accept-elements/probe.py build <dest folder> <data cache .abf>
-    python unverified-probes/accept-elements/probe.py reapply <dest folder>   # after step 01, Desktop open
+    python scripts/probe_accept_elements.py build <dest folder> <data cache .abf>
+    python scripts/probe_accept_elements.py reapply <dest folder>   # after step 01, Desktop open
+
+Ran 2026-12-13; evidence `docs/probes/60-accept-elements.diff`, results in
+`blueprint/pbir/schema.md` ("Images, buttons and shapes accepted, probe 60"). The predictions
+below are as written before it was opened; all of them held (P4's re-apply also rewrote
+Blueprint's manifest, as every apply does).
 
 Why: probe 59 showed what Desktop writes when a user inserts an image, a button and a rectangle
 (`schema.md`, "Images, buttons and shapes, probe 59"), and the `image`, `button` and `shape`
@@ -56,12 +61,11 @@ import sys
 import zlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "60"
 GUIDE = ROOT / "guidelines" / "example.yaml"

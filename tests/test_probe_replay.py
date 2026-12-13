@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56, 57, 58, 59]
+              39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -351,6 +351,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (57, ["specs/groups.yaml"]),
     (58, ["specs/grouped.yaml"]),
     (59, ["specs/elements.yaml", "specs/second.yaml"]),
+    (60, ["specs/home.yaml", "specs/detail.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -1180,3 +1181,31 @@ def test_59_images_buttons_and_shapes_desktop_made(replays):
     shape = _p59_visual(steps["07 insert a rectangle"], "shape")
     assert shape["visual"]["objects"]["shape"][0]["properties"]["tileShape"]["expr"]["Literal"]["Value"] == "'rectangle'"
     assert shape["howCreated"] == "InsertVisualButton"
+
+
+def test_60_desktop_kept_the_elements_bp_apply_wrote(replays):
+    """Probe 60, built entirely by `bp apply`: Desktop kept every image, button and shape file,
+    the stored images Blueprint named (one of them used by two visuals, with no second copy) and
+    their `report.json` items byte for byte, followed each page link, and drew a stored image
+    rewritten in place after a reload."""
+    from blueprint import images
+    steps = {s.name: s for s in replays[60]}
+    built = steps["blueprint: apply specs/ (Home, Detail) with images, buttons, a shape"]
+    s01 = steps["01 refresh, click the links and save"]
+    stored = lambda step: {p.name: p.read_bytes()
+                           for p in (step.report / "StaticResources" / "RegisteredResources").iterdir()}
+    assert stored(s01) == stored(built) and sorted(stored(built)) == sorted(
+        [images.stored_name("arrow", ".svg"), images.stored_name("logo", ".svg"),
+         images.stored_name("mark", ".png")])
+    items = lambda step: [p for p in jsonfmt.load(step.report / "definition" / "report.json")
+                          ["resourcePackages"] if p["name"] == "RegisteredResources"]
+    assert items(s01) == items(built)
+    for doc in _visual_docs(built.report):
+        if doc["visual"]["visualType"] in ("image", "actionButton", "shape"):
+            after = jsonfmt.load(next(s01.report.glob(f"definition/pages/*/visuals/{doc['name']}/visual.json")))
+            assert after == doc, doc["name"]
+    reapplied = steps["blueprint: logo recoloured, button text changed, re-applied"]
+    s02 = steps["02 check the re-applied elements and save (no changes)"]
+    logo = images.stored_name("logo", ".svg")
+    assert stored(reapplied)[logo] != stored(s01)[logo] and b"#6B007B" in stored(reapplied)[logo]
+    assert stored(s02) == stored(reapplied)

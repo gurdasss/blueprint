@@ -1674,7 +1674,29 @@ and no buttons or shapes.
   `bp check` found no `format` problem in any new file (P8).
 
 **Open:** a shape's or button's fill and outline, button states (hover, press), bookmark and URL
-actions, an image's other scalings, an image Blueprint writes (the acceptance half).
+actions, an image's other scalings. (An image Blueprint writes: accepted by probe 60.)
+
+## Images, buttons and shapes accepted, probe 60
+
+**Verified 2026-12-13, probe 60** (`scripts/probe_accept_elements.py`; evidence
+`docs/probes/60-accept-elements.diff`, fixture 02, acceptance: everything built by `bp apply`
+from two specs, with the probe's own layout `icon-header` (`[48, fill, 160]` header) and images
+through the report's `.blueprint.yaml`; all content invented). Every prediction held.
+
+- Desktop drew every element in its region (logo in the 48px cell, an icon button with text, a
+  blank button, a rectangle, a PNG and an SVG image) and **followed every page link** (P1, P3):
+  `navigationSection` = the page's folder name works when Blueprint writes it.
+- Its save kept every element `visual.json`, the three stored images and the `RegisteredResources`
+  items **byte for byte** (P2). **A stored image Blueprint named** (`logo<16 digits>.svg`) is
+  kept as Desktop's own are, and **one stored file referenced by two visuals** stays one file:
+  Desktop made no second copy (it copies a repeated *insert*, probe 59, not a shared reference).
+  It changed only `activePageName`, `report.json`'s `$schema` (3.4.0) and
+  `linguisticSchemaSyncVersion`, its own habits.
+- **A stored image rewritten in place** (`reapply`: the logo recoloured, a button's text
+  changed) drew after a plain reload, in both places, with no reopen (P4); Desktop caches
+  nothing that hides it. The re-apply wrote those two files and Blueprint's manifest.
+- Step 02's save changed nothing, a re-apply after it changes nothing, and `bp check` found
+  nothing on either page (P5, P6).
 
 ## Schema versions
 

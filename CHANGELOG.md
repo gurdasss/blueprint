@@ -13,7 +13,10 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   `RegisteredResources`, shared by every visual using it and rewritten when the file changes.
   `page:` links to a page by name (one in the report, or one the same run builds). These three
   have no default region: a spec says `region:`. `describe` lists the images and what each type
-  takes; `bp new project` adds an example icon.
+  takes; `bp new project` adds an example icon. Acceptance probe 60, built entirely by `bp
+  apply`, showed Desktop drawing and keeping every element and stored image byte for byte (one
+  image shared by two visuals stayed one file), following every page link, and drawing a
+  rewritten image after a reload.
 - **Column widths in a layout row.** `columns: [48, fill]` gives each column its own width,
   pixels (a minimum, rounded up to the grid) or `fill`, the gaps one gutter, so a header can
   hold an icon beside its title; `bp new layout --row header:64x48+fill` writes one, and

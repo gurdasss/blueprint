@@ -17,15 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-**Probe 60** (`accept-elements/`): the acceptance half of images, buttons and shapes. `bp apply`
-builds two pages with images (SVG and PNG, one image used twice), a button with an icon, a blank
-button, a rectangle and page links, then rewrites the logo and a button's text over Desktop's
-save. Settles whether Desktop keeps a stored image Blueprint named, one stored file referenced by
-two visuals, and a stored file rewritten in place.
-
-## Run
+**Probe 60** (`accept-elements/`) ran on 2026-12-13 and is now `scripts/probe_accept_elements.py`
+(evidence `docs/probes/60-accept-elements.diff`, facts in `schema.md` "Images, buttons and shapes accepted, probe 60").
 
 **Probe 59** (`elements/`) ran on 2026-12-13 and is now `scripts/probe_elements.py`
 (evidence `docs/probes/59-elements.diff`, facts in `schema.md` "Images, buttons and shapes, probe 59").

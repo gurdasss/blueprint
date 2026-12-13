@@ -1,0 +1,1411 @@
+######## blueprint: apply specs/ (Home, Detail) with images, buttons, a shape
+
+diff --git a/Fixture.Report/.blueprint.manifest.json b/Fixture.Report/.blueprint.manifest.json
+new file mode 100644
+index 0000000..f3e7255
+--- /dev/null
++++ b/Fixture.Report/.blueprint.manifest.json
+@@ -0,0 +1,269 @@
++{
++  "blueprint_version": "0.15.1",
++  "guidelines": {
++    "name": "Example Corp Reporting Standard",
++    "version": 1
++  },
++  "pbir_schema": {
++    "page": [
++      "2.1.0"
++    ],
++    "pagesMetadata": [
++      "1.1.0"
++    ],
++    "report": [
++      "3.3.0"
++    ],
++    "versionMetadata": [
++      "1.0.0"
++    ],
++    "visualContainer": [
++      "2.13.0",
++      "2.14.0 (validated as 2.13.0)"
++    ]
++  },
++  "generated_at": "2026-12-13T15:24:36Z",
++  "pages": [
++    {
++      "id": "6a692d13619c1d4c0146",
++      "name": "Overview",
++      "size": {
++        "w": 1920,
++        "h": 1080
++      },
++      "visuals": [
++        {
++          "id": "c62803c0b4a8a11ac705",
++          "type": "cardVisual",
++          "visual_type": "cardVisual",
++          "title": "Total",
++          "managed": false,
++          "position": {
++            "x": 10.29,
++            "y": 0,
++            "w": 695.71,
++            "h": 741
++          },
++          "slots": {
++            "Data": "[Total Amount]"
++          }
++        },
++        {
++          "id": "ca909884eb63347a3230",
++          "type": "clusteredColumnChart",
++          "visual_type": "clusteredColumnChart",
++          "title": null,
++          "managed": false,
++          "position": {
++            "x": 903.61,
++            "y": 236.71,
++            "w": 696,
++            "h": 329
++          },
++          "slots": {
++            "Category": [
++              "Sales[Country]",
++              "Sales[Region]"
++            ],
++            "Y": "[Total Amount]"
++          }
++        }
++      ]
++    },
++    {
++      "id": "ef96a0e87b685df8c551",
++      "name": "Detail",
++      "spec": "detail",
++      "spec_page": "Detail",
++      "layout": "icon-header",
++      "built_with": "Example Corp Reporting Standard@1",
++      "size": {
++        "w": 1280,
++        "h": 720
++      },
++      "visuals": [
++        {
++          "id": "a28207a2ab6800d3a1f2",
++          "type": "image",
++          "visual_type": "image",
++          "title": null,
++          "managed": true,
++          "spec_id": "mark",
++          "region": "header#1",
++          "position": {
++            "x": 16,
++            "y": 16,
++            "w": 48,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "658032cf37d2ddaa56c1",
++          "type": "header",
++          "visual_type": "textbox",
++          "title": "Detail",
++          "managed": true,
++          "spec_id": "header-1",
++          "region": "header#2",
++          "position": {
++            "x": 80,
++            "y": 16,
++            "w": 1008,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "85f09746c24873b52bbf",
++          "type": "button",
++          "visual_type": "actionButton",
++          "title": null,
++          "managed": true,
++          "spec_id": "back",
++          "region": "header#3",
++          "position": {
++            "x": 1104,
++            "y": 16,
++            "w": 160,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "25f742711a879d1b2b43",
++          "type": "table",
++          "visual_type": "tableEx",
++          "title": "Rows",
++          "managed": true,
++          "spec_id": "rows",
++          "region": "main#1",
++          "position": {
++            "x": 16,
++            "y": 96,
++            "w": 616,
++            "h": 608
++          },
++          "slots": {
++            "columns": [
++              "Sales[Country]",
++              "[Total Amount]"
++            ]
++          }
++        },
++        {
++          "id": "70ff71177995d455e2c6",
++          "type": "image",
++          "visual_type": "image",
++          "title": null,
++          "managed": true,
++          "spec_id": "logo-again",
++          "region": "main#2",
++          "position": {
++            "x": 648,
++            "y": 96,
++            "w": 616,
++            "h": 608
++          },
++          "slots": {}
++        }
++      ]
++    },
++    {
++      "id": "5efe6222f45c29365e7f",
++      "name": "Home",
++      "spec": "home",
++      "spec_page": "Home",
++      "layout": "icon-header",
++      "built_with": "Example Corp Reporting Standard@1",
++      "size": {
++        "w": 1280,
++        "h": 720
++      },
++      "visuals": [
++        {
++          "id": "0ae77c83bf32759da4b2",
++          "type": "image",
++          "visual_type": "image",
++          "title": null,
++          "managed": true,
++          "spec_id": "logo",
++          "region": "header#1",
++          "position": {
++            "x": 16,
++            "y": 16,
++            "w": 48,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "e46a7ec4b8c57cfa67ed",
++          "type": "header",
++          "visual_type": "textbox",
++          "title": "Elements written by bp apply",
++          "managed": true,
++          "spec_id": "header-1",
++          "region": "header#2",
++          "position": {
++            "x": 80,
++            "y": 16,
++            "w": 1008,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "1e7a2c958c81d2cccdf8",
++          "type": "button",
++          "visual_type": "actionButton",
++          "title": null,
++          "managed": true,
++          "spec_id": "to-detail",
++          "region": "header#3",
++          "position": {
++            "x": 1104,
++            "y": 16,
++            "w": 160,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "8fb374c653e1591f5e85",
++          "type": "shape",
++          "visual_type": "shape",
++          "title": null,
++          "managed": true,
++          "spec_id": "band",
++          "region": "main#1",
++          "position": {
++            "x": 16,
++            "y": 96,
++            "w": 616,
++            "h": 608
++          },
++          "slots": {}
++        },
++        {
++          "id": "68d822773ba2ffb8f026",
++          "type": "card",
++          "visual_type": "cardVisual",
++          "title": "Total",
++          "managed": true,
++          "spec_id": "total",
++          "region": "main#2",
++          "position": {
++            "x": 648,
++            "y": 96,
++            "w": 616,
++            "h": 608
++          },
++          "slots": {
++            "value": "[Total Amount]"
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/Fixture.Report/.blueprint.yaml b/Fixture.Report/.blueprint.yaml
+new file mode 100644
+index 0000000..435b9d6
+--- /dev/null
++++ b/Fixture.Report/.blueprint.yaml
+@@ -0,0 +1,5 @@
++# probe 60: the probe's own layout and images, beside the example guidelines
++layouts:
++  search_path: ["../layouts"]
++images:
++  search_path: ["../images"]
+diff --git a/Fixture.Report/StaticResources/RegisteredResources/arrow2003085655924093.svg b/Fixture.Report/StaticResources/RegisteredResources/arrow2003085655924093.svg
+new file mode 100644
+index 0000000..6fbe085
+--- /dev/null
++++ b/Fixture.Report/StaticResources/RegisteredResources/arrow2003085655924093.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" fill="#1A7F86"/><path d="M5 12h13M12 6l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg>
+diff --git a/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg b/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg
+new file mode 100644
+index 0000000..746800f
+--- /dev/null
++++ b/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#1A7F86"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
+diff --git a/Fixture.Report/StaticResources/RegisteredResources/mark3874071241377653.png b/Fixture.Report/StaticResources/RegisteredResources/mark3874071241377653.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e1f3046034f8063f52926683a589f351e11b1f8
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^3LwnE1SJ1Ryj={Wv^-rLLn`JZS4>Ox3qE3yb#Mji
+hVzHhmbOw(oH-p(lm1s@xtUEwm44$rjF6*2UngGSE8`1y(
+
+literal 0
+HcmV?d00001
+
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/page.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/page.json
+new file mode 100644
+index 0000000..86d9734
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/page.json
+@@ -0,0 +1,26 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "5efe6222f45c29365e7f",
++  "displayName": "Home",
++  "displayOption": "FitToPage",
++  "height": 720,
++  "width": 1280,
++  "annotations": [
++    {
++      "name": "blueprint.page",
++      "value": "Home"
++    },
++    {
++      "name": "blueprint.spec",
++      "value": "home"
++    },
++    {
++      "name": "blueprint.layout",
++      "value": "icon-header"
++    },
++    {
++      "name": "blueprint.guidelines",
++      "value": "Example Corp Reporting Standard@1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/0ae77c83bf32759da4b2/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/0ae77c83bf32759da4b2/visual.json
+new file mode 100644
+index 0000000..d4463f6
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/0ae77c83bf32759da4b2/visual.json
+@@ -0,0 +1,61 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "0ae77c83bf32759da4b2",
++  "position": {
++    "x": 16,
++    "y": 16,
++    "z": 0,
++    "height": 64,
++    "width": 48,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "image",
++    "objects": {
++      "image": [
++        {
++          "properties": {
++            "sourceFile": {
++              "image": {
++                "name": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'logo.svg'"
++                    }
++                  }
++                },
++                "url": {
++                  "expr": {
++                    "ResourcePackageItem": {
++                      "PackageName": "RegisteredResources",
++                      "PackageType": 1,
++                      "ItemName": "logo6405630307467564.svg"
++                    }
++                  }
++                },
++                "scaling": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'Normal'"
++                    }
++                  }
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "logo"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json
+new file mode 100644
+index 0000000..5ab338c
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json
+@@ -0,0 +1,128 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "1e7a2c958c81d2cccdf8",
++  "position": {
++    "x": 1104,
++    "y": 16,
++    "z": 2000,
++    "height": 64,
++    "width": 160,
++    "tabOrder": 2000
++  },
++  "visual": {
++    "visualType": "actionButton",
++    "objects": {
++      "icon": [
++        {
++          "properties": {
++            "shapeType": {
++              "expr": {
++                "Literal": {
++                  "Value": "'custom'"
++                }
++              }
++            },
++            "image": {
++              "image": {
++                "name": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'arrow.svg'"
++                    }
++                  }
++                },
++                "url": {
++                  "expr": {
++                    "ResourcePackageItem": {
++                      "PackageName": "RegisteredResources",
++                      "PackageType": 1,
++                      "ItemName": "arrow2003085655924093.svg"
++                    }
++                  }
++                },
++                "scaling": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'Normal'"
++                    }
++                  }
++                }
++              }
++            }
++          },
++          "selector": {
++            "id": "default"
++          }
++        }
++      ],
++      "text": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            }
++          }
++        },
++        {
++          "properties": {
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Detail'"
++                }
++              }
++            }
++          },
++          "selector": {
++            "id": "default"
++          }
++        }
++      ]
++    },
++    "visualContainerObjects": {
++      "visualLink": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "type": {
++              "expr": {
++                "Literal": {
++                  "Value": "'PageNavigation'"
++                }
++              }
++            },
++            "navigationSection": {
++              "expr": {
++                "Literal": {
++                  "Value": "'ef96a0e87b685df8c551'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "to-detail"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#3"
++    }
++  ],
++  "howCreated": "InsertVisualButton"
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/68d822773ba2ffb8f026/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/68d822773ba2ffb8f026/visual.json
+new file mode 100644
+index 0000000..770e7da
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/68d822773ba2ffb8f026/visual.json
+@@ -0,0 +1,73 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "68d822773ba2ffb8f026",
++  "position": {
++    "x": 648,
++    "y": 96,
++    "z": 4000,
++    "height": 608,
++    "width": 616,
++    "tabOrder": 4000
++  },
++  "visual": {
++    "visualType": "cardVisual",
++    "query": {
++      "queryState": {
++        "Data": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Total'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "total"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#2"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "a54015438507c5ae"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/8fb374c653e1591f5e85/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/8fb374c653e1591f5e85/visual.json
+new file mode 100644
+index 0000000..a5d9c94
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/8fb374c653e1591f5e85/visual.json
+@@ -0,0 +1,55 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "8fb374c653e1591f5e85",
++  "position": {
++    "x": 16,
++    "y": 96,
++    "z": 3000,
++    "height": 608,
++    "width": 616,
++    "tabOrder": 3000
++  },
++  "visual": {
++    "visualType": "shape",
++    "objects": {
++      "shape": [
++        {
++          "properties": {
++            "tileShape": {
++              "expr": {
++                "Literal": {
++                  "Value": "'rectangle'"
++                }
++              }
++            }
++          }
++        }
++      ],
++      "rotation": [
++        {
++          "properties": {
++            "shapeAngle": {
++              "expr": {
++                "Literal": {
++                  "Value": "0L"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "band"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#1"
++    }
++  ],
++  "howCreated": "InsertVisualButton"
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/e46a7ec4b8c57cfa67ed/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/e46a7ec4b8c57cfa67ed/visual.json
+new file mode 100644
+index 0000000..27f79db
+--- /dev/null
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/e46a7ec4b8c57cfa67ed/visual.json
+@@ -0,0 +1,46 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "e46a7ec4b8c57cfa67ed",
++  "position": {
++    "x": 80,
++    "y": 16,
++    "z": 1000,
++    "height": 64,
++    "width": 1008,
++    "tabOrder": 1000
++  },
++  "visual": {
++    "visualType": "textbox",
++    "objects": {
++      "general": [
++        {
++          "properties": {
++            "paragraphs": [
++              {
++                "textRuns": [
++                  {
++                    "value": "Elements written by bp apply",
++                    "textStyle": {
++                      "fontFamily": "Segoe UI Semibold",
++                      "fontSize": "20pt"
++                    }
++                  }
++                ]
++              }
++            ]
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "header-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#2"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/page.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/page.json
+new file mode 100644
+index 0000000..6f1198a
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/page.json
+@@ -0,0 +1,26 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "ef96a0e87b685df8c551",
++  "displayName": "Detail",
++  "displayOption": "FitToPage",
++  "height": 720,
++  "width": 1280,
++  "annotations": [
++    {
++      "name": "blueprint.page",
++      "value": "Detail"
++    },
++    {
++      "name": "blueprint.spec",
++      "value": "detail"
++    },
++    {
++      "name": "blueprint.layout",
++      "value": "icon-header"
++    },
++    {
++      "name": "blueprint.guidelines",
++      "value": "Example Corp Reporting Standard@1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/25f742711a879d1b2b43/visual.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/25f742711a879d1b2b43/visual.json
+new file mode 100644
+index 0000000..a68466f
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/25f742711a879d1b2b43/visual.json
+@@ -0,0 +1,87 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "25f742711a879d1b2b43",
++  "position": {
++    "x": 16,
++    "y": 96,
++    "z": 3000,
++    "height": 608,
++    "width": 616,
++    "tabOrder": 3000
++  },
++  "visual": {
++    "visualType": "tableEx",
++    "query": {
++      "queryState": {
++        "Values": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country"
++            },
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Rows'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "rows"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "057744a2cc5e7b8c"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/658032cf37d2ddaa56c1/visual.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/658032cf37d2ddaa56c1/visual.json
+new file mode 100644
+index 0000000..a166542
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/658032cf37d2ddaa56c1/visual.json
+@@ -0,0 +1,46 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "658032cf37d2ddaa56c1",
++  "position": {
++    "x": 80,
++    "y": 16,
++    "z": 1000,
++    "height": 64,
++    "width": 1008,
++    "tabOrder": 1000
++  },
++  "visual": {
++    "visualType": "textbox",
++    "objects": {
++      "general": [
++        {
++          "properties": {
++            "paragraphs": [
++              {
++                "textRuns": [
++                  {
++                    "value": "Detail",
++                    "textStyle": {
++                      "fontFamily": "Segoe UI Semibold",
++                      "fontSize": "20pt"
++                    }
++                  }
++                ]
++              }
++            ]
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "header-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#2"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/70ff71177995d455e2c6/visual.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/70ff71177995d455e2c6/visual.json
+new file mode 100644
+index 0000000..ec77c9f
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/70ff71177995d455e2c6/visual.json
+@@ -0,0 +1,61 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "70ff71177995d455e2c6",
++  "position": {
++    "x": 648,
++    "y": 96,
++    "z": 4000,
++    "height": 608,
++    "width": 616,
++    "tabOrder": 4000
++  },
++  "visual": {
++    "visualType": "image",
++    "objects": {
++      "image": [
++        {
++          "properties": {
++            "sourceFile": {
++              "image": {
++                "name": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'logo.svg'"
++                    }
++                  }
++                },
++                "url": {
++                  "expr": {
++                    "ResourcePackageItem": {
++                      "PackageName": "RegisteredResources",
++                      "PackageType": 1,
++                      "ItemName": "logo6405630307467564.svg"
++                    }
++                  }
++                },
++                "scaling": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'Normal'"
++                    }
++                  }
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "logo-again"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#2"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/85f09746c24873b52bbf/visual.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/85f09746c24873b52bbf/visual.json
+new file mode 100644
+index 0000000..31b5dfc
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/85f09746c24873b52bbf/visual.json
+@@ -0,0 +1,101 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "85f09746c24873b52bbf",
++  "position": {
++    "x": 1104,
++    "y": 16,
++    "z": 2000,
++    "height": 64,
++    "width": 160,
++    "tabOrder": 2000
++  },
++  "visual": {
++    "visualType": "actionButton",
++    "objects": {
++      "icon": [
++        {
++          "properties": {
++            "shapeType": {
++              "expr": {
++                "Literal": {
++                  "Value": "'blank'"
++                }
++              }
++            }
++          },
++          "selector": {
++            "id": "default"
++          }
++        }
++      ],
++      "text": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            }
++          }
++        },
++        {
++          "properties": {
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'Home'"
++                }
++              }
++            }
++          },
++          "selector": {
++            "id": "default"
++          }
++        }
++      ]
++    },
++    "visualContainerObjects": {
++      "visualLink": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "type": {
++              "expr": {
++                "Literal": {
++                  "Value": "'PageNavigation'"
++                }
++              }
++            },
++            "navigationSection": {
++              "expr": {
++                "Literal": {
++                  "Value": "'5efe6222f45c29365e7f'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "back"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#3"
++    }
++  ],
++  "howCreated": "InsertVisualButton"
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/a28207a2ab6800d3a1f2/visual.json b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/a28207a2ab6800d3a1f2/visual.json
+new file mode 100644
+index 0000000..5fdfcb0
+--- /dev/null
++++ b/Fixture.Report/definition/pages/ef96a0e87b685df8c551/visuals/a28207a2ab6800d3a1f2/visual.json
+@@ -0,0 +1,90 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "a28207a2ab6800d3a1f2",
++  "position": {
++    "x": 16,
++    "y": 16,
++    "z": 0,
++    "height": 64,
++    "width": 48,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "image",
++    "objects": {
++      "image": [
++        {
++          "properties": {
++            "sourceFile": {
++              "image": {
++                "name": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'mark.png'"
++                    }
++                  }
++                },
++                "url": {
++                  "expr": {
++                    "ResourcePackageItem": {
++                      "PackageName": "RegisteredResources",
++                      "PackageType": 1,
++                      "ItemName": "mark3874071241377653.png"
++                    }
++                  }
++                },
++                "scaling": {
++                  "expr": {
++                    "Literal": {
++                      "Value": "'Normal'"
++                    }
++                  }
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "visualContainerObjects": {
++      "visualLink": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "type": {
++              "expr": {
++                "Literal": {
++                  "Value": "'PageNavigation'"
++                }
++              }
++            },
++            "navigationSection": {
++              "expr": {
++                "Literal": {
++                  "Value": "'5efe6222f45c29365e7f'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    },
++    "drillFilterOtherVisuals": true
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "mark"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index e28de5a..9166b7d 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -1,7 +1,9 @@
+ {
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+   "pageOrder": [
+-    "6a692d13619c1d4c0146"
++    "6a692d13619c1d4c0146",
++    "ef96a0e87b685df8c551",
++    "5efe6222f45c29365e7f"
+   ],
+   "activePageName": "6a692d13619c1d4c0146"
+ }
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/report.json b/Fixture.Report/definition/report.json
+index 6b0944f..bf2ba1c 100644
+--- a/Fixture.Report/definition/report.json
++++ b/Fixture.Report/definition/report.json
+@@ -27,6 +27,27 @@
+     ]
+   },
+   "resourcePackages": [
++    {
++      "name": "RegisteredResources",
++      "type": "RegisteredResources",
++      "items": [
++        {
++          "name": "arrow2003085655924093.svg",
++          "path": "arrow2003085655924093.svg",
++          "type": "Image"
++        },
++        {
++          "name": "logo6405630307467564.svg",
++          "path": "logo6405630307467564.svg",
++          "type": "Image"
++        },
++        {
++          "name": "mark3874071241377653.png",
++          "path": "mark3874071241377653.png",
++          "type": "Image"
++        }
++      ]
++    },
+     {
+       "name": "SharedResources",
+       "type": "SharedResources",
+diff --git a/images/arrow.svg b/images/arrow.svg
+new file mode 100644
+index 0000000..6fbe085
+--- /dev/null
++++ b/images/arrow.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><rect width="24" height="24" fill="#1A7F86"/><path d="M5 12h13M12 6l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="2"/></svg>
+diff --git a/images/logo.svg b/images/logo.svg
+new file mode 100644
+index 0000000..746800f
+--- /dev/null
++++ b/images/logo.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#1A7F86"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
+diff --git a/images/mark.png b/images/mark.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e1f3046034f8063f52926683a589f351e11b1f8
+GIT binary patch
+literal 99
+zcmeAS@N?(olHy`uVBq!ia0vp^3LwnE1SJ1Ryj={Wv^-rLLn`JZS4>Ox3qE3yb#Mji
+hVzHhmbOw(oH-p(lm1s@xtUEwm44$rjF6*2UngGSE8`1y(
+
+literal 0
+HcmV?d00001
+
+diff --git a/layouts/icon-header.yaml b/layouts/icon-header.yaml
+new file mode 100644
+index 0000000..a9fcc80
+--- /dev/null
++++ b/layouts/icon-header.yaml
+@@ -0,0 +1,4 @@
++name: icon-header
++rows:
++  - { role: header, height: 64, columns: [48, fill, 160] }
++  - { role: main,   height: fill, columns: 2 }
+diff --git a/specs/detail.yaml b/specs/detail.yaml
+new file mode 100644
+index 0000000..614b328
+--- /dev/null
++++ b/specs/detail.yaml
+@@ -0,0 +1,8 @@
++page: Detail
++layout: icon-header
++visuals:
++  - {type: image, id: mark, image: mark, page: Home, region: header}
++  - {type: header, title: "Detail"}
++  - {type: button, id: back, text: Home, page: Home, region: header}
++  - {type: table, id: rows, title: "Rows", slots: {columns: ["Sales[Country]", "[Total Amount]"]}}
++  - {type: image, id: logo-again, image: logo, region: main}
+diff --git a/specs/home.yaml b/specs/home.yaml
+new file mode 100644
+index 0000000..312fee1
+--- /dev/null
++++ b/specs/home.yaml
+@@ -0,0 +1,8 @@
++page: Home
++layout: icon-header
++visuals:
++  - {type: image, id: logo, image: logo, region: header}
++  - {type: header, title: "Elements written by bp apply"}
++  - {type: button, id: to-detail, icon: arrow, text: Detail, page: Detail, region: header}
++  - {type: shape, id: band, region: main}
++  - {type: card, id: total, title: "Total", slots: {value: "[Total Amount]"}}
+
+######## 01 refresh, click the links and save
+
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index 9166b7d..1bbdead 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -5,5 +5,5 @@
+     "ef96a0e87b685df8c551",
+     "5efe6222f45c29365e7f"
+   ],
+-  "activePageName": "6a692d13619c1d4c0146"
++  "activePageName": "ef96a0e87b685df8c551"
+ }
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/report.json b/Fixture.Report/definition/report.json
+index bf2ba1c..364ce05 100644
+--- a/Fixture.Report/definition/report.json
++++ b/Fixture.Report/definition/report.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+   "themeCollection": {
+     "baseTheme": {
+       "name": "Fluent2-CY26SU10",
+@@ -67,5 +67,6 @@
+     "allowChangeFilterTypes": true,
+     "useEnhancedTooltips": true,
+     "useDefaultAggregateDisplayName": true
+-  }
++  },
++  "linguisticSchemaSyncVersion": 2
+ }
+\ No newline at end of file
+
+######## blueprint: logo recoloured, button text changed, re-applied
+
+diff --git a/Fixture.Report/.blueprint.manifest.json b/Fixture.Report/.blueprint.manifest.json
+index f3e7255..ab230f9 100644
+--- a/Fixture.Report/.blueprint.manifest.json
++++ b/Fixture.Report/.blueprint.manifest.json
+@@ -12,7 +12,7 @@
+       "1.1.0"
+     ],
+     "report": [
+-      "3.3.0"
++      "3.4.0 (validated as 3.3.0)"
+     ],
+     "versionMetadata": [
+       "1.0.0"
+@@ -22,7 +22,7 @@
+       "2.14.0 (validated as 2.13.0)"
+     ]
+   },
+-  "generated_at": "2026-12-13T15:24:36Z",
++  "generated_at": "2026-12-13T15:30:55Z",
+   "pages": [
+     {
+       "id": "6a692d13619c1d4c0146",
+diff --git a/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg b/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg
+index 746800f..3245bc4 100644
+--- a/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg
++++ b/Fixture.Report/StaticResources/RegisteredResources/logo6405630307467564.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#1A7F86"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#6B007B"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
+diff --git a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json
+index 5ab338c..f5e56b6 100644
+--- a/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json
++++ b/Fixture.Report/definition/pages/5efe6222f45c29365e7f/visuals/1e7a2c958c81d2cccdf8/visual.json
+@@ -72,7 +72,7 @@
+             "text": {
+               "expr": {
+                 "Literal": {
+-                  "Value": "'Detail'"
++                  "Value": "'Details'"
+                 }
+               }
+             }
+diff --git a/images/logo.svg b/images/logo.svg
+index 746800f..3245bc4 100644
+--- a/images/logo.svg
++++ b/images/logo.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#1A7F86"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 64" width="48" height="64"><rect width="48" height="64" fill="#6B007B"/><rect x="10" y="28" width="28" height="8" fill="#FFFFFF"/></svg>
+diff --git a/specs/home.yaml b/specs/home.yaml
+index 312fee1..2e0a670 100644
+--- a/specs/home.yaml
++++ b/specs/home.yaml
+@@ -3,6 +3,6 @@ layout: icon-header
+ visuals:
+   - {type: image, id: logo, image: logo, region: header}
+   - {type: header, title: "Elements written by bp apply"}
+-  - {type: button, id: to-detail, icon: arrow, text: Detail, page: Detail, region: header}
++  - {type: button, id: to-detail, icon: arrow, text: Details, page: Detail, region: header}
+   - {type: shape, id: band, region: main}
+   - {type: card, id: total, title: "Total", slots: {value: "[Total Amount]"}}
+
+######## 02 check the re-applied elements and save (no changes)
+
+
