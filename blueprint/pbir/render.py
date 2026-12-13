@@ -23,6 +23,7 @@ from blueprint.pbir import schemas
 from blueprint.pbir.filters import mark as filters_mark
 from blueprint.pbir.reader import (
     BINDINGS_ANNOTATION,
+    GROUP_ANNOTATION,
     GUIDELINES_ANNOTATION,
     LAYOUT_ANNOTATION,
     PAGE_ANNOTATION,
@@ -462,3 +463,35 @@ def with_title(visual_doc: dict, title: str) -> dict:
     vco["title"] = entries
     body["visualContainerObjects"] = vco
     return {**visual_doc, "visual": body}
+
+
+def group(name: str, display_name: str, rect: Rect, z: int, tab_order: int) -> dict:
+    """A group container, in the shape Desktop wrote in probe 57: a position (the box around its
+    children, in the coordinates of what holds it), ``visualGroup`` and no ``visual``. Its
+    children name it in ``parentGroupName`` (:func:`with_parent`) and are placed relative to
+    its top-left corner. ``blueprint.group`` records the spec's name for it."""
+    return {
+        "$schema": schema_url("visualContainer"),
+        "name": name,
+        "position": {"x": rect.x, "y": rect.y, "z": z, "height": rect.height, "width": rect.width,
+                     "tabOrder": tab_order},
+        "visualGroup": {"displayName": display_name, "groupMode": "ScaleMode"},
+        "annotations": [{"name": GROUP_ANNOTATION, "value": display_name}],
+    }
+
+
+def with_parent(doc: dict, group_name: str | None) -> dict:
+    """``doc`` in the group ``group_name`` (None: in none). ``parentGroupName`` goes where
+    Desktop put it (probe 57): after ``visual``, before ``filterConfig`` and ``annotations``."""
+    out: dict = {}
+    for key, value in doc.items():
+        if key == "parentGroupName":
+            continue
+        out[key] = value
+        if key == "visual" and group_name is not None:
+            out["parentGroupName"] = group_name
+    if group_name is not None and "parentGroupName" not in out:  # no `visual`: after position
+        items = list(out.items())
+        at = next((i + 1 for i, (k, _) in enumerate(items) if k == "position"), len(items))
+        out = dict([*items[:at], ("parentGroupName", group_name), *items[at:]])
+    return out

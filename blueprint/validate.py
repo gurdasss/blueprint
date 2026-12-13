@@ -6,7 +6,7 @@ validity, names Desktop ignores) come from ``pbir/`` and are merged in by the co
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from blueprint import grid
 from blueprint.guidelines import ROLE_LABEL, STRUCTURAL, Guidelines
@@ -133,13 +133,19 @@ def _check_geometry(page: Page, rules: Guidelines, c: _Collector) -> None:
     for v in page.visuals:
         if v.ignored or not v.positioned:
             continue  # unpositioned visuals are reported as format problems
-        if v.is_group or v.parent_group:
-            grouped += 1
-            continue
+        if v.is_group:
+            continue  # only the box around its children
+        if v.parent_group:
+            if not page.placed_by_blueprint(v):
+                grouped += 1
+                continue
+            # in groups Blueprint wrote: the layout placed it, so it is checked where it is on
+            # the page (its position is relative to its group, probe 57)
+            v = replace(v, rect=page.page_rect(v))
         candidates.append(v)
     if grouped:
-        c.result.notes.append(f"{page.display_name}: {grouped} grouped visual(s) not checked "
-                              "(their positions are relative to their group, probe 57; not checked yet)")
+        c.result.notes.append(f"{page.display_name}: {grouped} visual(s) in groups made in Desktop "
+                              "not checked (a group places them, and snapping one would change it)")
 
     for v in candidates:
         r = v.rect

@@ -111,6 +111,7 @@ class Visual:
     text: str | None = None  # a textbox's text (all runs of all paragraphs)
     is_group: bool = False
     parent_group: str | None = None
+    group_name: str | None = None  # a group Blueprint wrote: the spec's name for it (blueprint.group)
     hidden: bool = False
     bound: bool = False  # has at least one field projection (measure/column)
     ignored: bool = False  # `blueprint: ignore` escape hatch
@@ -152,6 +153,21 @@ class Page:
             g = by_name[parent]
             x, y, parent = x + g.rect.x, y + g.rect.y, g.parent_group
         return Rect(x, y, v.rect.width, v.rect.height)
+
+    def placed_by_blueprint(self, v: Visual) -> bool:
+        """Whether ``v`` is a Blueprint visual every enclosing group of which Blueprint wrote: the
+        layout places it, groups or not. One a user grouped is placed by that group instead."""
+        by_name = {u.name: u for u in self.visuals}
+        if v.spec_id is None or v.is_group:
+            return False
+        parent, seen = v.parent_group, set()
+        while parent is not None:
+            g = by_name.get(parent)
+            if g is None or g.group_name is None or parent in seen:
+                return False
+            seen.add(parent)
+            parent = g.parent_group
+        return True
 
 
 @dataclass

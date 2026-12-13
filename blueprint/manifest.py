@@ -48,8 +48,10 @@ def visual_summary(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
         "type": contract.type if contract else v.visual_type,
         "visual_type": v.visual_type,
         "title": v.text if contract is not None and contract.type == "header" else v.title,
-        "managed": v.spec_id is not None,
+        "managed": v.spec_id is not None or v.group_name is not None,
     }
+    if v.group_name is not None:  # a group Blueprint wrote for a spec's `group:`
+        out["type"], out["group"] = "group", v.group_name
     if v.spec_id is not None:
         out["spec_id"] = v.spec_id
         out["region"] = v.region

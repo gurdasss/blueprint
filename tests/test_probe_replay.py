@@ -1085,6 +1085,13 @@ def test_57_a_grouped_visual_is_placed_relative_to_its_group(replays, tmp_path, 
     p, vs = page("06 show outer, resize Pair")  # ScaleMode: the children shrank with the group
     assert vs["g-c"].rect.width < built["g-c"].width and vs["g-a"].rect.width == built["g-a"].width
 
+    # what `render.group` writes is Desktop's own group container, apart from Blueprint's mark
+    [g1] = [v for v in page("02 group C and D")[0].visuals if v.is_group]
+    d = g1.source.data
+    mine = render.group(d["name"], "Group 1", g1.rect, d["position"]["z"], d["position"]["tabOrder"])
+    assert {k: v for k, v in mine.items() if k not in ("$schema", "annotations")} == \
+        {k: v for k, v in d.items() if k != "$schema"}
+
     proj = _copy(steps["06 show outer, resize Pair"], tmp_path)
     capsys.readouterr()
     assert main(["apply", str(proj / "specs"), "--report", str(proj), "--guidelines",

@@ -230,6 +230,21 @@ visuals:
 #   in Desktop is refused on re-apply unless --overwrite-edits.
 #
 #
+# ── Groups ──
+#
+#   `group: <name>` on two or more visuals makes them one Desktop
+#   group (Selection pane, Group 1 and so on), named as you write it.
+#   Each visual is still placed in its own region; the group is the
+#   box around them (probe 57):
+#
+#     - { type: header, title: "Sales", group: banner }
+#     - { type: card, slots: { value: "[Total Sales]" }, group: banner }
+#
+#   Blueprint never deletes, so taking a group out of the spec is
+#   refused until you ungroup it in Desktop. A visual you group in
+#   Desktop yourself stays where that group puts it.
+#
+#
 # ── Saying more about a field: the long form ──
 #
 #   A slot entry can be a mapping instead of a string. The two forms

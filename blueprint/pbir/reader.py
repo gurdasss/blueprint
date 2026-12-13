@@ -37,6 +37,8 @@ BINDINGS_ANNOTATION = "blueprint.bindings"
 # on a Blueprint page or visual: "<fingerprint>:<name>,<name>" of the filters bp apply last wrote
 # (pbir/filters.py), the only way to know them: a filter container takes no annotations
 FILTERS_ANNOTATION = "blueprint.filters"
+# on a group container Blueprint created: the spec's name for the group (probe 57 shapes)
+GROUP_ANNOTATION = "blueprint.group"
 
 
 def annotations(doc: dict) -> dict[str, str]:
@@ -314,6 +316,7 @@ class _Reader:
             text=_textbox_text(visual) if visual.get("visualType") == "textbox" else None,
             is_group="visualGroup" in d,
             parent_group=d.get("parentGroupName"),
+            group_name=notes.get(GROUP_ANNOTATION) if "visualGroup" in d else None,
             hidden=bool(d.get("isHidden", False)),
             bound=_bound(visual),
             ignored=str(notes.get(IGNORE_ANNOTATION, "")).lower() == "true",

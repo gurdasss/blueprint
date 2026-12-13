@@ -423,6 +423,22 @@ Desktop adds, apart from an empty automatic card on a field the spec now filters
 spec's filter replaces. A filter Blueprint wrote and you then edited in Desktop is refused unless
 `--overwrite-edits` is passed. Blueprint reads no data, so it can't check that a value exists.
 
+**Groups.** `group: <name>` on two or more visuals makes them one Desktop group, shown under that
+name in the Selection pane. Each visual is still placed in its own region; the group is the box
+around them, and each visual's position is written relative to it, which is how Desktop stores a
+group (probe 57). Taking a visual out of a group puts it back on the page. Blueprint never
+deletes, so a group taken out of the spec is refused until you ungroup it in Desktop. A visual
+you group in Desktop yourself is placed by that group: a re-apply leaves its position alone.
+
+```yaml
+page: Sales
+layout: kpi-row-plus-detail
+visuals:
+  - { type: header, title: Sales, group: banner }
+  - { type: card, slots: { value: "[Total Amount]" }, group: banner }
+  - { type: table, slots: { columns: ["Sales[Country]", "[Total Amount]"] } }
+```
+
 `column`, `bar` and `line` also take a **Legend column** (`legend: "Sales[Region]"`, one column,
 beside a drill-down if you like). Desktop refuses it together with several measures or a second
 Legend column, so Blueprint does too (probe 32). `legend: off` hides the legend, and the

@@ -48,7 +48,7 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _COLUMN = re.compile(r"^(?:'(?P<qt>(?:[^']|'')+)'|(?P<t>[A-Za-z_][\w ]*?))\[(?P<c>[^\]]+)\]$")
 _MEASURE = re.compile(r"^\[(?P<m>[^\]]+)\]$")
 _SPEC_KEYS = {"id", "page", "layout", "visuals", "filters"}
-_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters"}
+_VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters", "group"}
 _ROLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -130,6 +130,7 @@ class VisualSpec:
     options: dict[str, str] = field(default_factory=dict)  # option name -> value (contract options)
     sort: SortSpec | None = None  # the visual's sort; None: Desktop's own (probe 31)
     filters: tuple[FilterSpec, ...] = ()  # "Filters on this visual" the spec owns
+    group: str | None = None  # the name of the group it is in; visuals sharing it are one group
 
 
 @dataclass(frozen=True)
@@ -261,6 +262,14 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
         visuals.append(v)
 
     filters = _filters("filters", data.get("filters"), None, problems)
+    members: dict[str, list[int]] = {}
+    for v in visuals:
+        if v.group is not None:
+            members.setdefault(v.group, []).append(v.index)
+    for name, at in members.items():
+        if len(at) < 2:
+            problems.append(f"visuals[{at[0]}].group: group {name!r} has only this visual; a group "
+                            "holds two or more (drop `group:` for a visual on its own)")
 
     if problems:
         raise SpecError(source, problems)
@@ -314,7 +323,15 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
             problems.append(f"{at}.filters: a {vtype} binds no fields, so it takes no filters")
         else:
             filters = _filters(f"{at}.filters", raw.get("filters"), slots, problems)
-    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters)
+    group = raw.get("group")
+    if group is not None:
+        if not isinstance(group, str) or not group.strip() or group != group.strip():
+            problems.append(f"{at}.group: must be a group name (text, no spaces around it)")
+            group = None
+        elif ignore:
+            problems.append(f"{at}.group: an ignored visual is never written, so it can't be in a group")
+            group = None
+    return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters, group)
 
 
 _FILTER_KEYS = ("field", "aggregate", *FILTER_CONDITIONS)

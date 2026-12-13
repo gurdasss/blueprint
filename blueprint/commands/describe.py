@@ -60,6 +60,8 @@ SPEC_SYNTAX = {
         "blueprint": "`ignore`: leave this visual alone (it takes no region)",
         "filters": "optional; the visual's filters (\"Filters on this visual\"), a list (see "
                    "filter_keys). Not on a header",
+        "group": "optional group name; visuals sharing it (two or more) become one Desktop group "
+                 "around their regions. Each is still placed in its own region",
     },
     "fields": {
         "Table[Column]": "a column ('Table name'[Column] when the name has spaces or symbols)",
@@ -243,8 +245,10 @@ def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
             out[key] = m[key]
     if m["slots"]:
         out["slots"] = m["slots"]
+    if v.group_name:
+        out["group"] = v.group_name
     if v.parent_group:
-        # Its position is relative to the group (unverified, so not shown as if absolute).
+        # Its position is relative to the group (probe 57), so it isn't shown as a page position.
         out["in_group"] = v.parent_group
     elif m["position"]:
         pos = m["position"]

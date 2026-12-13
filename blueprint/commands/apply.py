@@ -392,15 +392,20 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                               force_schema=args.force_schema)
 
     existing: dict[str, Visual] = {v.spec_id: v for v in (page.visuals if page else []) if v.spec_id}
-    hand_placed = [v for v in (page.visuals if page else []) if not v.spec_id]
+    # Groups Blueprint wrote, by the spec's name for them (the `blueprint.group` annotation)
+    ours = {v.group_name: v for v in (page.visuals if page else []) if v.group_name}
+    our_names = {g.name for g in ours.values()}
+    hand_placed = [v for v in (page.visuals if page else []) if not v.spec_id and v.name not in our_names]
     # What a new or moved Blueprint visual may land on: every visual Blueprint doesn't place,
     # including its own once a user put them in a group, by page coordinates. A group container
     # is only the box around its children, so it isn't one.
     obstacles = [(v, page.page_rect(v)) for v in (page.visuals if page else [])
-                 if not v.is_group and v.positioned and (not v.spec_id or v.parent_group)]
+                 if not v.is_group and v.positioned
+                 and (not v.spec_id or (v.parent_group and v.parent_group not in our_names))]
     taken = {v.name for v in (page.visuals if page else [])}
     z, tab = _next(page, "z"), _next(page, "tabOrder")
     problems: list[str] = []
+    group_at, new_groups, shifted = _groups(page, pid, placements, ours, existing, taken)
 
     for p in placements:
         vs, contract, rect = p.visual, known[p.visual.type], p.region.rect
@@ -472,16 +477,28 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                     current.source.data = render.with_option(current.source.data, opt.object, prop,
                                                              opt.values[value], clear=others)
                     current.notes.append(f"option {name} -> {value}")
-            if current.parent_group:
+            if current.parent_group and current.parent_group not in our_names:
                 # Put in a group in Desktop: its position is now relative to the group (probe
                 # 57), and the group, not the layout, places it. Writing the region's page
                 # coordinates there would throw it out of the group, so it is left as it is.
+                if vs.group:
+                    problems.append(f"visuals[{vs.index}] ({vs.id}): is in a group made in Desktop, "
+                                    f"and the spec puts it in group {vs.group!r}; ungroup it in "
+                                    "Desktop first (Blueprint never moves a visual out of a group "
+                                    "it didn't make)")
+                    continue
                 plan.notes.append(f"{vs.id}: in a group made in Desktop, which places it now; "
                                   "its position is left as it is (ungroup it in Desktop to give "
                                   "it back to the layout)")
             else:
-                moved = not current.positioned or current.rect != rect
-                current.rect = rect
+                parent, at = _in_group(group_at, vs.group, rect)
+                # a group's box can move with it, so compare where it sits, not only its offset
+                moved = not current.positioned or current.rect != at or current.parent_group != parent \
+                    or vs.group in shifted
+                if current.parent_group != parent:
+                    current.source.data = render.with_parent(current.source.data, parent)
+                    current.notes.append(f"into group {vs.group!r}" if parent else "out of its group")
+                current.rect = at
                 current.positioned = True  # the layout owns this visual's position: restore it
                 if moved:  # a resize or a layout change can put it on a hand-placed visual
                     plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
@@ -502,7 +519,8 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
         vid = ids.visual_id(pid, vs.id, taken)
         taken.add(vid)
         is_header = vs.type == "header"
-        doc = render.visual(vid, contract.visual_type, rect, z, tab, vs.id, p.region.key,
+        parent, at = _in_group(group_at, vs.group, rect)
+        doc = render.visual(vid, contract.visual_type, at, z, tab, vs.id, p.region.key,
                             bindings=want or None,
                             title=None if is_header else vs.title, text=vs.title if is_header else None,
                             text_style=header_style if is_header else None,
@@ -512,12 +530,21 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                             sort=sorts.get(vs.id), active_roles=contract.active_roles,
                             all_level_roles=contract.all_level_roles)
         doc = pbir_filters.reconcile(doc, (pid, vs.id), visual_filters.get(vs.id, [])).doc
+        if parent is not None:
+            doc = render.with_parent(doc, parent)
         writer.add_create(plan, PAGES / pid / "visuals" / vid / "visual.json", doc,
                           f"new {vs.type} {vs.id!r} in region {p.region.key} at "
                           f"{rect.x},{rect.y} {rect.width}x{rect.height}"
+                          + (f", in group {vs.group!r}" if parent else "")
                           + _filters_said(visual_filters.get(vs.id, [])))
         z, tab = z + STEP, tab + STEP
         plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
+    for name, gid, box, members in new_groups:
+        writer.add_create(plan, PAGES / pid / "visuals" / gid / "visual.json",
+                          render.group(gid, name, box, z, tab),
+                          f"new group {name!r} around {', '.join(members)} at {box.x:g},{box.y:g} "
+                          f"{box.width:g}x{box.height:g}")
+        z, tab = z + STEP, tab + STEP
     if page is not None and (page.width, page.height) != (layout.width, layout.height):
         problems.extend(_outside_after_resize(page, [*hand_placed, *existing.values()],
                                               layout.width, layout.height))
@@ -543,6 +570,59 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
 
 def _filters_said(fs: list[pbir_filters.Filter]) -> str:
     return f", filter(s) {'; '.join(f.label for f in fs)}" if fs else ""
+
+
+def _groups(page: Page | None, pid: str, placements, ours: dict[str, Visual],
+            existing: dict[str, Visual], taken: set[str]):
+    """The spec's groups (probe 57's shapes). Each is the box around its visuals' regions, and
+    each visual is placed relative to its top-left corner. Returns ``{group: (container name,
+    box)}`` for the placement loop, the containers to create, and the groups whose box moved. A group Blueprint wrote is moved
+    to its new box in place. Blueprint never deletes, so a group the spec no longer has, one a
+    user put in another group, or one holding a visual the spec dropped is refused."""
+    wanted: dict[str, list] = {}
+    for p in placements:
+        if p.visual.group:
+            wanted.setdefault(p.visual.group, []).append(p)
+    problems = [f"group {name!r} is in the report but no longer in the spec; Blueprint never "
+                "deletes, so ungroup it in Desktop (select it, then Group -> Ungroup), or put it "
+                "back in the spec" for name in sorted(set(ours) - set(wanted))]
+    placed = {p.visual.id for p in placements}
+    for name, g in sorted(ours.items()):
+        if g.parent_group:
+            problems.append(f"group {name!r} was put in another group in Desktop; ungroup that one "
+                            "in Desktop first (Blueprint never moves a group it didn't make)")
+        stray = sorted(sid for sid, v in existing.items() if v.parent_group == g.name and sid not in placed)
+        if stray:
+            problems.append(f"group {name!r} holds {', '.join(stray)}, which the spec dropped; put "
+                            "it back in the spec, or take it out of the group in Desktop")
+    if problems:
+        raise ApplyError("\n  ".join(problems))
+    at, new, shifted = {}, [], set()
+    for name, ps in wanted.items():
+        rects = [p.region.rect for p in ps]
+        x, y = min(r.x for r in rects), min(r.y for r in rects)
+        box = Rect(x, y, max(r.right for r in rects) - x, max(r.bottom for r in rects) - y)
+        g = ours.get(name)
+        if g is None:
+            gid = ids.unique(("group", pid, name), taken)
+            taken.add(gid)
+            new.append((name, gid, box, [p.visual.id for p in ps]))
+        else:
+            gid = g.name
+            if g.rect != box:
+                shifted.add(name)
+            g.rect, g.positioned = box, True  # the layout owns the box around its visuals
+        at[name] = (gid, box)
+    return at, new, shifted
+
+
+def _in_group(group_at: dict[str, tuple[str, Rect]], group: str | None, rect: Rect) -> tuple[str | None, Rect]:
+    """The container a visual goes in and its position there: relative to the group's top-left
+    corner (probe 57), or ``rect`` itself on the page when it is in no group."""
+    if group is None:
+        return None, rect
+    gid, box = group_at[group]
+    return gid, Rect(rect.x - box.x, rect.y - box.y, rect.width, rect.height)
 
 
 def _overlap_warnings(spec_id: str, rect, obstacles: list[tuple[Visual, Rect]]) -> list[str]:
