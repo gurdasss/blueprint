@@ -963,3 +963,35 @@ def test_33_desktop_keeps_the_legend_column_legend_off_and_totals(replays):
     assert "active" not in saved["lb-col"]["visual"]["query"]["queryState"]["Series"]["projections"][0]
     assert set(saved["ls-col-off"]["visual"]["objects"]["legend"][0]["properties"]) == {"show"}
     assert saved["tt-off"]["visual"]["objects"]["total"][0]["properties"]["totals"]["expr"]["Literal"]["Value"] == "false"
+
+
+def test_54_55_a_draft_of_each_saved_page_carries_or_names_every_filter(replays):
+    """`bp new spec --from-page` against Desktop's own filter states (probe 54's made by hand in
+    the pane, probe 55's after Desktop stripped `howCreated` and added its automatic cards): every
+    filter the user made is in the draft or in a "not carried over" comment, Desktop's empty
+    automatic cards are in neither, and the draft parses once a layout is chosen."""
+    from blueprint import spec
+    from blueprint.pbir import draft as pbir_draft
+    from blueprint.scaffold import draft_text
+
+    known = contracts()
+    checked = 0
+    for probe in (54, 55):
+        for step in (s for s in replays[probe] if s.by_desktop):
+            report = read_report(step.report)
+            model = semantic.load(step.root / "Fixture.SemanticModel")
+            for page in report.pages:
+                d = pbir_draft.draft(page, known, model)
+                docs = [page.source.data] + [v.source.data for v in page.visuals if v.source]
+                made = sum(1 for doc in docs for f in doc.get("filterConfig", {}).get("filters", [])
+                           if "filter" in f or "howCreated" in f)
+                said = len(d.filters) + len(d.notes) + sum(
+                    len(v.filters) + sum(n.startswith(("filter on", "a second filter")) for n in v.notes)
+                    for v in d.visuals)
+                assert said == made, (probe, step.name, page.display_name)
+                data = yaml.safe_load(draft_text(d, "Drafted", ["one-up"]).replace('layout: ""', "layout: one-up"))
+                data["visuals"] = [v for v in data["visuals"] if None not in (v.get("slots") or {}).values()]
+                if data["visuals"]:
+                    spec.parse(data)
+                checked += 1
+    assert checked >= 10
