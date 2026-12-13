@@ -22,10 +22,16 @@ spacing and every layout follows, with no file to edit. The rules are fixed and 
   never scales with the canvas: 64 is a title, 160 is what a KPI needs (measured). It is a
   minimum, so a grid it isn't a multiple of rounds it up (noted). ``fill`` rows share what is
   left equally, each rounded down to the grid; the remainder goes to the bottom margin.
-- A row's columns are equal, and so are the gaps between them; every edge is on the grid, each
-  gap is at least the gutter, and the columns are the widest that fill the row exactly. A gap
-  wider than the gutter is how equal columns fill the width (3 columns of 400 with 24px gaps
-  on 1248px).
+- ``columns: N``: a row's columns are equal, and so are the gaps between them; every edge is on
+  the grid, each gap is at least the gutter, and the columns are the widest that fill the row
+  exactly. A gap wider than the gutter is how equal columns fill the width (3 columns of 400
+  with 24px gaps on 1248px).
+- ``columns: [48, fill]``: one width per column, pixels or ``fill``, at least one ``fill``.
+  Gaps are the gutter (rounded up to the grid). A pixel width is a minimum rounded up to the
+  grid (noted), as a row height is; ``fill`` columns share what is left equally, each rounded
+  down to the grid, and the last ``fill`` column takes the remainder (less than one grid step
+  per ``fill`` column), so the row still fills the content width exactly. This is how a header
+  holds an icon beside its title.
 - Regions are numbered ``<role>#<n>`` top to bottom, left to right.
 
 Visuals fill regions **in declaration order**: each takes the next unused region whose role
@@ -135,6 +141,9 @@ class Row:
     # Suggested visual type per column (``visual:``, one name for every column or a list of one
     # per column): a default for `bp new spec`, never a constraint on what a spec places here.
     visual: tuple[str, ...] = ()
+    # One width per column (pixels, or None for fill) for ``columns: [48, fill]``; empty: the
+    # ``columns`` are equal.
+    widths: tuple[int | None, ...] = ()
 
 
 def _row_visual(raw: Any, columns: int) -> tuple[str, ...] | None:
@@ -187,16 +196,27 @@ def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
             problems.append(f"{at} ({r['role']}): height must be pixels (an integer > 0) or "
                             f"{FILL!r}")
             continue
-        columns = r.get("columns", 1)
-        if not (isinstance(columns, int) and not isinstance(columns, bool) and columns > 0):
-            problems.append(f"{at} ({r['role']}): columns must be an integer > 0")
+        columns, widths = r.get("columns", 1), ()
+        if isinstance(columns, list):
+            ok = columns and all(c == FILL or (isinstance(c, int) and not isinstance(c, bool) and c > 0)
+                                 for c in columns)
+            if not ok or FILL not in columns:
+                problems.append(f"{at} ({r['role']}): a list of columns is one width per column, "
+                                f"pixels or {FILL!r}, with at least one {FILL!r} (the row fills the "
+                                "content width), e.g. [48, fill]")
+                continue
+            widths = tuple(None if c == FILL else c for c in columns)
+            columns = len(widths)
+        elif not (isinstance(columns, int) and not isinstance(columns, bool) and columns > 0):
+            problems.append(f"{at} ({r['role']}): columns must be an integer > 0, or a list of "
+                            f"widths (pixels or {FILL!r}), e.g. [48, fill]")
             continue
         visual = _row_visual(r.get("visual"), columns)
         if visual is None:
             problems.append(f"{at} ({r['role']}): visual must be one visual type, or a list of "
                             f"{columns} (one per column)")
             continue
-        rows.append(Row(r["role"], None if height == FILL else height, columns, visual))
+        rows.append(Row(r["role"], None if height == FILL else height, columns, visual, widths=widths))
     if problems:
         raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
     if frame is None:
@@ -226,6 +246,21 @@ def _columns(span: int, n: int, gap: int, grid: int) -> tuple[int, int] | None:
     return None
 
 
+def _widths(span: int, widths: tuple[int | None, ...], gap: int, grid: int) -> list[int] | None:
+    """Columns of the given widths (pixels already on the grid, None for fill) one ``gap``
+    apart, filling ``span`` exactly: fills share the rest, rounded down, the last one taking
+    the remainder. None if a fill column would be under a grid cell."""
+    fills = sum(w is None for w in widths)
+    room = span - sum(w for w in widths if w is not None) - gap * (len(widths) - 1)
+    each = _down(room // fills, grid) if room > 0 else 0
+    if each < grid:
+        return None
+    last = max(i for i, w in enumerate(widths) if w is None)
+    out = [w if w is not None else each for w in widths]
+    out[last] += room - each * fills
+    return out
+
+
 def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layout>") -> Layout:
     """Pixels for a rows layout under ``frame`` (the module docstring states the rules)."""
     w, h, grid = frame.width, frame.height, frame.grid
@@ -250,6 +285,11 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
     if off:
         notes.append(f"layout {name!r}: fixed row heights rounded up to the {grid}px grid "
                      f"({', '.join(off)})")
+    narrow = [f"{r.role} {w} -> {_up(w, grid)}" for r in rows for w in r.widths
+              if w is not None and w % grid]
+    if narrow:
+        notes.append(f"layout {name!r}: fixed column widths rounded up to the {grid}px grid "
+                     f"({', '.join(narrow)})")
     rows = tuple(r if r.height is None else replace(r, height=_up(r.height, grid)) for r in rows)
     fixed = sum(r.height for r in rows if r.height is not None)
     fills = sum(r.height is None for r in rows)
@@ -265,14 +305,24 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
     y = start
     for row in rows:
         height = fill if row.height is None else row.height
-        cols = _columns(right - start, row.columns, gap, grid)
-        if cols is None:
-            raise LayoutError(f"{fail}: {row.columns} {row.role} columns don't fit in "
-                              f"{right - start}px")
-        width, col_gap = cols
+        if row.widths:
+            sizes = _widths(right - start, tuple(None if w is None else _up(w, grid) for w in row.widths),
+                            gap, grid)
+            if sizes is None:
+                raise LayoutError(f"{fail}: {row.role} columns {list(row.widths)} leave no room for "
+                                  f"a {FILL} column in {right - start}px")
+            col_gap = gap
+        else:
+            cols = _columns(right - start, row.columns, gap, grid)
+            if cols is None:
+                raise LayoutError(f"{fail}: {row.columns} {row.role} columns don't fit in "
+                                  f"{right - start}px")
+            sizes, col_gap = [cols[0]] * row.columns, cols[1]
+        x = start
         for c in range(row.columns):
             per_role[row.role] = per_role.get(row.role, 0) + 1
-            rect = Rect(start + c * (width + col_gap), y, width, height)
+            rect = Rect(x, y, sizes[c], height)
+            x += sizes[c] + col_gap
             regions.append(Region(row.role, rect, f"{row.role}#{per_role[row.role]}",
                                   row.visual[c] if row.visual else None))
         y += height + gap
@@ -350,7 +400,8 @@ def rows_text(name: str, rows: tuple[Row, ...], comments: str = "") -> str:
     lines = [f"name: {name}", "rows:"]
     for r in rows:
         height = FILL if r.height is None else str(r.height)
-        cols = f", columns: {r.columns}" if r.columns != 1 else ""
+        cols = (f", columns: [{', '.join(FILL if w is None else str(w) for w in r.widths)}]" if r.widths
+                else f", columns: {r.columns}" if r.columns != 1 else "")
         if not r.visual:
             visual = ""
         elif len(set(r.visual)) == 1:

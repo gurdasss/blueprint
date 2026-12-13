@@ -316,6 +316,15 @@ def _layouts(rules: Guidelines) -> dict[str, Any]:
         for r in layout.regions:
             roles[r.role] = roles.get(r.role, 0) + 1
         entry["roles"] = roles
+        # A row with column widths ([48, fill]) has regions of its role that differ in width: give
+        # those widths, the one thing about such a row the roles don't say (which region is the icon).
+        by_row: dict[tuple[str, int], list] = {}
+        for r in layout.regions:
+            by_row.setdefault((r.role, r.rect.y), []).append(r)
+        widths = {r.key: r.rect.width for row in by_row.values()
+                  if len({r.rect.width for r in row}) > 1 for r in row}
+        if widths:
+            entry["widths"] = widths
         suggests = {r.key: r.visual for r in layout.regions if r.visual}
         if suggests:
             entry["suggests"] = suggests

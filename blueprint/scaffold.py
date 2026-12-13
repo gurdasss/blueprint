@@ -23,10 +23,10 @@ import yaml
 from blueprint.layouts import FILL, Layout, Row
 from blueprint.slots import Contract
 
-ROW_SYNTAX = "role:height[xcolumns][:visual[,visual...]], e.g. header:64, kpi-row:160x4:kpi, " \
-             "main:fillx2:line,column"
+ROW_SYNTAX = "role:height[xN|xW+W...][:visual,...], e.g. kpi-row:160x4:kpi, header:64x48+fill"
+_WIDTH = r"(?:[1-9][0-9]*|fill)"
 _ROW = re.compile(r"^(?P<role>[a-z0-9][a-z0-9-]*):(?P<height>fill|[1-9][0-9]*)"
-                  r"(?:x(?P<columns>[1-9][0-9]*))?(?::(?P<visual>[a-z0-9,-]+))?$")
+                  rf"(?:x(?P<columns>[1-9][0-9]*|{_WIDTH}(?:\+{_WIDTH})+))?(?::(?P<visual>[a-z0-9,-]+))?$")
 
 
 class ScaffoldError(Exception):
@@ -38,7 +38,13 @@ def parse_row(text: str) -> Row:
     m = _ROW.match(text.strip())
     if not m:
         raise ScaffoldError(f"--row {text!r}: expected {ROW_SYNTAX}")
-    columns = int(m["columns"] or 1)
+    widths: tuple[int | None, ...] = ()
+    if m["columns"] and "+" in m["columns"]:
+        widths = tuple(None if w == FILL else int(w) for w in m["columns"].split("+"))
+        if None not in widths:
+            raise ScaffoldError(f"--row {text!r}: a list of widths needs at least one fill (the "
+                                "row fills the content width), e.g. header:64x48+fill")
+    columns = len(widths) or int(m["columns"] or 1)
     visual: tuple[str, ...] = ()
     if m["visual"]:
         names = m["visual"].split(",")
@@ -49,7 +55,7 @@ def parse_row(text: str) -> Row:
                                 "(one per column, comma-separated)")
         visual = tuple(names)
     height = None if m["height"] == FILL else int(m["height"])
-    return Row(m["role"], height, columns, visual)
+    return Row(m["role"], height, columns, visual, widths=widths)
 
 
 def unknown_visuals(names: list[str] | tuple[str, ...], known: dict[str, Contract]) -> list[str]:

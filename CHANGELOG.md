@@ -6,6 +6,10 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
 
 ## Unreleased
 
+- **Column widths in a layout row.** `columns: [48, fill]` gives each column its own width,
+  pixels (a minimum, rounded up to the grid) or `fill`, the gaps one gutter, so a header can
+  hold an icon beside its title; `bp new layout --row header:64x48+fill` writes one, and
+  `describe` gives such a row's region widths. A `columns: N` row places exactly as before.
 - **Groups.** A visual's `group: <name>` puts it, with the other visuals sharing the name, in one
   Desktop group (probe 57's shapes, accepted by probe 58: `visualGroup` with `ScaleMode`, the box around the visuals'
   regions, each child relative to it). A re-run moves the group with its visuals and takes a

@@ -220,7 +220,7 @@ family of related jobs instead of each job having a command of its own.
 | `bp new project <dir>` | **Scaffold** a starter set to edit: guidelines with every core key, seven layouts and a page spec. |
 | `bp new spec <file.yaml> [--layout NAME]` | A page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Prints the skeleton. `bp apply` refuses it until every empty value is filled. |
 | `bp new spec <file.yaml> --from-page PAGE --report R` | A page spec **drafted from a page already in the report**: each visual's type, title, fields (aggregates, format strings, whole hierarchies), options, sort and filters, page filters too, carried over exactly where a spec can say them. Nothing is inferred: `layout:` is left empty for you to choose, each visual's original position is a comment beside it, and whatever can't be carried (a text box, a type no contract describes, a field the model lacks, a decimal filter value) is listed in comments. Applied, it builds a **new page beside the original**, which Blueprint never takes over: compare them, then delete the old one in Desktop. |
-| `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
+| `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`; `header:64x48+fill` for column widths) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
 | `bp apply <spec>... --report R` | **Write** pages from page specs (files or folders of them). All are checked before anything is written. Rebuilds the manifest. |
 | `bp apply --theme --report R` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
 | `bp apply --snap PAGE --report R` | Snap the visuals on the named page(s) to the grid (each edge to the nearest line), hand-placed ones included. Idempotent. There is no all-pages form: name each page. |
@@ -586,6 +586,13 @@ pixels by fixed rules, and `bp describe` shows the result for the guidelines in 
   canvas, a 16px margin and gutter and an 8px grid, that is 2 columns of 616 (16px gaps), 3 of
   400 (24px gaps), and 4 of 288 (32px gaps). A gap grows past the gutter only when equal columns
   on the grid need it.
+- `columns: [48, fill]` gives each column its own width instead: pixels (a minimum, rounded up
+  to the grid like a height) or `fill`, with at least one `fill`. The gaps are the gutter, `fill`
+  columns share what is left (rounded down to the grid), and the last `fill` column takes the
+  remainder, so the row still ends at the right margin. That is how a header holds an icon beside
+  its title: `{ role: header, height: 64, columns: [48, fill], visual: [image, header] }` gives
+  `header#1` 48px and `header#2` 1184px on a 1280px canvas. Both regions have the row's role, so
+  visuals fill them in the spec's order: list the icon before the title.
 - A canvas the grid doesn't divide (1366×768 on an 8px grid) keeps every edge on the grid and
   puts the leftover pixels, less than one grid step, in the right and bottom margins: a 22px right
   margin instead of 16. `bp apply` says so in its notes, and `bp check` accepts it because the

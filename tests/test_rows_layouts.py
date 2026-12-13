@@ -18,6 +18,7 @@ import yaml
 from blueprint import guidelines, layouts
 from blueprint.cli import main
 from blueprint.layouts import Frame, LayoutError, Row
+from blueprint.model import Rect
 from blueprint.pbir.reader import read_report
 from blueprint.validate import check_report
 from tests.builders import layout_problems
@@ -250,3 +251,87 @@ def test_any_rows_either_resolve_within_the_guidelines_or_are_refused():
         resolved += 1
         assert layout_problems(layout, frame.grid, frame.margin, frame.gutter) == [], (frame, rows)
     assert resolved > 2500  # most cases resolve: the test isn't passing on refusals alone
+
+
+def test_rows_with_column_widths_either_resolve_within_the_guidelines_or_are_refused():
+    """The same property for `columns: [48, fill]` rows, mixed with equal ones: on the grid,
+    inside the margin and a gutter apart, or refused. Seeded."""
+    import random
+
+    from tests.builders import layout_problems
+
+    rng = random.Random(20261213)
+    resolved = 0
+
+    def row():
+        role = rng.choice(["header", "main", "kpi-row"])
+        height = rng.choice([None, None, rng.randint(1, 300)])
+        if rng.random() < 0.5:
+            return layouts.Row(role, height, rng.randint(1, 8))
+        widths = [rng.choice([None, rng.randint(1, 400)]) for _ in range(rng.randint(1, 5))]
+        if None not in widths:
+            widths[rng.randrange(len(widths))] = None
+        return layouts.Row(role, height, len(widths), widths=tuple(widths))
+
+    for _ in range(3000):
+        frame = layouts.Frame(rng.randint(300, 2600), rng.randint(300, 1600),
+                              rng.choice([1, 2, 4, 5, 8, 10, 12, 16]),
+                              rng.choice([0, 4, 8, 13, 16, 24, 30]), rng.choice([0, 3, 8, 16, 24, 40]))
+        rows = tuple(row() for _ in range(rng.randint(1, 5)))
+        try:
+            layout = layouts.resolve("x", rows, frame)
+        except layouts.LayoutError:
+            continue
+        resolved += 1
+        assert layout_problems(layout, frame.grid, frame.margin, frame.gutter) == [], (frame, rows)
+        # every row of a width list still ends where an equal row ends: the content's right edge
+        ends = {g.rect.y: g.rect.right for g in layout.regions}
+        assert len(set(ends.values())) == 1, (frame, rows)
+    assert resolved > 2000
+
+
+def test_a_width_list_puts_fixed_columns_beside_fill_columns():
+    frame = Frame(1280, 720, 8, 16, 16)
+    layout = layouts.resolve("x", (Row("header", 64, 2, widths=(48, None)),), frame)
+    assert [g.rect for g in layout.regions] == [Rect(16, 16, 48, 64), Rect(80, 16, 1184, 64)]
+    # a width off the grid rounds up, noted; the last fill takes the remainder
+    layout = layouts.resolve("x", (Row("nav", 40, 4, widths=(None, 50, None, None)),), frame)
+    assert [g.rect.width for g in layout.regions] == [376, 56, 376, 392]
+    assert any("fixed column widths rounded up" in n for n in layout.notes)
+    assert layout.regions[-1].rect.right == 1264
+
+
+@pytest.mark.parametrize("columns, match", [
+    ([48, 96], "at least one 'fill'"), ([], "at least one 'fill'"), ([0, "fill"], "one width per column"),
+    ("2", "columns must be an integer > 0, or a list"),
+])
+def test_a_width_list_must_hold_a_fill(columns, match):
+    with pytest.raises(layouts.LayoutError, match=match):
+        layouts.parse({"name": "x", "rows": [{"role": "header", "height": 64, "columns": columns}]},
+                      frame=Frame(1280, 720, 8, 16, 16))
+
+
+def test_a_width_list_that_leaves_no_room_is_refused():
+    with pytest.raises(layouts.LayoutError, match="leave no room for a fill column"):
+        layouts.resolve("x", (Row("header", 64, 2, widths=(1300, None)),), Frame(1280, 720, 8, 16, 16))
+
+
+def test_a_width_list_round_trips_through_the_layout_text():
+    rows = (Row("header", 64, 2, widths=(48, None), visual=("image", "header")),)
+    text = layouts.rows_text("x", rows)
+    assert "columns: [48, fill]" in text
+    assert layouts.parse(yaml.safe_load(text), frame=Frame(1280, 720, 8, 16, 16)).regions[0].rect.width == 48
+
+
+def test_describe_gives_the_widths_of_a_row_with_column_widths(tmp_path, capsys):
+    import json
+    assert main(["new", "project", str(tmp_path)]) == 0
+    g = tmp_path / "guidelines.yaml"
+    assert main(["new", "layout", "icon-header", "--row", "header:64x48+fill:card,header",
+                 "--row", "main:fillx2", "--guidelines", str(g)]) == 0
+    assert "columns: [48, fill]" in (tmp_path / "layouts" / "icon-header.yaml").read_text()
+    capsys.readouterr()
+    assert main(["describe", "--guidelines", str(g), "--json", "--section", "layouts"]) == 0
+    lay = json.loads(capsys.readouterr().out)["layouts"]
+    assert lay["icon-header"]["widths"] == {"header#1": 48, "header#2": 1184}
+    assert all("widths" not in v for k, v in lay.items() if k != "icon-header")  # equal rows: none
