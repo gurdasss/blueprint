@@ -88,7 +88,7 @@ class Survey:
         self.container_props = collections.Counter()     # (object, property, kind)
         self.objects = collections.Counter()             # (type, object)
         self.filters = collections.Counter()             # (level, type, howCreated)
-        self.conditions = collections.Counter()          # (level, condition kind)
+        self.conditions = collections.Counter()          # (level, type, condition kind)
         self.filter_keys = collections.Counter()         # (level, key)
         self.theme_styles = collections.Counter()        # object under visualStyles["*"]["*"]
         self.reports = 0
@@ -106,9 +106,9 @@ class Survey:
                     self.filter_keys[(level, key)] += 1
             where = (f.get("filter") or {}).get("Where", [])
             if not where:
-                self.conditions[(level, "no condition")] += 1
+                self.conditions[(level, f.get("type", "-"), "no condition")] += 1
             for w in where:
-                self.conditions[(level, condition_kind(w.get("Condition")))] += 1
+                self.conditions[(level, f.get("type", "-"), condition_kind(w.get("Condition")))] += 1
 
     def visual(self, doc):
         self.visuals += 1
@@ -151,7 +151,7 @@ class Survey:
         section("container properties (object, property, value kind)", self.container_props)
         section("visual objects (type, object)", self.objects)
         section("filters (level, type, howCreated)", self.filters)
-        section("filter conditions (level, kind)", self.conditions)
+        section("filter conditions (level, type, kind)", self.conditions)
         section("other filter keys (level, key)", self.filter_keys)
         section('custom theme visualStyles["*"]["*"] objects', self.theme_styles)
 
