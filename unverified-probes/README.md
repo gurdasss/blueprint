@@ -17,7 +17,11 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here: nothing
+## What is here
+
+| Folder | Probe | What it settles |
+|---|---|---|
+| `accept-groups/` | **58** (built 2026-12-13 in `blueprint-probes\58-accept-groups`, not yet opened) | Acceptance of spec `group:` built entirely by `bp apply`: Desktop draws and keeps Blueprint's groups (the `blueprint.group` annotation on a group container included), a moved group is put back by a re-apply, and a visual taken out of a group returns to the page. |
 
 **Probe 57** (`visual-groups/`) ran on 2026-12-13 and is now `scripts/probe_visual_groups.py`
 (evidence `docs/probes/57-visual-groups.diff`, facts in `schema.md` "Groups, probe 57").
