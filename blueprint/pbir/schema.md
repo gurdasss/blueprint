@@ -1632,6 +1632,50 @@ user reported no chart that differed from the expected bars in the probe's STEPS
 the first letter lowercased, `t` if it isn't a letter; fixture 02 has one table), and what makes
 Desktop rewrite a bound field's filter on one save and not another (P5).
 
+## Images, buttons and shapes, probe 59
+
+**Verified 2026-12-13, probe 59** (`scripts/probe_elements.py`; evidence
+`docs/probes/59-elements.diff`, fixture 02, by hand: `bp apply` built pages Elements and Second,
+the probe wrote two invented icons, `icon.png` (32x32 teal) and `icon.svg` (a teal circle), and
+the user inserted every element in Desktop; all content invented). The elements landed on the
+fixture's own **Overview** page (1920x1080), the page Desktop opened on; that changes none of the
+shapes. The survey had found 3 images in the samples (each `general.imageUrl`, an older form),
+and no buttons or shapes.
+
+- **An inserted image is its file** (P1, P2): Desktop copied `icon.png` byte for byte to
+  `StaticResources/RegisteredResources/icon<digits>.png` (`icon2888382142243149.png`), and
+  `icon.svg` the same way (`icon464284311169176.svg`): **an SVG is stored exactly like a PNG**.
+  `report.json` gained the `RegisteredResources` package (the fixture had none) with an item
+  `{name, path, type: "Image"}`, `name` equal to `path`. Desktop keeps the items **sorted by
+  name**, not in insertion order.
+- **A repeated file is copied again** (P3): inserting `icon.png` a second time added a second
+  file and item with new digits.
+- **The image visual** (P1 failed on the shape): `visualType: "image"`, and
+  `objects.image[0].properties.sourceFile.image` = `{name: Literal "'icon.png'"` (the original
+  file name), `url: {expr: {ResourcePackageItem: {PackageName: "RegisteredResources",
+  PackageType: 1, ItemName: <the stored name>}}}`, `scaling: Literal "'Normal'"}`, plus
+  `visual.drillFilterOtherVisuals: true`; no `howCreated`. The samples' `general.imageUrl` is an
+  older form Desktop no longer writes.
+- **A blank button** (P4, in part): `visualType: "actionButton"`, `objects.icon[0]` =
+  `{properties: {shapeType: Literal "'blank'"}, selector: {id: "default"}}`,
+  `howCreated: "InsertVisualButton"`, dropped at 0,0 100x40.
+- **A custom icon, text and a page link on it** (P5): `icon[0].properties` became
+  `shapeType: 'custom'` plus `image: {image: {name, url, scaling}}`, the image's own shape, with
+  a **new** resource file for the SVG (not the one step 03 stored). Text is two entries in
+  `objects.text`: `{properties: {show: true}}` with no selector, and `{properties: {text:
+  'Go'}, selector: {id: "default"}}`. The action is `visualContainerObjects.visualLink[0]` =
+  `{show: true, type: 'PageNavigation', navigationSection: '<the page's folder name>'}` (not
+  its display name).
+- **A rectangle** (P6): `visualType: "shape"`, `objects.shape[0].properties.tileShape =
+  'rectangle'` and `objects.rotation[0].properties.shapeAngle = 0L`,
+  `howCreated: "InsertVisualButton"`.
+- **An image's page link** (P7) is the same `visualLink` as the button's.
+- No step changed a Blueprint page or visual, a re-apply of both specs changes nothing, and
+  `bp check` found no `format` problem in any new file (P8).
+
+**Open:** a shape's or button's fill and outline, button states (hover, press), bookmark and URL
+actions, an image's other scalings, an image Blueprint writes (the acceptance half).
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to

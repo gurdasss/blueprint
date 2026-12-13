@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56, 57, 58]
+              39, 40, 52, 53, 54, 55, 56, 57, 58, 59]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -350,6 +350,7 @@ def _pinned_guide(tmp_path: Path) -> Path:
     (56, ["specs/comparisons.yaml", "specs/page-not-in.yaml", "specs/edits.yaml"]),
     (57, ["specs/groups.yaml"]),
     (58, ["specs/grouped.yaml"]),
+    (59, ["specs/elements.yaml", "specs/second.yaml"]),
 ])
 def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_path, capsys):
     """Nothing but the manifest: Desktop's save can raise files' $schema versions, which the
@@ -1126,3 +1127,56 @@ def test_58_desktop_kept_the_groups_bp_apply_wrote(replays):
         assert page.placed_by_blueprint(vs[sid])
     assert page.page_rect(vs["e"]) == Rect(440, 408, 400, 296)
     assert page.page_rect(vs["c"]) == Rect(864, 96, 400, 296)
+
+
+def _p59_visual(step: Step, visual_type: str, nth: int = 0) -> dict:
+    docs = [d for d in _visual_docs(step.report) if (d.get("visual") or {}).get("visualType") == visual_type]
+    return sorted(docs, key=lambda d: d["position"]["z"])[nth]
+
+
+def test_59_images_buttons_and_shapes_desktop_made(replays):
+    """Probe 59, made by hand: an inserted image is its file, copied byte for byte into
+    `RegisteredResources` under a new name and listed there as `type: "Image"` (SVG exactly like
+    PNG, a repeated file copied again), referenced from `objects.image[].sourceFile.image`; a
+    button is `actionButton` with its icon, text and a page link in `visualLink`, which names the
+    page by folder; a rectangle is `shape`."""
+    steps = {s.name: s for s in replays[59]}
+    last = steps["08 image goes to Second"]
+    report = jsonfmt.load(last.report / "definition" / "report.json")
+    [package] = [p for p in report["resourcePackages"] if p["name"] == "RegisteredResources"]
+    items = package["items"]
+    assert [i["type"] for i in items] == ["Image"] * 4 and all(i["name"] == i["path"] for i in items)
+    assert [i["name"] for i in items] == sorted(i["name"] for i in items)  # Desktop sorts them
+    stored = {i["name"]: (last.report / "StaticResources" / "RegisteredResources" / i["path"]).read_bytes()
+              for i in items}
+    icons = {ext: (last.root / f"icon.{ext}").read_bytes() for ext in ("png", "svg")}
+    assert sorted(n.rsplit(".", 1)[1] for n in stored) == ["png", "png", "svg", "svg"]
+    assert all(b == icons[n.rsplit(".", 1)[1]] for n, b in stored.items())  # byte for byte
+    assert all(re.fullmatch(r"icon\d+\.(png|svg)", n) for n in stored)
+
+    image = _p59_visual(steps["02 insert icon.png"], "image")
+    source = image["visual"]["objects"]["image"][0]["properties"]["sourceFile"]["image"]
+    assert source["name"]["expr"]["Literal"]["Value"] == "'icon.png'"
+    assert source["scaling"]["expr"]["Literal"]["Value"] == "'Normal'"
+    ref = source["url"]["expr"]["ResourcePackageItem"]
+    assert ref["PackageName"] == "RegisteredResources" and ref["PackageType"] == 1 and ref["ItemName"] in stored
+    assert "howCreated" not in image
+
+    second = next(p.name for p in read_report(last.report).pages if p.display_name == "Second")
+    link = lambda doc: {k: v["expr"]["Literal"]["Value"]
+                        for k, v in doc["visual"]["visualContainerObjects"]["visualLink"][0]["properties"].items()}
+    expected_link = {"show": "true", "type": "'PageNavigation'", "navigationSection": f"'{second}'"}
+    button = _p59_visual(steps["06 button: svg icon, text Go, go to Second"], "actionButton")
+    assert button["howCreated"] == "InsertVisualButton" and link(button) == expected_link
+    icon = button["visual"]["objects"]["icon"][0]
+    assert icon["selector"] == {"id": "default"}
+    assert icon["properties"]["shapeType"]["expr"]["Literal"]["Value"] == "'custom'"
+    assert icon["properties"]["image"]["image"]["url"]["expr"]["ResourcePackageItem"]["ItemName"].endswith(".svg")
+    text = button["visual"]["objects"]["text"]
+    assert text[0] == {"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}}}
+    assert text[1]["properties"]["text"]["expr"]["Literal"]["Value"] == "'Go'" and text[1]["selector"] == {"id": "default"}
+    assert link(_p59_visual(last, "image")) == expected_link
+
+    shape = _p59_visual(steps["07 insert a rectangle"], "shape")
+    assert shape["visual"]["objects"]["shape"][0]["properties"]["tileShape"]["expr"]["Literal"]["Value"] == "'rectangle'"
+    assert shape["howCreated"] == "InsertVisualButton"

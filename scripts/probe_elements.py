@@ -1,7 +1,13 @@
-"""Build the Desktop probe for images, buttons and shapes made by hand (probe 59, UNRUN).
+"""Build the Desktop probe for images, buttons and shapes made by hand (probe 59).
 
 Usage:
-    python unverified-probes/elements/probe.py <dest folder> <data cache .abf>
+    python scripts/probe_elements.py <dest folder> <data cache .abf>
+
+Ran 2026-12-13; evidence `docs/probes/59-elements.diff`, results in `blueprint/pbir/schema.md`
+("Images, buttons and shapes, probe 59"). The predictions below are as written before it was
+opened: P1 failed on the image's shape (`objects.image[].sourceFile.image`, not the samples'
+`general.imageUrl`) and P4 in part (a blank button writes `icon.shapeType 'blank'` and
+`howCreated`); the rest held. The elements landed on the fixture's Overview page.
 
 Why: a header or footer with an icon, a button that goes to a page, a background shape: none of
 it can be built yet. The survey (2026-12-13, three samples, 78 visuals) found 3 `image` visuals
@@ -57,12 +63,11 @@ import sys
 import zlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-# scripts/ is not an importable package, so it goes on sys.path above, not in pyproject.
 from _probe import git, make_probe
 
 from blueprint.cli import main as bp
+
+ROOT = Path(__file__).resolve().parent.parent
 
 PROBE = "59"
 GUIDE = ROOT / "guidelines" / "example.yaml"

@@ -17,11 +17,10 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here
+## What is here: nothing
 
-| Folder | Probe | What it settles |
-|---|---|---|
-| `elements/` | **59** (built 2026-12-13 in `blueprint-probes\59-elements`, not yet opened) | Images, buttons and shapes made by hand: how an image is stored (file, resource item, reference), whether SVG is stored like PNG, whether a repeated file is reused, and what a button's custom icon, text and page action and a rectangle write. |
+**Probe 59** (`elements/`) ran on 2026-12-13 and is now `scripts/probe_elements.py`
+(evidence `docs/probes/59-elements.diff`, facts in `schema.md` "Images, buttons and shapes, probe 59").
 
 **Probe 58** (`accept-groups/`) ran on 2026-12-13 and is now `scripts/probe_accept_groups.py`
 (evidence `docs/probes/58-accept-groups.diff`, facts in `schema.md` "Spec groups accepted, probe 58").
