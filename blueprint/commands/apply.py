@@ -516,7 +516,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if parts:
                 current.source.data, changed = render.with_parts(current.source.data, parts)
                 if changed:
-                    current.notes.append(_parts_said(vs))
+                    current.notes.append("set " + _parts_said(vs))
             if vs.type == "header":
                 updated = render.with_textbox(current.source.data, vs.title or "", header_style)
                 if updated is None:
