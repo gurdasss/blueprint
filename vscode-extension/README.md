@@ -25,21 +25,27 @@ carries the engine with its own interpreter and never uses a Python on the machi
 
 ### Files you provide
 
-These are plain YAML files, not installs. Copilot can write them using the `describe` tool.
+These are plain files, not installs: YAML you or Copilot write (the `describe` tool tells
+Copilot what each can say), and any images you want on a page.
 
-- **Guidelines** (your standards: canvas size, spacing and grid, page rules, palette, typography, layouts). Set its
-  absolute path in the `blueprint.guidelines` setting. `describe` and `check` also run without
-  one, on Blueprint's defaults; writing a theme (`apply` with `theme`) needs guidelines that set
-  a palette or typography.
+- **Guidelines** (your standards: canvas size, spacing and grid, page rules, palette,
+  typography, and where layouts and images are). Set its absolute path in the
+  `blueprint.guidelines` setting. `describe` and `check` also run without one, on Blueprint's
+  defaults; writing a theme (`apply` with `theme`) needs guidelines that set a palette or
+  typography.
 - **Layouts**, which `apply` places a page's visuals into: rows, each with a role, a height and
-  a number of columns. Your guidelines point to them (`layouts.search_path`) and give them
-  pixels. The `new` tool writes a new one from its rows.
+  its columns (a number of equal ones, or widths such as `[48, fill]`). Your guidelines point to
+  them (`layouts.search_path`) and give them pixels. The `new` tool writes a new one from its
+  rows.
 - **Page specs**, the YAML files `apply` builds pages from. The `new` tool writes one from a
-  layout with every field left to fill in.
+  layout with every field left to fill in, or drafts one from a page already in the report.
+- **Images** (optional): `.svg` or `.png` files for image and button visuals, in a folder your
+  guidelines name (`images.search_path`). A spec names one without its extension, and `apply`
+  copies it into the report.
 
 Ask Copilot to run the `new` tool with kind `project` on an empty folder: it writes a starter set
-(guidelines with every key commented, seven layouts and a page spec) to edit, and never
-overwrites a file.
+(guidelines with every key commented, seven layouts, an example icon and a page spec) to edit,
+and never overwrites a file.
 
 Examples to start from are in the repository's
 [`guidelines/`](https://github.com/gurdasss/blueprint/tree/main/guidelines) (with

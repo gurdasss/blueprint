@@ -1,5 +1,6 @@
 # Ship only what runs: out/src (the compiled extension), bin/bp.exe, and the manifest,
-# README, CHANGELOG and LICENSE. Sources, tests and tooling stay out.
+# README, CHANGELOG, LICENSE and the icon PNG. Sources (the icon SVG too), tests and tooling
+# stay out.
 src/**
 test/**
 out/test/**
@@ -10,3 +11,4 @@ package-lock.json
 .gitignore
 **/*.map
 *.vsix
+images/*.svg

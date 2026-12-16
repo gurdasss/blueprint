@@ -1,29 +1,45 @@
 {
   "name": "blueprint-pbi",
   "displayName": "Blueprint for Power BI",
-  "description": "Build and check Power BI PBIP report pages from YAML specs, as MCP tools for Copilot. Bundles the Blueprint engine as a standalone program: nothing else to install.",
-  "version": "0.1.9",
+  "description": "Build Power BI report pages from YAML page specs and check them against your report guidelines, with four MCP tools for GitHub Copilot agent mode. Works on PBIP projects in the PBIR format. Bundles the Blueprint engine: no Python to install.",
+  "version": "0.1.10",
   "publisher": "gurdasss",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#123A6E",
+    "theme": "dark"
+  },
+  "pricing": "Free",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/gurdasss/blueprint.git",
     "directory": "vscode-extension"
   },
+  "homepage": "https://github.com/gurdasss/blueprint/tree/main/vscode-extension#readme",
+  "bugs": {
+    "url": "https://github.com/gurdasss/blueprint/issues"
+  },
   "engines": {
     "vscode": "^1.101.0"
   },
   "categories": [
-    "Other"
+    "AI",
+    "Chat",
+    "Visualization"
   ],
   "keywords": [
     "power-bi",
     "powerbi",
     "pbip",
     "pbir",
+    "tmdl",
     "report-layout",
+    "dashboard",
+    "report-guidelines",
     "mcp",
     "copilot",
+    "agent",
     "yaml"
   ],
   "activationEvents": [
