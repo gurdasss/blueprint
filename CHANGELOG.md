@@ -4,6 +4,13 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+- **Tooltips well.** The column, bar, line and pie charts take a `tooltips` slot: the fields
+  shown on hover, a list of measures or summarised columns, written in the shape Desktop wrote in
+  probe 61 (role `Tooltips`). `aggregate: min` of a text column is named as Desktop names it,
+  `First Region`; a number's stays `Min of Amount`.
+
 ## v0.16.0 (2026-12-16)
 
 - **Images, buttons and shapes.** `type: image` (`image: <name>`), `type: button` (`icon:`,
