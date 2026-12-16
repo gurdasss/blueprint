@@ -140,7 +140,15 @@ class Page:
     layout: str | None = None  # set by bp apply: the layout it was built with
     guidelines: str | None = None  # set by bp apply: "<name>@<version>" it was built against
     colors: list[ColorUse] = field(default_factory=list)
+    # page.json `type` ("Tooltip" for a tooltip page, probe 61; None for a report page) and
+    # `visibility` ("HiddenInViewMode" for a hidden page)
+    page_type: str | None = None
+    visibility: str | None = None
     source: Any = field(default=None, repr=False, compare=False)
+
+    @property
+    def is_tooltip(self) -> bool:
+        return self.page_type == "Tooltip"
 
     def page_rect(self, v: Visual) -> Rect:
         """``v``'s rectangle in page coordinates. A grouped visual's position is relative to its

@@ -22,10 +22,15 @@ name: "<Client> Reporting Standard"
 # Fixed page dimensions in pixels. Every page in the report must match.
 # Every layout takes this size: change it and the layouts follow, with
 # no layout file to edit. A new page in Desktop is 1920×1080 by default.
+# A tooltip page (a page spec with `tooltip:`) takes `tooltip` instead:
+# 400×300 is Desktop's own Tooltip canvas.
 
 canvas:
   width: 1280
   height: 720
+  tooltip:
+    width: 400
+    height: 300
 
 
 # ── Spacing ──────────────────────────────────────────────────────────

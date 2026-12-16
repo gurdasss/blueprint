@@ -269,6 +269,8 @@ class _Reader:
             layout=annotations(d).get(LAYOUT_ANNOTATION),
             guidelines=annotations(d).get(GUIDELINES_ANNOTATION),
             colors=formatting.colors_in(d),
+            page_type=d.get("type") if isinstance(d.get("type"), str) else None,
+            visibility=d.get("visibility") if isinstance(d.get("visibility"), str) else None,
             source=doc,
         )
         for folder in self.subdirs(rel_dir / "visuals"):

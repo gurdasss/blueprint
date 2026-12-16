@@ -7,7 +7,8 @@ Layers, later overriding earlier (mappings merge key by key; anything else is re
 3. ``<report>/.blueprint.yaml``                 committed with the report
 4. command-line overrides                       e.g. ``--set spacing.grid=8``
 
-Core keys (v1): version, name, canvas, spacing, page, palette, typography, layouts.
+Core keys (v1): version, name, canvas (with canvas.tooltip), spacing, page, palette, typography,
+layouts, images.
 Everything else is opt-in under ``extensions:`` (see ``docs/extensions.md``): extra
 typography roles, severity overrides, decorative types, ``max_resize`` and
 ``custom_visuals.search_path`` (directories of visual contracts beyond the core). Keys the core
@@ -81,6 +82,10 @@ class Spacing:
 class Canvas:
     width: int | None  # None: page size isn't checked
     height: int | None
+    # A tooltip page's size (canvas.tooltip, probe 61: Desktop's Tooltip canvas is 400x300). A
+    # spec's `tooltip:` page is built at it, and `check` holds tooltip pages to it.
+    tooltip_width: int | None = None
+    tooltip_height: int | None = None
 
 
 @dataclass(frozen=True)
@@ -319,7 +324,7 @@ def _setting_value(text: str, setting: str) -> Any:
 CORE_KEYS: dict[str, tuple[str, ...]] = {
     "version": (),
     "name": (),
-    "canvas": ("width", "height"),
+    "canvas": ("width", "height", "tooltip"),
     "spacing": ("grid", "margin", "gutter"),
     "page": ("max_visuals", "density_policy", "require_title", "title_region"),
     "palette": ("categorical", "background", "text", "extra", "enforce",
@@ -330,6 +335,7 @@ CORE_KEYS: dict[str, tuple[str, ...]] = {
     "images": ("search_path",),
 }
 PASS_THROUGH = "extensions"
+TOOLTIP_KEYS = ("width", "height")
 
 
 def _unknown(name: str, known: Sequence[str], where: str, source: str) -> GuidelinesError:
@@ -356,6 +362,12 @@ def _refuse_unknown_keys(layer: dict[str, Any], source: str) -> None:
             for inner in value:
                 if inner not in sub_keys:
                     raise _unknown(str(inner), sub_keys, f"{key}.", source)
+    # canvas.tooltip is the one core key a level deeper: its own keys are refused the same way
+    tip = (layer.get("canvas") or {}).get("tooltip") if isinstance(layer.get("canvas"), dict) else None
+    if isinstance(tip, dict):
+        for inner in tip:
+            if inner not in TOOLTIP_KEYS:
+                raise _unknown(str(inner), TOOLTIP_KEYS, "canvas.tooltip.", source)
 
 
 def _build(raw: dict[str, Any], sources: tuple[str, ...],
@@ -369,6 +381,9 @@ def _build(raw: dict[str, Any], sources: tuple[str, ...],
     declared = _visuals(ext)
     extra = tuple(_contract_dir(d, "--visuals") for d in extra_visuals)
 
+    tip = _get(raw, "canvas.tooltip")
+    if tip is not None and not isinstance(tip, dict):
+        raise GuidelinesError(f"canvas.tooltip must be a mapping {{width, height}}, got {tip!r}")
     policy = _get(raw, "page.density_policy")
     if not isinstance(policy, str) or policy not in DENSITY:
         raise GuidelinesError(
@@ -378,7 +393,9 @@ def _build(raw: dict[str, Any], sources: tuple[str, ...],
         name=str(raw.get("name", "")),
         version=_int(raw, "version", minimum=1),
         canvas=Canvas(width=_int(raw, "canvas.width", minimum=1, nullable=True),
-                      height=_int(raw, "canvas.height", minimum=1, nullable=True)),
+                      height=_int(raw, "canvas.height", minimum=1, nullable=True),
+                      tooltip_width=_int(raw, "canvas.tooltip.width", minimum=1, nullable=True),
+                      tooltip_height=_int(raw, "canvas.tooltip.height", minimum=1, nullable=True)),
         spacing=Spacing(grid=_int(raw, "spacing.grid", minimum=1),
                         margin=_int(raw, "spacing.margin", minimum=0),
                         gutter=_int(raw, "spacing.gutter", minimum=0)),

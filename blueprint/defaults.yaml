@@ -9,6 +9,9 @@ name: Blueprint defaults
 canvas:
   width: null    # null: page size is not checked, and a rows layout can't be sized (refused)
   height: null
+  tooltip:       # a tooltip page's size (a spec with `tooltip:`): Desktop's Tooltip canvas
+    width: 400
+    height: 300
 
 spacing:
   grid: 8

@@ -104,17 +104,31 @@ def _check_titles(report: Report, rules: Guidelines, c: _Collector) -> None:
                               "(nothing marks which textbox is the title)")
 
 
-def _check_page(page: Page, rules: Guidelines, c: _Collector) -> None:
+def page_size(page: Page, rules: Guidelines) -> tuple[int | None, int | None]:
+    """The size the guidelines give this page: ``canvas``, or ``canvas.tooltip`` for a tooltip
+    page (probe 61). A tooltip page is held to it only where the guidelines check page sizes at
+    all (``canvas`` set), so the permissive defaults check no page size."""
     canvas = rules.canvas
+    if page.is_tooltip:
+        if canvas.width is None and canvas.height is None:
+            return None, None
+        return canvas.tooltip_width, canvas.tooltip_height
+    return canvas.width, canvas.height
+
+
+def _check_page(page: Page, rules: Guidelines, c: _Collector) -> None:
+    width, height = page_size(page, rules)
     if page.width is None or page.height is None:
-        if canvas.width is not None or canvas.height is not None:
+        if width is not None or height is not None:
             c.add("page-size", f"no fixed size (displayOption {page.display_option})", page)
         c.result.notes.append(f"{page.display_name}: geometry not checked (no fixed page size)")
     else:
-        if (canvas.width is not None and page.width != canvas.width) or (
-                canvas.height is not None and page.height != canvas.height):
-            want = f"{canvas.width or '*'}x{canvas.height or '*'}"
-            c.add("page-size", f"page is {_fmt(page.width)}x{_fmt(page.height)}, guidelines say {want}", page)
+        if (width is not None and page.width != width) or (height is not None and page.height != height):
+            want = f"{width or '*'}x{height or '*'}"
+            said = (f"tooltip page is {_fmt(page.width)}x{_fmt(page.height)}, canvas.tooltip is {want}"
+                    if page.is_tooltip else
+                    f"page is {_fmt(page.width)}x{_fmt(page.height)}, guidelines say {want}")
+            c.add("page-size", said, page)
         _check_geometry(page, rules, c)
 
     if rules.page.max_visuals is not None:

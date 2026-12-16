@@ -84,7 +84,7 @@ def test_wrong_types_are_errors_not_crashes(tmp_path: Path, body: str, match: st
     # Keys from before the current schema are unknown keys like any other: refused, naming what
     # is allowed there (and the closest real key when there is one), never ignored.
     ("grid: {size: 8}\n", r"unknown key grid\. Known here: canvas, extensions"),
-    ("canvas: {margin: 16}\n", r"unknown key canvas\.margin\. Known here: height, width"),
+    ("canvas: {margin: 16}\n", r"unknown key canvas\.margin\. Known here: height, tooltip, width"),
     ("check: {severity: {grid: warning}}\n", r"unknown key check\."),
     ("typography: {title: {size: 12}}\n", (r"unknown key typography\.title\. Known here: body, "
                                            r"page_title, visual_title")),
