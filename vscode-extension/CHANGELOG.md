@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9 (2026-12-16)
+
+- Bundles Blueprint 0.16.0. Specs can now add page and visual filters, group visuals, give a
+  layout row's columns their own widths, and place images, buttons (with a page link) and
+  rectangles. Images are named from a folder the guidelines list. `new` can draft a spec from a
+  page already in the report (`from_page`), and `describe` with no section returns an index, with
+  `table`, `type` and `page` narrowing it.
+
 ## 0.1.8 (2026-11-28)
 
 - Bundles Blueprint 0.15.1, an audit release: dead code and leftovers removed, `describe` builds

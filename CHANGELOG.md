@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.16.0 (2026-12-16)
 
 - **Images, buttons and shapes.** `type: image` (`image: <name>`), `type: button` (`icon:`,
   `text:`, `page:`) and `type: shape` (a rectangle), in the shapes Desktop wrote in probe 59.
