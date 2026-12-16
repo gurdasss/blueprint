@@ -89,10 +89,12 @@ class Frame:
     gutter: int
 
     @classmethod
-    def of(cls, rules: Any) -> Frame:
-        """The frame a :class:`blueprint.guidelines.Guidelines` gives (no import: no cycle)."""
-        return cls(rules.canvas.width, rules.canvas.height, rules.spacing.grid,
-                   rules.spacing.margin, rules.spacing.gutter)
+    def of(cls, rules: Any, *, tooltip: bool = False) -> Frame:
+        """The frame a :class:`blueprint.guidelines.Guidelines` gives (no import: no cycle): its
+        canvas, or for a tooltip page its ``canvas.tooltip``, with the same spacing."""
+        c = rules.canvas
+        w, h = (c.tooltip_width, c.tooltip_height) if tooltip else (c.width, c.height)
+        return cls(w, h, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter)
 
 
 @dataclass(frozen=True)

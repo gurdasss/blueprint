@@ -126,6 +126,9 @@ class Contract:
     image: ImagePart | None = None
     text: TextPart | None = None
     link: bool = False  # takes `page:`, a page link (`visualContainerObjects.visualLink`)
+    # takes `tooltip_page:`, a report page shown on hover (`visualContainerObjects.visualTooltip`,
+    # probe 61)
+    tooltip_page: bool = False
 
     @property
     def active_roles(self) -> frozenset[str]:
@@ -258,7 +261,7 @@ def _contract(data: dict, where: str, stem: str) -> Contract:
                     literals[key] = str(raw)
             options[name] = Option(name, spec["object"], spec["property"], literals, props)
         contract = Contract(data["type"], data["visual_type"], data["region"], slots, options,
-                            **_elements(data, where))
+                            **_elements(data, where), tooltip_page=bool(data.get("tooltip_page", False)))
         for slot in slots.values():
             unknown = [s for s in slot.list_excludes if s not in slots]
             if unknown or (slot.list_excludes and not slot.ordered):

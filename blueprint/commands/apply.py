@@ -35,7 +35,7 @@ from blueprint.commands import theme as theme_cmd
 from blueprint.grid import EPS
 from blueprint.model import Page, Rect, Report, Visual
 from blueprint.pbir import filters as pbir_filters
-from blueprint.pbir import ids, registry, render, resources, semantic, writer
+from blueprint.pbir import ids, registry, render, resources, semantic, tooltips, writer
 from blueprint.pbir.reader import read_report
 from blueprint.plan import Plan, tell_written
 from blueprint.slots import contracts
@@ -287,7 +287,8 @@ def _title_warnings(placements: list[layouts.Placement], rules: guidelines.Guide
 
 
 def _gap_warnings(page_spec: spec.PageSpec, layout: layouts.Layout,
-                  placements: list[layouts.Placement], rules: guidelines.Guidelines) -> list[str]:
+                  placements: list[layouts.Placement], rules: guidelines.Guidelines,
+                  frame: layouts.Frame) -> list[str]:
     """An empty region leaves a gap. Blueprint never reflows a layout, so it says so and names
     the layouts on the search path that place this spec, on the same canvas and within the
     guidelines, with every region filled."""
@@ -299,7 +300,7 @@ def _gap_warnings(page_spec: spec.PageSpec, layout: layouts.Layout,
         if name == layout.name:
             continue
         try:
-            other = layouts.load(name, rules.layouts.search_path, layouts.Frame.of(rules))
+            other = layouts.load(name, rules.layouts.search_path, frame)
             if not layouts.unused(other, layouts.place(page_spec, other, rules.visuals)):
                 fits.append(name)
         except layouts.LayoutError:
@@ -325,19 +326,29 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     layout_name = page_spec.layout or rules.layouts.default
     if not layout_name:
         raise ApplyError(f"{page_spec.source}: no layout (set `layout:` or layouts.default in guidelines)")
-    layout = layouts.load(layout_name, rules.layouts.search_path, layouts.Frame.of(rules))
+    is_tooltip = page_spec.tooltip is not None
+    frame = layouts.Frame.of(rules, tooltip=is_tooltip)
+    if is_tooltip and (frame.width is None or frame.height is None):
+        raise ApplyError(f"{page_spec.source}: a tooltip page takes its size from the guidelines' "
+                         "canvas.tooltip, which sets none; set canvas.tooltip.width and height "
+                         "(Desktop's Tooltip canvas is 400x300)")
+    layout = layouts.load(layout_name, rules.layouts.search_path, frame)
     placements = layouts.place(page_spec, layout, rules.visuals)
     bindings, sorts = _resolve(placements, report, rules.visuals, rules.palette)
     page_filters, visual_filters = _resolve_filters(page_spec, report)
     found = {vs.image: images.find(vs.image, rules.images) for vs in page_spec.visuals
              if vs.image and not vs.ignore}
-    links = _resolve_links(page_spec, report, {page_spec.page: page_spec.id, **getattr(args, "run_pages", {})})
+    run_pages = {page_spec.page: page_spec.id, **getattr(args, "run_pages", {})}
+    links = _resolve_links(page_spec, report, run_pages)
+    run_tips = {*getattr(args, "run_tooltips", set()), *([page_spec.page] if is_tooltip else [])}
+    tips = _resolve_tooltip_pages(page_spec, report, run_pages, run_tips)
+    tip_fields = _resolve_tooltip_fields(page_spec, report) if is_tooltip else []
     overwrite = getattr(args, "overwrite_edits", False)
     known = contracts(rules.visuals)
     plan = Plan(root=report.root)
     plan.warnings.extend(report.warnings)
     plan.warnings.extend(_title_warnings(placements, rules))
-    plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules))
+    plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules, frame))
     plan.warnings.extend(layouts.cramped(layout))
     plan.notes.extend(layout.notes)
     _store_images(plan, report, found, force_schema=args.force_schema)
@@ -352,9 +363,15 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
         page_doc = render.page(pid, page_spec.page, layout.width, layout.height, page_spec.page,
                                layout.name, built_with, page_spec.id)
         page_doc = pbir_filters.reconcile(page_doc, (pid,), page_filters).doc
+        if is_tooltip:
+            page_doc = tooltips.page_doc(page_doc, hidden=page_spec.hidden)
+            page_doc = tooltips.reconcile(page_doc, pid, tip_fields).doc
+        kind = "tooltip page" if is_tooltip else "page"
         writer.add_create(plan, PAGES / pid / "page.json", page_doc,
-                          f"new page {page_spec.page!r} ({layout.width}x{layout.height}, layout {layout.name})"
-                          + _filters_said(page_filters))
+                          f"new {kind} {page_spec.page!r} ({layout.width}x{layout.height}, layout {layout.name})"
+                          + _filters_said(page_filters)
+                          + (f", tooltip fields {tooltips.key(tip_fields)}" if tip_fields else "")
+                          + (", hidden" if is_tooltip and page_spec.hidden else ""))
         registry_doc = report.source.documents.get(PAGES / "pages.json")
         if registry_doc is None:
             raise ApplyError("definition/pages/pages.json is missing; open and save the report in "
@@ -364,6 +381,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     else:
         pid = page.name
         data, notes = page.source.data, []
+        if page.is_tooltip != is_tooltip:
+            was, now = ("a tooltip page", "a report page") if page.is_tooltip else ("a report page", "a tooltip page")
+            raise ApplyError(f"page {page.display_name!r} is {was} in the report, but the spec makes "
+                             f"it {now} (`tooltip:`); Blueprint doesn't change a page's kind. Give "
+                             "the spec another page name to build a new page, or change it in Desktop")
         if (page.width, page.height) != (layout.width, layout.height):
             size = (f"the guidelines' canvas is {layout.width}x{layout.height} (layout "
                     f"{layout.name!r} follows it)")
@@ -392,6 +414,18 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             raise ApplyError(_filter_edits(f"page {page.display_name!r}", outcome.edited))
         data = outcome.doc
         notes.extend(outcome.notes)
+        if is_tooltip:
+            tip = tooltips.reconcile(data, pid, tip_fields, overwrite=overwrite)
+            if tip.edited:
+                raise ApplyError(f"page {page.display_name!r}: {tip.edited[0]}. Put the Desktop "
+                                 "change in the spec's tooltip.fields, or pass --overwrite-edits to "
+                                 "replace it")
+            data = tip.doc
+            notes.extend(tip.notes)
+            # hiding is the one direction probed: a spec that drops `hidden:` leaves the page as is
+            if page_spec.hidden and page.visibility != tooltips.HIDDEN:
+                data = tooltips.ordered({**data, "visibility": tooltips.HIDDEN})
+                notes.append("hide the page")
         if notes:
             writer.add_modify(plan, page.source, data, "page: " + "; ".join(notes),
                               force_schema=args.force_schema)
@@ -514,6 +548,9 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
             if current.region != p.region.key:
                 current.source.data = render.with_annotations(
                     current.source.data, render.visual_annotations(vs.id, p.region.key))
+            if vs.tooltip_page and tooltips.linked(current.source.data) != tips[vs.tooltip_page]:
+                current.source.data = tooltips.with_link(current.source.data, tips[vs.tooltip_page])
+                current.notes.append(f"tooltip page {vs.tooltip_page!r}")
             if parts:
                 current.source.data, changed = render.with_parts(current.source.data, parts)
                 if changed:
@@ -545,6 +582,8 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
         doc = pbir_filters.reconcile(doc, (pid, vs.id), visual_filters.get(vs.id, [])).doc
         if parts or contract.objects or contract.visual_flags or contract.how_created:
             doc = render.element(doc, contract, parts)
+        if vs.tooltip_page:
+            doc = tooltips.with_link(doc, tips[vs.tooltip_page])
         if parent is not None:
             doc = render.with_parent(doc, parent)
         writer.add_create(plan, PAGES / pid / "visuals" / vid / "visual.json", doc,
@@ -552,6 +591,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
                           f"{rect.x},{rect.y} {rect.width}x{rect.height}"
                           + (f", in group {vs.group!r}" if parent else "")
                           + (f", {_parts_said(vs)}" if parts else "")
+                          + (f", tooltip page {vs.tooltip_page!r}" if vs.tooltip_page else "")
                           + _filters_said(visual_filters.get(vs.id, [])))
         z, tab = z + STEP, tab + STEP
         plan.warnings.extend(_overlap_warnings(vs.id, rect, obstacles))
@@ -724,6 +764,63 @@ def _resolve_links(page_spec: spec.PageSpec, report: Report, run_pages: dict[str
     return out
 
 
+def _resolve_tooltip_pages(page_spec: spec.PageSpec, report: Report, run_pages: dict[str, str],
+                           run_tips: set[str]) -> dict[str, str]:
+    """Each ``tooltip_page:`` as the page's folder name, what ``visualTooltip.section`` holds
+    (probe 61), found as ``page:`` links are (``_resolve_links``). It must be a tooltip page: one
+    in the report with ``type: "Tooltip"``, or one a spec of this run builds with ``tooltip:``."""
+    out: dict[str, str] = {}
+    for vs in page_spec.visuals:
+        name = vs.tooltip_page
+        if not name or vs.ignore or name in out:
+            continue
+        at = f"visuals[{vs.index}] ({vs.id}).tooltip_page"
+        built = [p for p in report.pages if name in run_pages and p.spec == run_pages[name]]
+        named = built or [p for p in report.pages if p.display_name == name]
+        if len(named) > 1:
+            raise ApplyError(f"{at}: {len(named)} pages are named {name!r}; rename one in Desktop "
+                             "so the tooltip can say which")
+        if named:
+            if not named[0].is_tooltip and name not in run_tips:
+                raise ApplyError(f"{at}: page {name!r} isn't a tooltip page (a page spec makes one "
+                                 "with `tooltip:`; in Desktop, Page information -> Allow use as tooltip)")
+            out[name] = named[0].name
+        elif name in run_pages:
+            if name not in run_tips:
+                raise ApplyError(f"{at}: the spec building page {name!r} has no `tooltip:`, so it "
+                                 "isn't a tooltip page")
+            out[name] = ids.page_id(name, {p.name for p in report.pages})
+        else:
+            pages = ", ".join(repr(p.display_name) for p in report.pages if p.is_tooltip) or "none"
+            raise ApplyError(f"{at}: no tooltip page {name!r} in the report (tooltip pages: "
+                             f"{pages}) or in the specs of this run; apply its spec with this one")
+    return out
+
+
+def _resolve_tooltip_fields(page_spec: spec.PageSpec, report: Report) -> list[tuple[str, str]]:
+    """A tooltip page's own fields, checked against the semantic model: columns, not hierarchies
+    (probe 61 bound one column)."""
+    if not page_spec.tooltip:
+        return []
+    pbir = report.source.documents[Path("definition.pbir")].data
+    model = semantic.load(semantic.model_dir_for(report.root, pbir))
+    out, problems = [], []
+    for j, ref in enumerate(page_spec.tooltip):
+        if (ref.table, ref.name) in model.hierarchies:
+            problems.append(f"tooltip.fields[{j}]: {ref} is a hierarchy; name one of its columns "
+                            "(no probe has bound a hierarchy there)")
+            continue
+        try:
+            model.check_column(ref.table, ref.name)
+        except semantic.ModelError as exc:
+            problems.append(f"tooltip.fields[{j}]: {exc}")
+            continue
+        out.append((ref.table, ref.name))
+    if problems:
+        raise ApplyError("tooltip fields don't match the semantic model:\n  " + "\n  ".join(problems))
+    return out
+
+
 def _store_images(plan: Plan, report: Report, found: dict[str, images.Image], *, force_schema: bool) -> None:
     """Copy each image the spec names into RegisteredResources, byte for byte (probe 59), and
     list it in report.json. A copy whose source changed is rewritten in place."""
@@ -760,6 +857,19 @@ def _same_page_twice(paths: list[Path]) -> list[str]:
                 problems.append(f"{path}: {what} {key!r} is also used by {seen[key]}")
             seen.setdefault(key, path)
     return problems
+
+
+def _run_tooltips(paths: list[Path]) -> set[str]:
+    """The tooltip pages this run's specs build, by name: what a `tooltip_page:` may name."""
+    out = set()
+    for path in paths:
+        try:
+            s = spec.load(path)
+        except spec.SpecError:
+            continue
+        if s.tooltip is not None:
+            out.add(s.page)
+    return out
 
 
 def _run_pages(paths: list[Path]) -> dict[str, str]:
@@ -813,6 +923,7 @@ def run(args: argparse.Namespace) -> int:
     # Pre-flight: every spec against the report as it is now. Nothing is written unless all pass.
     problems = _same_page_twice(paths)
     args.run_pages = _run_pages(paths)
+    args.run_tooltips = _run_tooltips(paths)
     plans: list[Plan] = []
     for path in paths:
         try:

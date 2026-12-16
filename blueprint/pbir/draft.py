@@ -26,7 +26,7 @@ from typing import Any
 
 from blueprint import spec
 from blueprint.model import Field, Page, Visual
-from blueprint.pbir import render
+from blueprint.pbir import render, tooltips
 from blueprint.pbir.filters import COMPARISON_KIND
 from blueprint.pbir.semantic import ModelError, SemanticModel
 from blueprint.slots import Contract
@@ -47,6 +47,7 @@ class DraftVisual:
     sort: dict[str, Any] | None = None
     filters: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)  # what wasn't carried over from it
+    tooltip_page: str | None = None  # the tooltip page it shows on hover, by display name
 
 
 @dataclass
@@ -56,6 +57,8 @@ class Draft:
     filters: list[dict[str, Any]]
     left_out: list[str]  # visuals not carried over at all
     notes: list[str]  # page filters not carried over
+    tooltip: list[str] | None = None  # a tooltip page's own fields (spec syntax); None: a report page
+    hidden: bool = False
 
 
 def table_ref(table: str, column: str) -> str:
@@ -73,8 +76,10 @@ def _where(v: Visual) -> str:
     return f"at {r.x:g},{r.y:g} {r.width:g}x{r.height:g}"
 
 
-def draft(page: Page, known: dict[str, Contract], model: SemanticModel) -> Draft:
-    """``page`` as a spec, as far as a spec can say it exactly. Visuals in reading order."""
+def draft(page: Page, known: dict[str, Contract], model: SemanticModel,
+          pages: dict[str, str] | None = None) -> Draft:
+    """``page`` as a spec, as far as a spec can say it exactly. Visuals in reading order.
+    ``pages``: folder -> display name, to name the tooltip page a visual shows."""
     by_visual_type = {c.visual_type: c for c in known.values()}
     visuals, left_out = [], []
     for v in sorted(page.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name)):
@@ -98,13 +103,33 @@ def draft(page: Page, known: dict[str, Contract], model: SemanticModel) -> Draft
             left_out.append(f"text box {_where(v)}"
                             + (f": {text[:60]!r}{'...' if len(text) > 60 else ''}" if text else ""))
             continue
-        visuals.append(_visual(v, contract, model))
-    page_filters, notes = _filters(page.source.data if page.source else {}, None, model)
-    return Draft(page, visuals, page_filters, left_out, notes)
+        visuals.append(_visual(v, contract, model, pages or {}))
+    doc = page.source.data if page.source else {}
+    tip, tip_filters = None, set()
+    if page.is_tooltip:  # its own tooltip fields are a page binding and its filters (probe 61)
+        tip, notes = [], []
+        for t, c in tooltips.bound_columns(doc):
+            problem = _missing(Field("column", t, c), model)
+            if problem:
+                notes.append(f"tooltip field {table_ref(t, c)}: {problem}")
+            else:
+                tip.append(table_ref(t, c))
+        tip_filters = tooltips.bound_filters(doc)
+    page_filters, more = _filters({**doc, "filterConfig": {"filters": [
+        f for f in ((doc.get("filterConfig") or {}).get("filters") or [])
+        if not (isinstance(f, dict) and f.get("name") in tip_filters)]}}, None, model)
+    return Draft(page, visuals, page_filters, left_out, (notes if page.is_tooltip else []) + more,
+                 tip, page.visibility == tooltips.HIDDEN)
 
 
-def _visual(v: Visual, contract: Contract, model: SemanticModel) -> DraftVisual:
+def _visual(v: Visual, contract: Contract, model: SemanticModel, pages: dict[str, str]) -> DraftVisual:
     out = DraftVisual(contract.type, _where(v), title=v.title)
+    section = tooltips.linked(v.source.data) if v.source else None
+    if section:
+        if contract.tooltip_page and section in pages:
+            out.tooltip_page = pages[section]
+        else:
+            out.notes.append(f"its tooltip page ({pages.get(section, section)})")
     if v.hidden:
         out.notes.append("it is hidden on the original page")
     role_to_slot = {s.role: name for name, s in contract.slots.items()}

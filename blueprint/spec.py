@@ -22,6 +22,10 @@ A page spec describes *intent* (README "Page specs"):
     filters:                       # optional: the page's own filters ("Filters on this page")
       - field: "Sales[Region]"     # in the pane, nothing selected
       - {field: "Sales[Country]", in: [UK, FR]}
+    tooltip: {fields: ["Sales[Country]"]}   # optional: a tooltip page (canvas.tooltip, probe 61)
+    hidden: true                   # optional: hidden in view mode
+
+A chart shows a tooltip page with ``tooltip_page: <its name>`` (where its contract allows).
 
 A visual takes ``filters:`` too, in the same form, plus ``aggregate:`` to filter the visual's
 summarised values rather than the rows (probes 54 and 55; see ``FILTER_CONDITIONS``).
@@ -47,9 +51,9 @@ from blueprint.slots import Contract, contracts
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _COLUMN = re.compile(r"^(?:'(?P<qt>(?:[^']|'')+)'|(?P<t>[A-Za-z_][\w ]*?))\[(?P<c>[^\]]+)\]$")
 _MEASURE = re.compile(r"^\[(?P<m>[^\]]+)\]$")
-_SPEC_KEYS = {"id", "page", "layout", "visuals", "filters"}
+_SPEC_KEYS = {"id", "page", "layout", "visuals", "filters", "tooltip", "hidden"}
 _VISUAL_KEYS = {"type", "id", "title", "region", "slots", "options", "sort", "blueprint", "filters", "group",
-                "image", "icon", "text", "page"}
+                "image", "icon", "text", "page", "tooltip_page"}
 # An image's name in the guidelines' images.search_path: a file name without its extension.
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 _ROLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -137,6 +141,7 @@ class VisualSpec:
     image: str | None = None  # an image's `image:` or a button's `icon:`: a name in images.search_path
     text: str | None = None  # a button's text
     link: str | None = None  # `page:`: the display name of the page it goes to
+    tooltip_page: str | None = None  # the display name of the tooltip page it shows on hover
 
 
 @dataclass(frozen=True)
@@ -147,6 +152,10 @@ class PageSpec:
     source: str = "<spec>"
     id: str = "spec"  # stable identity: links the spec to the page it builds, across renames
     filters: tuple[FilterSpec, ...] = ()  # "Filters on this page" the spec owns
+    # `tooltip:`: the page is a tooltip page (probe 61), sized by the guidelines' canvas.tooltip;
+    # these are its own tooltip fields (columns), possibly none. None: a report page.
+    tooltip: tuple[FieldRef, ...] | None = None
+    hidden: bool = False  # `hidden: true`: hidden in view mode (probe 61)
 
 
 def default_id(path: Path) -> str:
@@ -268,6 +277,16 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
         visuals.append(v)
 
     filters = _filters("filters", data.get("filters"), None, problems)
+    tooltip = _tooltip(data.get("tooltip"), problems) if "tooltip" in data else None
+    if tooltip:
+        both = sorted({str(t) for t in tooltip} & {str(f.field) for f in filters})
+        if both:
+            problems.append(f"tooltip.fields: {', '.join(both)} is also a page filter; a tooltip "
+                            "field filters the page already (no probe has put both on one column)")
+    hidden = data.get("hidden", False)
+    if not isinstance(hidden, bool):
+        problems.append("hidden: must be true or false")
+        hidden = False
     members: dict[str, list[int]] = {}
     for v in visuals:
         if v.group is not None:
@@ -280,7 +299,37 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
     if problems:
         raise SpecError(source, problems)
     return PageSpec(page.strip(), layout.strip() if layout else None, tuple(visuals), source, spec_id,
-                    filters)
+                    filters, tooltip, hidden)
+
+
+def _tooltip(raw: Any, problems: list[str]) -> tuple[FieldRef, ...]:
+    """``tooltip: {fields: [Table[Column], ...]}``: the tooltip page's own fields, the ones a
+    chart's hover must match for Desktop to pick this page (probe 61 bound a column). ``tooltip:
+    {}`` is a tooltip page with none."""
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        problems.append("tooltip: must be a mapping, e.g. {fields: [\"Sales[Country]\"]} (or {} for no fields)")
+        return ()
+    for key in sorted(set(raw) - {"fields"}, key=str):
+        problems.append(f"tooltip.{key}: unknown key (expected: fields)")
+    items = raw.get("fields") or []
+    if isinstance(items, str):
+        items = [items]
+    if not isinstance(items, list):
+        problems.append("tooltip.fields: must be a list of columns")
+        return ()
+    out: list[FieldRef] = []
+    for j, item in enumerate(items):
+        ref = parse_field(item)
+        if ref is None or ref.kind != "column":
+            problems.append(f"tooltip.fields[{j}]: {item!r} must be a column, Table[Column] (probe "
+                            "61 bound a column; a measure there is unprobed)")
+        elif str(ref) in {str(r) for r in out}:
+            problems.append(f"tooltip.fields[{j}]: {ref} is listed twice")
+        else:
+            out.append(ref)
+    return tuple(out)
 
 
 def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int],
@@ -338,8 +387,19 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
             problems.append(f"{at}.group: an ignored visual is never written, so it can't be in a group")
             group = None
     image, text, link = (None, None, None) if ignore else _element_keys(at, raw, known[vtype], problems)
+    tooltip_page = raw.get("tooltip_page")
+    if tooltip_page is not None:
+        if not known[vtype].tooltip_page:
+            problems.append(f"{at}.tooltip_page: a {vtype} can't show a tooltip page (no probe has "
+                            "verified one on it)")
+            tooltip_page = None
+        elif not isinstance(tooltip_page, str) or not tooltip_page.strip():
+            problems.append(f"{at}.tooltip_page: must be the name of a tooltip page")
+            tooltip_page = None
+        elif ignore:
+            tooltip_page = None
     return VisualSpec(i, vtype, vid, title, slots, ignore, region, options, sort, filters, group,
-                      image, text, link)
+                      image, text, link, tooltip_page)
 
 
 def _element_keys(at: str, raw: dict, contract: Contract,

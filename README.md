@@ -451,6 +451,40 @@ visuals:
   - { type: table, slots: { columns: ["Sales[Country]", "[Total Amount]"] } }
 ```
 
+**Tooltip pages.** A spec with `tooltip:` builds a tooltip page: a small page Desktop shows in
+place of a chart's default tooltip on hover. Its size is the guidelines' `canvas.tooltip`
+(400x300 by default, Desktop's own Tooltip canvas), never the spec's, and its layout's rows are
+sized to that canvas like any other. `tooltip: {fields: [...]}` lists the page's own tooltip
+fields, the columns a chart's hover has to carry for Desktop to pick this page (`{}` for none),
+and `hidden: true` hides the page in view mode. A column, bar, line or pie chart points at it
+with `tooltip_page:`, by name (probe 61):
+
+```yaml
+# specs/country-tip.yaml
+page: Country tip
+layout: one-up
+tooltip: { fields: ["Sales[Country]"] }
+hidden: true
+visuals:
+  - { type: header, title: Country }
+  - { type: card, region: main, slots: { value: "[Total Amount]" } }
+
+# specs/sales.yaml
+page: Sales
+layout: two-up
+visuals:
+  - { type: header, title: Sales }
+  - { type: column, tooltip_page: Country tip,
+      slots: { category: "Sales[Country]", value: "[Total Amount]" } }
+```
+
+Blueprint writes the page's fields as Desktop does, a page filter plus the page binding that
+names it, and records them in a `blueprint.tooltip` annotation: fields changed in Desktop are
+refused unless `--overwrite-edits`. A page never changes kind (a report page doesn't become a
+tooltip page, or back), and a spec that drops `hidden:` or `tooltip_page:` leaves the page or
+chart as it is. `check` holds tooltip pages to `canvas.tooltip` once the guidelines check page
+sizes at all (`canvas` set).
+
 `column`, `bar` and `line` also take a **Legend column** (`legend: "Sales[Region]"`, one column,
 beside a drill-down if you like). Desktop refuses it together with several measures or a second
 Legend column, so Blueprint does too (probe 32). `legend: off` hides the legend, and the
@@ -798,7 +832,8 @@ layouts:
 
 ### Core keys and extensions
 
-The core file is small on purpose: `version`, `name`, `canvas` (width and height), `spacing`
+The core file is small on purpose: `version`, `name`, `canvas` (width and height, and
+`tooltip: {width, height}` for tooltip pages), `spacing`
 (`grid`, `margin`, `gutter`), `page`, `palette`, `typography` (`page_title`, `visual_title`,
 `body`), `layouts` and `images` (`search_path`, the folders of icons and logos a spec names).
 Rule severities are fixed in code. `palette` also takes optional sentiment

@@ -26,7 +26,7 @@ from typing import Any
 from blueprint import guidelines, images, layouts, manifest, spec
 from blueprint.guidelines import Guidelines
 from blueprint.model import Report, Visual
-from blueprint.pbir import semantic
+from blueprint.pbir import semantic, tooltips
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 
@@ -43,6 +43,12 @@ SPEC_SYNTAX = {
               "digits, hyphens. Re-applying a spec updates the page it built",
         "visuals": "required; a list. Visuals fill free layout regions of their role in list order",
         "filters": "optional; the page's filters (\"Filters on this page\"), a list (see filter_keys)",
+        "tooltip": "optional; makes the page a tooltip page, sized by the guidelines' "
+                   "canvas.tooltip: {fields: [Table[Column], ...]}, the columns a chart's hover "
+                   "must carry for Desktop to show it ({} for none). A chart shows it through "
+                   "tooltip_page",
+        "hidden": "optional; true hides the page in view mode (usual for a tooltip page). Left "
+                  "out, a page is left as it is",
     },
     "visual_keys": {
         "type": "required; one of the visual types",
@@ -68,6 +74,9 @@ SPEC_SYNTAX = {
         "text": "optional; a button's text",
         "page": "optional, on an image or a button: the name of the page it goes to when clicked "
                 "(a page in the report, or one this run's specs build)",
+        "tooltip_page": "optional, on a column, bar, line or pie chart: the name of a tooltip page "
+                        "shown on hover instead of the default tooltip (one in the report, or one "
+                        "this run's specs build with `tooltip:`). Left out: whatever is set",
     },
     "fields": {
         "Table[Column]": "a column ('Table name'[Column] when the name has spaces or symbols)",
@@ -232,11 +241,28 @@ def _pages(report: Report, visual_dirs: tuple[Path, ...], names: tuple[str, ...]
     """Every page, or the ones named (by display name or id)."""
     _pick("page", tuple(n for n in names if n not in {p.name for p in report.pages}),
           [p.display_name for p in report.pages])
-    return [{"name": p.display_name, "id": p.name, "spec": p.spec, "layout": p.layout,
-             "size": [p.width, p.height],
-             "visuals": [_visual(v, visual_dirs) for v in
-                         sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name))]}
-            for p in report.pages if not names or p.display_name in names or p.name in names]
+    shown = {p.name: p.display_name for p in report.pages}
+    out = []
+    for p in report.pages:
+        if names and p.display_name not in names and p.name not in names:
+            continue
+        page: dict[str, Any] = {"name": p.display_name, "id": p.name, "spec": p.spec,
+                                "layout": p.layout, "size": [p.width, p.height]}
+        # Keys that don't apply are left out: a report page that is shown has neither.
+        if p.is_tooltip:
+            page["tooltip"] = {"fields": [f"{t}[{c}]" for t, c in tooltips.bound_columns(p.source.data)]}
+        if p.visibility == tooltips.HIDDEN:
+            page["hidden"] = True
+        visuals = []
+        for v in sorted(p.visuals, key=lambda v: (v.rect.y, v.rect.x, v.name)):
+            entry = _visual(v, visual_dirs)
+            section = tooltips.linked(v.source.data) if v.source is not None else None
+            if section:
+                entry["tooltip_page"] = shown.get(section, section)
+            visuals.append(entry)
+        page["visuals"] = visuals
+        out.append(page)
+    return out
 
 
 def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
@@ -267,7 +293,8 @@ def _visual(v: Visual, visual_dirs: tuple[Path, ...]) -> dict[str, Any]:
 def _guidelines(rules: Guidelines) -> dict[str, Any]:
     return {
         "name": rules.name, "version": rules.version, "sources": list(rules.sources),
-        "canvas": {"width": rules.canvas.width, "height": rules.canvas.height},
+        "canvas": {"width": rules.canvas.width, "height": rules.canvas.height,
+                   "tooltip": {"width": rules.canvas.tooltip_width, "height": rules.canvas.tooltip_height}},
         "spacing": {"grid": rules.spacing.grid, "margin": rules.spacing.margin,
                     "gutter": rules.spacing.gutter},
         "max_visuals": rules.page.max_visuals,
@@ -294,7 +321,8 @@ def _types(visual_dirs: tuple[Path, ...] = (), names: tuple[str, ...] = ()) -> d
             "options": {o.name: list(o.values) for o in c.options.values()},
         }
         takes = ([f"{c.image.key}" + (" (required)" if c.image.required else "")] if c.image else []) \
-            + (["text"] if c.text else []) + (["page"] if c.link else [])
+            + (["text"] if c.text else []) + (["page"] if c.link else []) \
+            + (["tooltip_page"] if c.tooltip_page else [])
         if takes:
             out[name]["takes"] = takes
     return out
@@ -453,7 +481,8 @@ def to_text(data: dict[str, Any]) -> str:
 def _text_guidelines(g: dict[str, Any]) -> list[str]:
     c, sp = g["canvas"], g["spacing"]
     return [f"Guidelines: {g['name'] or '(unnamed)'} v{g['version']}  [{' < '.join(g['sources'])}]",
-             (f"  canvas {c['width'] or '*'}x{c['height'] or '*'}, grid {sp['grid']}px, "
+             (f"  canvas {c['width'] or '*'}x{c['height'] or '*'} (tooltip pages "
+              f"{c['tooltip']['width'] or '*'}x{c['tooltip']['height'] or '*'}), grid {sp['grid']}px, "
              f"margin {sp['margin']}px, gutter {sp['gutter']}px, max_visuals {g['max_visuals'] or 'none'} "
              f"(policy {g['density_policy']})"),
              *(["  every page needs a `type: header` visual (page.require_title)"
@@ -558,7 +587,9 @@ def _text_pages(pages: list[dict[str, Any]]) -> list[str]:
         w, h = p["size"]
         size = f"{w:g}x{h:g}" if w is not None and h is not None else "no fixed size"
         built = f"spec {p['spec']}, layout {p['layout']}" if p["spec"] else "not built by a spec"
-        lines.append(f"  {p['name']}  ({size}; {built})")
+        kind = ("; tooltip page" + (f", fields {', '.join(p['tooltip']['fields'])}" if p["tooltip"]["fields"] else "")
+                if "tooltip" in p else "")
+        lines.append(f"  {p['name']}  ({size}; {built}{kind}{'; hidden' if p.get('hidden') else ''})")
         for v in p["visuals"]:
             pos = "x={:g} y={:g} w={:g} h={:g}".format(*v["position"]) if "position" in v else "-"
             slots = "; ".join(f"{k}: {', '.join(f) if isinstance(f, list) else f}"
@@ -567,6 +598,7 @@ def _text_pages(pages: list[dict[str, Any]]) -> list[str]:
                          + (f"  {v['title']!r}" if "title" in v else "")
                          + (f"  {slots}" if slots else "")
                          + (f"  [in group {v['in_group']}]" if "in_group" in v else "")
+                         + (f"  [tooltip page {v['tooltip_page']!r}]" if "tooltip_page" in v else "")
                          + ("  [ignored]" if v.get("ignored") else ""))
     lines.append("")
     return lines

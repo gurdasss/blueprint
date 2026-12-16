@@ -6,6 +6,8 @@
 type: column
 visual_type: clusteredColumnChart
 region: main
+# Probe 61: a report page shown on hover, `visualContainerObjects.visualTooltip` naming its folder.
+tooltip_page: true
 slots:
   category: { role: Category, accepts: [column, hierarchy], required: true, ordered: true, active: true }
   value:    { role: Y, accepts: measure, required: true, ordered: true, list_excludes: [legend] }   # a list: one series each (probe 20)

@@ -11,6 +11,15 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   probe 61 (role `Tooltips`). `aggregate: min` of a text column is named as Desktop names it,
   `First Region`; a number's stays `Min of Amount`.
 
+- **Tooltip pages.** A spec's `tooltip: {fields: [...]}` builds a tooltip page, at the size the
+  guidelines' new `canvas.tooltip` gives (400x300 by default, Desktop's Tooltip canvas), with its
+  own tooltip fields written as Desktop writes them (a page filter and the page binding naming
+  it, probe 61). `hidden: true` hides a page. A column, bar, line or pie chart's
+  `tooltip_page: <name>` shows that page on hover. Fields changed in Desktop are refused unless
+  `--overwrite-edits`; a page never changes kind. `check` holds tooltip pages to
+  `canvas.tooltip`, `describe` marks them and the chart that points at each, and
+  `new spec --from-page` carries all three keys over.
+
 ## v0.16.0 (2026-12-16)
 
 - **Images, buttons and shapes.** `type: image` (`image: <name>`), `type: button` (`icon:`,

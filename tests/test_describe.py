@@ -38,7 +38,7 @@ def test_types_layouts_and_limits_without_a_report(capsys):
     assert d["layouts"]["standard-4-up"] == {
         "default": True, "roles": {"header": 1, "kpi-row": 1, "main": 2},
         "suggests": {"main#1": "line", "main#2": "column"}}
-    assert d["guidelines"]["canvas"] == {"width": 1280, "height": 720}
+    assert d["guidelines"]["canvas"] == {"width": 1280, "height": 720, "tooltip": {"width": 400, "height": 300}}
     assert d["guidelines"]["spacing"] == {"grid": 8, "margin": 16, "gutter": 16}
     assert d["guidelines"]["max_visuals"] == 6
     assert "model" not in d and "pages" not in d

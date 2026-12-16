@@ -168,6 +168,10 @@ def draft_text(d, page_name: str, layouts_available: list[str]) -> str:
         lines += [f"#   - {_comment(n)}" for n in left_out]
     lines += [f"page: {scalar(page_name)}",
               f"layout: \"\"  # choose one: {', '.join(layouts_available) or 'none on layouts.search_path'}"]
+    if d.tooltip is not None:
+        lines.append(f"tooltip: {_flow({'fields': d.tooltip})}  # a tooltip page, sized by canvas.tooltip")
+    if d.hidden:
+        lines.append("hidden: true")
     if d.filters:
         lines.append("filters:")
         lines += [f"  - {_flow(f)}" for f in d.filters]
@@ -185,6 +189,8 @@ def draft_text(d, page_name: str, layouts_available: list[str]) -> str:
             lines.append(f"    options: {_flow(v.options)}")
         if v.sort:
             lines.append(f"    sort: {_flow(v.sort)}")
+        if v.tooltip_page:
+            lines.append(f"    tooltip_page: {_flow(v.tooltip_page)}")
         if v.filters:
             lines.append("    filters:")
             lines += [f"      - {_flow(f)}" for f in v.filters]

@@ -188,7 +188,7 @@ def _from_page(args: argparse.Namespace, path: Path) -> int:
         raise ScaffoldError(f"the report's model can't be read ({exc}); a draft needs it to know "
                             "the hierarchies") from exc
     known = contracts(rules.visuals)
-    d = draft.draft(page, known, model)
+    d = draft.draft(page, known, model, {p.name: p.display_name for p in report.pages})
     if not d.visuals:
         raise ScaffoldError(f"page {page.display_name!r} has no visual Blueprint can build: "
                             + "; ".join(d.left_out or ["it is empty"]))
