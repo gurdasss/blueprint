@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.17.0 (2026-12-16)
 
 - **Tooltips well.** The column, bar, line and pie charts take a `tooltips` slot: the fields
   shown on hover, a list of measures or summarised columns, written in the shape Desktop wrote in
