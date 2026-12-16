@@ -1715,7 +1715,7 @@ page and no `visualTooltip`.
   **`First Region`**, not `Min of Region`. So a text column's Min is named "First"; a numeric one
   (probe 29) is "Min of". No new code.
 - Each well edit also made Desktop add its default `sortDefinition` (`isDefaultSort: true`) to
-  that chart, its usual habit on a query change (probe 05).
+  that chart, its usual habit on a bound visual ("Visuals (Q6–Q11)").
 - **A tooltip page** (P4 in part): a new page with *Allow use as tooltip* on and the *Tooltip*
   canvas is `page.json` `type: "Tooltip"`, `displayOption: "ActualSize"`, **`width` 400,
   `height` 300** (this Desktop's Tooltip preset, not the 320x240 predicted). No `pageBinding`
