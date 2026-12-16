@@ -3,6 +3,13 @@
 Usage:
     python scripts/probe_tooltips.py <dest folder> <data cache .abf>
 
+Ran 2026-12-16; evidence `docs/probes/61-tooltips.diff`, results in `blueprint/pbir/schema.md`
+("Tooltips, probe 61"). The predictions below are as written before it was opened: P3 failed (a
+text column gets Min, labelled "First Region"), P4 in part (the Tooltip canvas is 400x300, and
+no `pageBinding` until fields are added), P6 on the shape (a `Drillthrough` page filter plus a
+`pageBinding` parameter bound to it, no `acceptsFilterContext`), P8 in part (only `section` is
+written) and P9 (Auto writes nothing); the rest held.
+
 Why: "tooltip" is two features in PBIR, and neither can be built yet. (1) The **Tooltips well**:
 extra fields a chart shows on hover, a `queryState` role. (2) **Report-page tooltips**: a small
 page marked for use as a tooltip, which a chart shows on hover in place of the default one. The

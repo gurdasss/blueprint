@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+              39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -1209,3 +1209,63 @@ def test_60_desktop_kept_the_elements_bp_apply_wrote(replays):
     logo = images.stored_name("logo", ".svg")
     assert stored(reapplied)[logo] != stored(s01)[logo] and b"#6B007B" in stored(reapplied)[logo]
     assert stored(s02) == stored(reapplied)
+
+
+def _p61_page(step: Step, name: str) -> dict:
+    [doc] = [d for d in (jsonfmt.load(p) for p in step.report.glob("definition/pages/*/page.json"))
+             if d["displayName"] == name]
+    return doc
+
+
+def _p61_visual(step: Step, visual_type: str) -> dict:
+    [tips] = [p for p in read_report(step.report).pages if p.display_name == "Tips"]
+    [doc] = [d for d in _visual_docs(step.report)
+             if d["visual"]["visualType"] == visual_type and d["name"] in {v.name for v in tips.visuals}]
+    return doc
+
+
+def test_61_tooltips_desktop_made(replays, tmp_path, capsys):
+    """Probe 61, made by hand: a Tooltips well is role `Tooltips`, its projections the shape of
+    any measure well (a measure, a summed column; a text column gets Min, labelled "First"); a
+    tooltip page is `type: "Tooltip"` (Desktop's Tooltip canvas, 400x300, `ActualSize`), its own
+    tooltip fields a `pageBinding` of type Tooltip bound to a `Drillthrough` filter; a chart names
+    the page by folder in `visualTooltip.section` alone; a Blueprint visual with a Desktop-added
+    tooltip field is a Desktop edit to a re-apply."""
+    steps = {s.name: s for s in replays[61]}
+    last = steps["10 line: tooltip page Auto (no changes)"]
+    tips = lambda t: _p61_visual(last, t)["visual"]["query"]["queryState"]["Tooltips"]["projections"]
+    [column] = tips("clusteredColumnChart")
+    assert column == {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": "Sales"}},
+                                            "Property": "Total Amount"}},
+                      "queryRef": "Sales.Total Amount", "nativeQueryRef": "Total Amount"}
+    [line] = tips("lineChart")
+    assert line["field"]["Aggregation"]["Function"] == 0
+    assert (line["queryRef"], line["nativeQueryRef"]) == ("Sum(Sales.Amount)", "Sum of Amount")
+    [pie] = tips("pieChart")
+    assert pie["field"]["Aggregation"]["Function"] == 3  # Min, which Desktop calls First on text
+    assert (pie["queryRef"], pie["nativeQueryRef"]) == ("Min(Sales.Region)", "First Region")
+
+    fresh = _p61_page(steps["05 new page Country tip, allowed as tooltip, Tooltip canvas"], "Country tip")
+    assert {k: fresh[k] for k in ("displayOption", "width", "height", "type")} == {
+        "displayOption": "ActualSize", "width": 400, "height": 300, "type": "Tooltip"}
+    assert "pageBinding" not in fresh and "visibility" not in fresh
+    page = _p61_page(last, "Country tip")
+    [flt] = page["filterConfig"]["filters"]
+    country = {"Column": {"Expression": {"SourceRef": {"Entity": "Sales"}}, "Property": "Country"}}
+    assert flt["field"] == country and (flt["type"], flt["howCreated"]) == ("Categorical", "Drillthrough")
+    binding = page["pageBinding"]
+    assert binding["type"] == "Tooltip" and set(binding) == {"name", "type", "parameters"}
+    [param] = binding["parameters"]
+    assert param["boundFilter"] == flt["name"] and param["fieldExpr"] == country
+    assert (param["asAggregation"], param["qnaSingleSelectRequired"]) == (False, False)
+    assert page["visibility"] == "HiddenInViewMode"
+
+    chart = _p61_visual(last, "clusteredColumnChart")["visual"]["visualContainerObjects"]["visualTooltip"]
+    assert chart == [{"properties": {"section": {"expr": {"Literal": {"Value": f"'{page['name']}'"}}}}}]
+    assert "visualTooltip" not in _p61_visual(last, "lineChart")["visual"].get("visualContainerObjects", {})
+
+    proj = _copy(last, tmp_path)
+    capsys.readouterr()
+    assert main(["apply", str(proj / "specs" / "tips.yaml"), "--report", str(proj),
+                 "--guidelines", str(GUIDE)]) == 2
+    assert capsys.readouterr().err.count("changed in Desktop") == 3

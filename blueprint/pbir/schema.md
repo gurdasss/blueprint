@@ -1698,6 +1698,49 @@ through the report's `.blueprint.yaml`; all content invented). Every prediction 
 - Step 02's save changed nothing, a re-apply after it changes nothing, and `bp check` found
   nothing on either page (P5, P6).
 
+## Tooltips, probe 61
+
+**Verified 2026-12-16, probe 61** (`scripts/probe_tooltips.py`; evidence
+`docs/probes/61-tooltips.diff`, fixture 02, by hand: `bp apply` built page Tips with a line, a
+column chart and a pie, and the user did every tooltip step in Desktop, making the tooltip page
+too; all content invented). The survey had found 1 Tooltips-well field in 78 visuals, no tooltip
+page and no `visualTooltip`.
+
+- **The Tooltips well** (P1, P2 held): role **`Tooltips`** in `queryState`, its projections the
+  shape of any measure well, no `active`: a measure as in `Y`, a summed column as probe 29's
+  `Aggregation` (`Function: 0`, `Sum(Sales.Amount)`, `Sum of Amount`). Same on the column, line
+  and pie.
+- **A text column in it** (P3 failed): Desktop chose what it labels **First**, which is
+  `Function: 3` (**Min**), `queryRef` `Min(Sales.Region)`, but `nativeQueryRef`
+  **`First Region`**, not `Min of Region`. So a text column's Min is named "First"; a numeric one
+  (probe 29) is "Min of". No new code.
+- Each well edit also made Desktop add its default `sortDefinition` (`isDefaultSort: true`) to
+  that chart, its usual habit on a query change (probe 05).
+- **A tooltip page** (P4 in part): a new page with *Allow use as tooltip* on and the *Tooltip*
+  canvas is `page.json` `type: "Tooltip"`, `displayOption: "ActualSize"`, **`width` 400,
+  `height` 300** (this Desktop's Tooltip preset, not the 320x240 predicted). No `pageBinding`
+  until fields are added: the top-level `type` alone marks the page.
+- A card on it (P5) is an ordinary `cardVisual`, dropped at 10,0 280x280.
+- **The page's own tooltip fields** (P6 failed on the shape): dragging `Sales[Country]` into the
+  page's well added a page filter `{name, field: Column, type: "Categorical",
+  howCreated: "Drillthrough"}` (no condition) **and** `pageBinding` =
+  `{name, type: "Tooltip", parameters: [{name, boundFilter: <that filter's name>,
+  asAggregation: false, qnaSingleSelectRequired: false, fieldExpr: <the same Column>}]}`. No
+  `acceptsFilterContext` (the samples' `Default` bindings have one).
+- **Hiding the page** (P7 held) wrote `visibility: "HiddenInViewMode"` on it alone.
+- **A chart pointing at it** (P8 in part): `visualContainerObjects.visualTooltip[0].properties`
+  = `{section: Literal "'<the page's folder>'"}` only: no `show`, no `type`. The chart's query
+  was untouched.
+- **Type Report page, Page Auto** (P9) saved **nothing**: Auto is the state with no
+  `visualTooltip`.
+- No step changed a Blueprint page or visual beyond the step and `$schema`, and `bp check` found
+  no `format` problem in any new file (P10). A re-apply of the Tips spec **refuses** all three
+  charts: a Tooltips field added in Desktop is a Desktop edit to the bindings fingerprint.
+
+**Open:** what the hovers showed (step 11); whether `visualTooltip` needs a `type` once the
+default tooltip is chosen, tooltip formatting, `visualHeaderTooltip`, drillthrough pages, and
+everything Blueprint writes (the acceptance half).
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to

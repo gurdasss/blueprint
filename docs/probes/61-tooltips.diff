@@ -1,0 +1,1033 @@
+######## blueprint: apply specs/ (Tips)
+
+diff --git a/Fixture.Report/.blueprint.manifest.json b/Fixture.Report/.blueprint.manifest.json
+new file mode 100644
+index 0000000..7e32909
+--- /dev/null
++++ b/Fixture.Report/.blueprint.manifest.json
+@@ -0,0 +1,161 @@
++{
++  "blueprint_version": "0.15.1",
++  "guidelines": {
++    "name": "Example Corp Reporting Standard",
++    "version": 1
++  },
++  "pbir_schema": {
++    "page": [
++      "2.1.0"
++    ],
++    "pagesMetadata": [
++      "1.1.0"
++    ],
++    "report": [
++      "3.3.0"
++    ],
++    "versionMetadata": [
++      "1.0.0"
++    ],
++    "visualContainer": [
++      "2.13.0",
++      "2.14.0 (validated as 2.13.0)"
++    ]
++  },
++  "generated_at": "2026-12-16T14:56:16Z",
++  "pages": [
++    {
++      "id": "6a692d13619c1d4c0146",
++      "name": "Overview",
++      "size": {
++        "w": 1920,
++        "h": 1080
++      },
++      "visuals": [
++        {
++          "id": "c62803c0b4a8a11ac705",
++          "type": "cardVisual",
++          "visual_type": "cardVisual",
++          "title": "Total",
++          "managed": false,
++          "position": {
++            "x": 10.29,
++            "y": 0,
++            "w": 695.71,
++            "h": 741
++          },
++          "slots": {
++            "Data": "[Total Amount]"
++          }
++        },
++        {
++          "id": "ca909884eb63347a3230",
++          "type": "clusteredColumnChart",
++          "visual_type": "clusteredColumnChart",
++          "title": null,
++          "managed": false,
++          "position": {
++            "x": 903.61,
++            "y": 236.71,
++            "w": 696,
++            "h": 329
++          },
++          "slots": {
++            "Category": [
++              "Sales[Country]",
++              "Sales[Region]"
++            ],
++            "Y": "[Total Amount]"
++          }
++        }
++      ]
++    },
++    {
++      "id": "fc4a909ec11eaef96dc8",
++      "name": "Tips",
++      "spec": "tips",
++      "spec_page": "Tips",
++      "layout": "grid-2x3",
++      "built_with": "Example Corp Reporting Standard@1",
++      "size": {
++        "w": 1280,
++        "h": 720
++      },
++      "visuals": [
++        {
++          "id": "6e73ed955f8c2552b4ba",
++          "type": "header",
++          "visual_type": "textbox",
++          "title": "Tooltips made by hand",
++          "managed": true,
++          "spec_id": "header-1",
++          "region": "header#1",
++          "position": {
++            "x": 16,
++            "y": 16,
++            "w": 1248,
++            "h": 64
++          },
++          "slots": {}
++        },
++        {
++          "id": "db10f52cb9696f1a9271",
++          "type": "line",
++          "visual_type": "lineChart",
++          "title": "A line",
++          "managed": true,
++          "spec_id": "t-line",
++          "region": "main#1",
++          "position": {
++            "x": 16,
++            "y": 96,
++            "w": 400,
++            "h": 296
++          },
++          "slots": {
++            "category": "Sales[Country]",
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "be0c70e785ff8844e48d",
++          "type": "column",
++          "visual_type": "clusteredColumnChart",
++          "title": "A column chart",
++          "managed": true,
++          "spec_id": "t-column",
++          "region": "main#2",
++          "position": {
++            "x": 440,
++            "y": 96,
++            "w": 400,
++            "h": 296
++          },
++          "slots": {
++            "category": "Sales[Country]",
++            "value": "[Total Amount]"
++          }
++        },
++        {
++          "id": "695ebe3f29f59b2afbc9",
++          "type": "pie",
++          "visual_type": "pieChart",
++          "title": "A pie",
++          "managed": true,
++          "spec_id": "t-pie",
++          "region": "main#3",
++          "position": {
++            "x": 864,
++            "y": 96,
++            "w": 400,
++            "h": 296
++          },
++          "slots": {
++            "category": "Sales[Country]",
++            "value": "[Total Amount]"
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/page.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/page.json
+new file mode 100644
+index 0000000..af1dd86
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/page.json
+@@ -0,0 +1,26 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "fc4a909ec11eaef96dc8",
++  "displayName": "Tips",
++  "displayOption": "FitToPage",
++  "height": 720,
++  "width": 1280,
++  "annotations": [
++    {
++      "name": "blueprint.page",
++      "value": "Tips"
++    },
++    {
++      "name": "blueprint.spec",
++      "value": "tips"
++    },
++    {
++      "name": "blueprint.layout",
++      "value": "grid-2x3"
++    },
++    {
++      "name": "blueprint.guidelines",
++      "value": "Example Corp Reporting Standard@1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json
+new file mode 100644
+index 0000000..2f1aa99
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json
+@@ -0,0 +1,92 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "695ebe3f29f59b2afbc9",
++  "position": {
++    "x": 864,
++    "y": 96,
++    "z": 3000,
++    "height": 296,
++    "width": 400,
++    "tabOrder": 3000
++  },
++  "visual": {
++    "visualType": "pieChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country",
++              "active": true
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'A pie'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "t-pie"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#3"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "96d2ade18e90a7c1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/6e73ed955f8c2552b4ba/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/6e73ed955f8c2552b4ba/visual.json
+new file mode 100644
+index 0000000..01f50c0
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/6e73ed955f8c2552b4ba/visual.json
+@@ -0,0 +1,46 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "6e73ed955f8c2552b4ba",
++  "position": {
++    "x": 16,
++    "y": 16,
++    "z": 0,
++    "height": 64,
++    "width": 1248,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "textbox",
++    "objects": {
++      "general": [
++        {
++          "properties": {
++            "paragraphs": [
++              {
++                "textRuns": [
++                  {
++                    "value": "Tooltips made by hand",
++                    "textStyle": {
++                      "fontFamily": "Segoe UI Semibold",
++                      "fontSize": "20pt"
++                    }
++                  }
++                ]
++              }
++            ]
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "header-1"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "header#1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+new file mode 100644
+index 0000000..dbc07c9
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+@@ -0,0 +1,92 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "be0c70e785ff8844e48d",
++  "position": {
++    "x": 440,
++    "y": 96,
++    "z": 2000,
++    "height": 296,
++    "width": 400,
++    "tabOrder": 2000
++  },
++  "visual": {
++    "visualType": "clusteredColumnChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country",
++              "active": true
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'A column chart'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "t-column"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#2"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "96d2ade18e90a7c1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json
+new file mode 100644
+index 0000000..ed7d7e5
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json
+@@ -0,0 +1,92 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "name": "db10f52cb9696f1a9271",
++  "position": {
++    "x": 16,
++    "y": 96,
++    "z": 1000,
++    "height": 296,
++    "width": 400,
++    "tabOrder": 1000
++  },
++  "visual": {
++    "visualType": "lineChart",
++    "query": {
++      "queryState": {
++        "Category": {
++          "projections": [
++            {
++              "field": {
++                "Column": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Country"
++                }
++              },
++              "queryRef": "Sales.Country",
++              "nativeQueryRef": "Country",
++              "active": true
++            }
++          ]
++        },
++        "Y": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "visualContainerObjects": {
++      "title": [
++        {
++          "properties": {
++            "show": {
++              "expr": {
++                "Literal": {
++                  "Value": "true"
++                }
++              }
++            },
++            "text": {
++              "expr": {
++                "Literal": {
++                  "Value": "'A line'"
++                }
++              }
++            }
++          }
++        }
++      ]
++    }
++  },
++  "annotations": [
++    {
++      "name": "blueprint.visual",
++      "value": "t-line"
++    },
++    {
++      "name": "blueprint.region",
++      "value": "main#1"
++    },
++    {
++      "name": "blueprint.bindings",
++      "value": "96d2ade18e90a7c1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index e28de5a..76e1dbf 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -1,7 +1,8 @@
+ {
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+   "pageOrder": [
+-    "6a692d13619c1d4c0146"
++    "6a692d13619c1d4c0146",
++    "fc4a909ec11eaef96dc8"
+   ],
+   "activePageName": "6a692d13619c1d4c0146"
+ }
+\ No newline at end of file
+diff --git a/specs/tips.yaml b/specs/tips.yaml
+new file mode 100644
+index 0000000..edbf253
+--- /dev/null
++++ b/specs/tips.yaml
+@@ -0,0 +1,7 @@
++page: Tips
++layout: grid-2x3
++visuals:
++  - {type: header, title: "Tooltips made by hand"}
++  - {type: line, id: t-line, title: "A line", slots: {category: "Sales[Country]", value: "[Total Amount]"}}
++  - {type: column, id: t-column, title: "A column chart", slots: {category: "Sales[Country]", value: "[Total Amount]"}}
++  - {type: pie, id: t-pie, title: "A pie", slots: {category: "Sales[Country]", value: "[Total Amount]"}}
+
+######## 01 refresh and save
+
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index 76e1dbf..a18ad15 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -4,5 +4,5 @@
+     "6a692d13619c1d4c0146",
+     "fc4a909ec11eaef96dc8"
+   ],
+-  "activePageName": "6a692d13619c1d4c0146"
++  "activePageName": "fc4a909ec11eaef96dc8"
+ }
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/report.json b/Fixture.Report/definition/report.json
+index 6b0944f..856a2ff 100644
+--- a/Fixture.Report/definition/report.json
++++ b/Fixture.Report/definition/report.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+   "themeCollection": {
+     "baseTheme": {
+       "name": "Fluent2-CY26SU10",
+@@ -24,6 +24,19 @@
+           }
+         }
+       }
++    ],
++    "outspacePane": [
++      {
++        "properties": {
++          "expanded": {
++            "expr": {
++              "Literal": {
++                "Value": "false"
++              }
++            }
++          }
++        }
++      }
+     ]
+   },
+   "resourcePackages": [
+@@ -46,5 +59,6 @@
+     "allowChangeFilterTypes": true,
+     "useEnhancedTooltips": true,
+     "useDefaultAggregateDisplayName": true
+-  }
++  },
++  "linguisticSchemaSyncVersion": 2
+ }
+\ No newline at end of file
+
+######## 02 column: Total Amount in Tooltips
+
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+index dbc07c9..d2c5804 100644
+--- a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+   "name": "be0c70e785ff8844e48d",
+   "position": {
+     "x": 440,
+@@ -32,6 +32,24 @@
+             }
+           ]
+         },
++        "Tooltips": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        },
+         "Y": {
+           "projections": [
+             {
+@@ -50,6 +68,24 @@
+             }
+           ]
+         }
++      },
++      "sortDefinition": {
++        "sort": [
++          {
++            "field": {
++              "Measure": {
++                "Expression": {
++                  "SourceRef": {
++                    "Entity": "Sales"
++                  }
++                },
++                "Property": "Total Amount"
++              }
++            },
++            "direction": "Descending"
++          }
++        ],
++        "isDefaultSort": true
+       }
+     },
+     "visualContainerObjects": {
+
+######## 03 line: Sum of Amount in Tooltips
+
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json
+index ed7d7e5..74f644b 100644
+--- a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/db10f52cb9696f1a9271/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+   "name": "db10f52cb9696f1a9271",
+   "position": {
+     "x": 16,
+@@ -32,6 +32,29 @@
+             }
+           ]
+         },
++        "Tooltips": {
++          "projections": [
++            {
++              "field": {
++                "Aggregation": {
++                  "Expression": {
++                    "Column": {
++                      "Expression": {
++                        "SourceRef": {
++                          "Entity": "Sales"
++                        }
++                      },
++                      "Property": "Amount"
++                    }
++                  },
++                  "Function": 0
++                }
++              },
++              "queryRef": "Sum(Sales.Amount)",
++              "nativeQueryRef": "Sum of Amount"
++            }
++          ]
++        },
+         "Y": {
+           "projections": [
+             {
+@@ -50,6 +73,24 @@
+             }
+           ]
+         }
++      },
++      "sortDefinition": {
++        "sort": [
++          {
++            "field": {
++              "Measure": {
++                "Expression": {
++                  "SourceRef": {
++                    "Entity": "Sales"
++                  }
++                },
++                "Property": "Total Amount"
++              }
++            },
++            "direction": "Descending"
++          }
++        ],
++        "isDefaultSort": true
+       }
+     },
+     "visualContainerObjects": {
+
+######## 04 pie: Region in Tooltips
+
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json
+index 2f1aa99..971fbbf 100644
+--- a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/695ebe3f29f59b2afbc9/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+   "name": "695ebe3f29f59b2afbc9",
+   "position": {
+     "x": 864,
+@@ -32,6 +32,29 @@
+             }
+           ]
+         },
++        "Tooltips": {
++          "projections": [
++            {
++              "field": {
++                "Aggregation": {
++                  "Expression": {
++                    "Column": {
++                      "Expression": {
++                        "SourceRef": {
++                          "Entity": "Sales"
++                        }
++                      },
++                      "Property": "Region"
++                    }
++                  },
++                  "Function": 3
++                }
++              },
++              "queryRef": "Min(Sales.Region)",
++              "nativeQueryRef": "First Region"
++            }
++          ]
++        },
+         "Y": {
+           "projections": [
+             {
+@@ -50,6 +73,24 @@
+             }
+           ]
+         }
++      },
++      "sortDefinition": {
++        "sort": [
++          {
++            "field": {
++              "Measure": {
++                "Expression": {
++                  "SourceRef": {
++                    "Entity": "Sales"
++                  }
++                },
++                "Property": "Total Amount"
++              }
++            },
++            "direction": "Descending"
++          }
++        ],
++        "isDefaultSort": true
+       }
+     },
+     "visualContainerObjects": {
+
+######## 05 new page Country tip, allowed as tooltip, Tooltip canvas
+
+diff --git a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+new file mode 100644
+index 0000000..575b120
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+@@ -0,0 +1,9 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
++  "name": "fbc25ee69e77edb69d5d",
++  "displayName": "Country tip",
++  "displayOption": "ActualSize",
++  "height": 300,
++  "width": 400,
++  "type": "Tooltip"
++}
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index a18ad15..7650041 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -2,7 +2,8 @@
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+   "pageOrder": [
+     "6a692d13619c1d4c0146",
+-    "fc4a909ec11eaef96dc8"
++    "fc4a909ec11eaef96dc8",
++    "fbc25ee69e77edb69d5d"
+   ],
+-  "activePageName": "fc4a909ec11eaef96dc8"
++  "activePageName": "fbc25ee69e77edb69d5d"
+ }
+\ No newline at end of file
+
+######## 06 Country tip: a card
+
+diff --git a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/visuals/797bce0228a63142ddae/visual.json b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/visuals/797bce0228a63142ddae/visual.json
+new file mode 100644
+index 0000000..894bc81
+--- /dev/null
++++ b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/visuals/797bce0228a63142ddae/visual.json
+@@ -0,0 +1,38 @@
++{
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
++  "name": "797bce0228a63142ddae",
++  "position": {
++    "x": 10,
++    "y": 0,
++    "z": 0,
++    "height": 280,
++    "width": 280,
++    "tabOrder": 0
++  },
++  "visual": {
++    "visualType": "cardVisual",
++    "query": {
++      "queryState": {
++        "Data": {
++          "projections": [
++            {
++              "field": {
++                "Measure": {
++                  "Expression": {
++                    "SourceRef": {
++                      "Entity": "Sales"
++                    }
++                  },
++                  "Property": "Total Amount"
++                }
++              },
++              "queryRef": "Sales.Total Amount",
++              "nativeQueryRef": "Total Amount"
++            }
++          ]
++        }
++      }
++    },
++    "drillFilterOtherVisuals": true
++  }
++}
+\ No newline at end of file
+
+######## 07 Country tip: Country in its tooltip fields
+
+diff --git a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+index 575b120..d2430ba 100644
+--- a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
++++ b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+@@ -5,5 +5,46 @@
+   "displayOption": "ActualSize",
+   "height": 300,
+   "width": 400,
++  "filterConfig": {
++    "filters": [
++      {
++        "name": "25d34a19bafed3fca681",
++        "field": {
++          "Column": {
++            "Expression": {
++              "SourceRef": {
++                "Entity": "Sales"
++              }
++            },
++            "Property": "Country"
++          }
++        },
++        "type": "Categorical",
++        "howCreated": "Drillthrough"
++      }
++    ]
++  },
++  "pageBinding": {
++    "name": "cf43cc6481e5049f373b",
++    "type": "Tooltip",
++    "parameters": [
++      {
++        "name": "c1dd4407328554a0198e",
++        "boundFilter": "25d34a19bafed3fca681",
++        "asAggregation": false,
++        "qnaSingleSelectRequired": false,
++        "fieldExpr": {
++          "Column": {
++            "Expression": {
++              "SourceRef": {
++                "Entity": "Sales"
++              }
++            },
++            "Property": "Country"
++          }
++        }
++      }
++    ]
++  },
+   "type": "Tooltip"
+ }
+\ No newline at end of file
+
+######## 08 hide Country tip
+
+diff --git a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+index d2430ba..5e5158a 100644
+--- a/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
++++ b/Fixture.Report/definition/pages/fbc25ee69e77edb69d5d/page.json
+@@ -46,5 +46,6 @@
+       }
+     ]
+   },
++  "visibility": "HiddenInViewMode",
+   "type": "Tooltip"
+ }
+\ No newline at end of file
+
+######## 09 column: tooltip page Country tip
+
+diff --git a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+index d2c5804..d73bcea 100644
+--- a/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
++++ b/Fixture.Report/definition/pages/fc4a909ec11eaef96dc8/visuals/be0c70e785ff8844e48d/visual.json
+@@ -108,6 +108,19 @@
+             }
+           }
+         }
++      ],
++      "visualTooltip": [
++        {
++          "properties": {
++            "section": {
++              "expr": {
++                "Literal": {
++                  "Value": "'fbc25ee69e77edb69d5d'"
++                }
++              }
++            }
++          }
++        }
+       ]
+     }
+   },
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index 7650041..be6b81a 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -5,5 +5,5 @@
+     "fc4a909ec11eaef96dc8",
+     "fbc25ee69e77edb69d5d"
+   ],
+-  "activePageName": "fbc25ee69e77edb69d5d"
++  "activePageName": "fc4a909ec11eaef96dc8"
+ }
+\ No newline at end of file
+
+######## 10 line: tooltip page Auto (no changes)
+
+
