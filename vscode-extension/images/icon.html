@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- The extension icon: logo-source.png (white folded-paper B on black) on blueprint blue.
+     mix-blend-mode: screen turns the black to the blue and keeps the white paper and its fold
+     shadow. Render the 256x256 icon.png with headless Edge or Chrome from this folder:
+       msedge --headless --hide-scrollbars --default-background-color=00000000
+              --window-size=256,256 --screenshot=icon.png icon.html
+     The crop centres the B (source bbox x 410-860, y 362-852) in a 760px square. -->
+<html><body style="margin:0;background:transparent">
+<div style="position:absolute;left:8px;top:8px;width:240px;height:240px;border-radius:44px;overflow:hidden;
+            background:linear-gradient(135deg,#2563A8,#123A6E)">
+  <img src="logo-source.png" style="position:absolute;width:396px;height:396px;left:-80.5px;top:-71.7px;mix-blend-mode:screen">
+</div></body></html>

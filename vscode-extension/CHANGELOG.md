@@ -2,10 +2,10 @@
 
 ## 0.1.10 (unreleased)
 
-- An icon, and a Marketplace listing that says more accurately what the extension does: the
-  description, categories (AI, Chat, Visualization), keywords, and links to the documentation
-  and issue tracker. The README now lists images among the files you provide. Blueprint itself is
-  unchanged (0.16.0).
+- An icon: a sheet of paper folded into a B, white on blueprint blue. The Marketplace listing
+  says more accurately what the extension does: the description, categories (AI, Chat,
+  Visualization), keywords, and links to the documentation and issue tracker. The README now
+  lists images among the files you provide. Blueprint itself is unchanged (0.16.0).
 
 ## 0.1.9 (2026-12-16)
 
