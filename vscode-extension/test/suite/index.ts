@@ -99,7 +99,7 @@ export async function run(): Promise<void> {
   assert.deepStrictEqual(tools, TOOLS);
   const describe = replies.get(3)?.result?.structuredContent;
   assert.strictEqual(describe?.exit_code, 0);
-  assert.strictEqual(Object.keys(JSON.parse(describe.stdout).types).length, 18, "every visual type");
+  assert.strictEqual(Object.keys(JSON.parse(describe.stdout).types).length, 21, "every visual type");
   for (const [id, reply] of replies) {
     assert.ok(!("error" in reply), `request ${id} failed: ${JSON.stringify(reply.error)}`);
   }
