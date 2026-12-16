@@ -18,7 +18,8 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   `tooltip_page: <name>` shows that page on hover. Fields changed in Desktop are refused unless
   `--overwrite-edits`; a page never changes kind. `check` holds tooltip pages to
   `canvas.tooltip`, `describe` marks them and the chart that points at each, and
-  `new spec --from-page` carries all three keys over.
+  `new spec --from-page` carries all three keys over. Acceptance probe 62: Desktop drew it,
+  showed the page on hover and saved every file Blueprint wrote byte for byte.
 
 ## v0.16.0 (2026-12-16)
 

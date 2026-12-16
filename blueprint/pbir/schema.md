@@ -1741,8 +1741,32 @@ page and no `visualTooltip`.
   country; the line showed the default tooltip.
 
 **Open:** whether `visualTooltip` needs a `type` once the default tooltip is chosen, tooltip
-formatting, `visualHeaderTooltip`, drillthrough pages, and
-everything Blueprint writes (the acceptance half).
+formatting, `visualHeaderTooltip` and drillthrough pages. The acceptance half is probe 62.
+
+### Tooltips written by Blueprint, probe 62
+
+**Verified 2026-12-16, probe 62** (`scripts/probe_accept_tooltips.py`; evidence
+`docs/probes/62-accept-tooltips.diff`, fixture 02, an **acceptance probe**: `bp apply` wrote
+everything). It built a hidden 400x300 tooltip page **Country tip** (`tooltip: {fields:
+[Sales[Country]]}`, a header and a card) and a page **Tips** with four charts on `Sales[Country]`,
+each with a Tooltips well: a column (a measure) and a bar (a summed column) and a pie (a measure)
+with `tooltip_page: Country tip`, and a line (Min of the text column `Sales[Region]`) with none.
+
+- Desktop opened it with no complaint, and the refresh-and-save (P2, P3) left **every page and
+  visual file byte for byte**, the tooltip page's `pageBinding` and `Drillthrough` filter
+  included. Only `pages.json` (`activePageName`) and `report.json` (`$schema` 3.5.0 and a new
+  `linguisticSchemaSyncVersion`, Desktop's own) changed.
+- **Hovering** (the user): the column, bar and pie charts showed the Country tip card (P4 held
+  for them). The **line showed the Country tip card too** (P4 **failed** there): a chart with
+  no `visualTooltip` (Auto) uses a tooltip page whose own fields match what it is hovering
+  (here `Sales[Country]`, its category). So `tooltip_page:` is needed only to choose a page,
+  not for a matching page to appear. Probe 61's line, also with no `visualTooltip`, showed the
+  default tooltip; why the two differ is **open** (the files didn't differ in `visualTooltip`).
+- A re-apply of both specs after the save wrote only the manifest, recording `report.json`'s new
+  schema version (P5); `bp check` found no `format` problem in any file Blueprint wrote.
+
+**Open:** what makes Auto skip a matching tooltip page (probe 61's line), unhiding a page, a
+tooltip page field that is a hierarchy or a measure, and tooltip formatting.
 
 ## Schema versions
 

@@ -37,7 +37,7 @@ from blueprint import guidelines, manifest
 from blueprint.cli import main
 from blueprint.commands import check as check_cmd
 from blueprint.model import Rect
-from blueprint.pbir import formatting, jsonfmt, render, semantic
+from blueprint.pbir import formatting, jsonfmt, render, semantic, tooltips
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 from blueprint.validate import check_report, effective_theme, theme_font
@@ -55,10 +55,10 @@ def _rules(path=GUIDE):
     """``path`` loaded (every type a probe used is in the core)."""
     return guidelines.load(path)
 REPLAYED = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30,
-            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62]
 # Probes whose report Blueprint built and Desktop then opened and saved.
 ACCEPTANCE = [5, 6, 9, 14, 17, 19, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 38,
-              39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+              39, 40, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62]
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="needs git to apply the evidence")
 
@@ -1269,3 +1269,29 @@ def test_61_tooltips_desktop_made(replays, tmp_path, capsys):
     assert main(["apply", str(proj / "specs" / "tips.yaml"), "--report", str(proj),
                  "--guidelines", str(GUIDE)]) == 2
     assert capsys.readouterr().err.count("changed in Desktop") == 3
+
+
+def test_62_tooltips_accepted(replays, tmp_path, capsys):
+    """Probe 62, all by `bp apply`: a hidden 400x300 tooltip page with its own field, four charts
+    with Tooltips wells, three pointing at the page. Desktop drew it, showed the card on hover and
+    saved every page and visual file byte for byte; a re-apply after the save writes nothing."""
+    steps = {s.name: s for s in replays[62]}
+    built, saved = steps["blueprint: apply specs/ (Tips, Country tip)"], steps["01 refresh and save"]
+    pages = lambda step: {p.relative_to(step.report): p.read_bytes()
+                          for p in step.report.glob("definition/pages/*/**/*.json")}
+    before, after = pages(built), pages(saved)
+    assert set(before) == set(after)
+    assert [p for p in before if before[p] != after[p]] == []  # only pages.json and report.json changed
+    page = _p61_page(saved, "Country tip")
+    assert (page["type"], page["visibility"], page["width"], page["height"]) == (
+        "Tooltip", "HiddenInViewMode", 400, 300)
+    assert tooltips.bound_columns(page) == [("Sales", "Country")]
+    linked = {_p61_visual(saved, t)["visual"]["visualType"]: tooltips.linked(_p61_visual(saved, t))
+              for t in ("clusteredColumnChart", "clusteredBarChart", "pieChart", "lineChart")}
+    assert linked == {"clusteredColumnChart": page["name"], "clusteredBarChart": page["name"],
+                      "pieChart": page["name"], "lineChart": None}
+    proj = _copy(saved, tmp_path)
+    capsys.readouterr()
+    assert main(["apply", str(proj / "specs"), "--report", str(proj), "--guidelines", str(GUIDE)]) == 0
+    written = [ln for ln in capsys.readouterr().out.splitlines() if ln[:2] in ("A ", "M ")]
+    assert written == ["M .blueprint.manifest.json"]  # report.json's new $schema, nothing else

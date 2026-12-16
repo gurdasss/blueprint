@@ -482,7 +482,11 @@ Blueprint writes the page's fields as Desktop does, a page filter plus the page 
 names it, and records them in a `blueprint.tooltip` annotation: fields changed in Desktop are
 refused unless `--overwrite-edits`. A page never changes kind (a report page doesn't become a
 tooltip page, or back), and a spec that drops `hidden:` or `tooltip_page:` leaves the page or
-chart as it is. `check` holds tooltip pages to `canvas.tooltip` once the guidelines check page
+chart as it is. A chart with no `tooltip_page:` is on Desktop's Auto, and Auto may show a
+tooltip page whose own fields match what the chart is hovering (probe 62: a line on
+`Sales[Country]` showed Country tip), so `tooltip_page:` chooses a page rather than switching
+one on. Probes 61 and 62 are the evidence: Desktop saves what Blueprint writes byte for byte.
+`check` holds tooltip pages to `canvas.tooltip` once the guidelines check page
 sizes at all (`canvas` set).
 
 `column`, `bar` and `line` also take a **Legend column** (`legend: "Sales[Region]"`, one column,
