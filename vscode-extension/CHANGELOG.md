@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.1.10 (unreleased)
+## 0.1.10 (2026-12-16)
 
+- Bundles Blueprint 0.17.0. Column, bar, line and pie charts take a `tooltips` slot (extra fields
+  shown on hover), a spec can build a tooltip page (`tooltip:`, sized by the guidelines'
+  `canvas.tooltip`, optionally `hidden:`), and a chart can show one on hover (`tooltip_page:`).
 - An icon: a sheet of paper folded into a B, white on blueprint blue. The Marketplace listing
   says more accurately what the extension does: the description, categories (AI, Chat,
   Visualization), keywords, and links to the documentation and issue tracker. The README now
-  lists images among the files you provide. Blueprint itself is unchanged (0.16.0).
+  lists images among the files you provide.
 
 ## 0.1.9 (2026-12-16)
 
