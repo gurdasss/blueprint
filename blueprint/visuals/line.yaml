@@ -14,6 +14,7 @@ slots:
   category: { role: Category, accepts: [column, hierarchy], required: true, ordered: true, active: true }
   value:    { role: Y, accepts: measure, required: true, ordered: true, list_excludes: [legend] }
   legend:   { role: Series, accepts: column }
+  tooltips: { role: Tooltips, accepts: measure, ordered: true }   # probe 61: fields shown on hover
 options:
   # Probe 23 verified these shapes on the column and stacked charts; probe 31 wrote the same ones
   # here and Desktop drew them and kept them through a save. Left out: Desktop's default.

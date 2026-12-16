@@ -365,7 +365,8 @@ them). Leaving one out keeps Desktop's default:
 A slot entry can say more than a field name. The long form is `{field, aggregate, format}`;
 `"X"` is shorthand for `{field: X}`. `aggregate` summarises a **column** in the visual
 (`sum`, `average`, `min`, `max`, `count`, `distinctcount`) and is allowed only in a slot that
-takes a measure. `format` is a Power BI format string, written as given (probes 29 and 30):
+takes a measure. `min` of a text column is what Desktop calls **First** (`First Region`, probe
+61). `format` is a Power BI format string, written as given (probes 29 and 30):
 
 ```yaml
 page: Sales Detail
@@ -383,6 +384,17 @@ visuals:
     title: Orders
     slots:
       columns: ["Sales[Country]", { field: "Sales[Amount]", aggregate: sum, format: "$#,0" }]
+```
+
+The column, bar, line and pie charts take a `tooltips` slot: the extra fields shown when the
+user hovers, a list of measures or summarised columns (probe 61):
+
+```yaml
+  - type: column
+    slots:
+      category: "Sales[Country]"
+      value: "[Total Amount]"
+      tooltips: ["[Order Count]", { field: "Sales[Region]", aggregate: min }]   # "First Region"
 ```
 
 A visual's `sort: {by, direction}` writes the visual's own sort (probe 31). `by` must be a field

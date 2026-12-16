@@ -98,9 +98,10 @@ def _resolve(placements: list[layouts.Placement], report: Report, visual_dirs: t
                             problems.append(f"{at}: gradient: {ref.gradient} needs {need} in the "
                                             "guidelines, which supply the colours")
                             continue
+                    text = model.properties.get((table, ref.name), {}).get("dataType") == "string"
                     roles.setdefault(slot.role, []).append(render.Binding(
-                        "aggregation", table, ref.name,
-                        function=spec.AGGREGATIONS[ref.aggregate], format=ref.format, gradient=stops))
+                        "aggregation", table, ref.name, function=spec.AGGREGATIONS[ref.aggregate],
+                        format=ref.format, gradient=stops, text=text))
                 else:
                     roles.setdefault(slot.role, []).append(
                         render.Binding(ref.kind, table, ref.name, format=ref.format))

@@ -10,6 +10,7 @@ slots:
   category: { role: Category, accepts: [column, hierarchy], required: true, ordered: true, active: true }
   value:    { role: Y, accepts: measure, required: true, ordered: true, list_excludes: [legend] }   # a list: one series each (probe 20)
   legend:   { role: Series, accepts: column }   # probe 32: one Legend column, as on the line chart
+  tooltips: { role: Tooltips, accepts: measure, ordered: true }   # probe 61: fields shown on hover
 options:
   # Probe 23: objects.labels[0].properties.show = true showed data labels on column, stacked
   # column, 100% stacked column and stacked bar charts. Left out: Desktop's default (off).

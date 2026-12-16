@@ -10,6 +10,7 @@ slots:
   category: { role: Category, accepts: [column, hierarchy], required: true, ordered: true, active: true }
   value:    { role: Y, accepts: measure, required: true }
   details:  { role: Series, accepts: column }
+  tooltips: { role: Tooltips, accepts: measure, ordered: true }   # probe 61: fields shown on hover
 options:
   # Probe 37: `objects.labels[0].properties.show` is the detail-label switch on both types, the same
   # object the cartesian charts use. Unlike every other chart type, their default is labels **on**

@@ -268,7 +268,7 @@ options: {}                                              # this type has none
 """)
     c = contracts(extra)["trend"]
     assert c.region == "kpi-row"
-    assert list(c.slots) == ["category", "value", "legend"]          # parent's first, then new
+    assert list(c.slots) == ["category", "value", "legend", "tooltips"]  # parent's first, then new
     assert c.slots["category"] == contracts()["column"].slots["category"]  # untouched
     assert c.slots["value"].ordered is False                          # overridden
     # a section the child writes as empty is empty: a client's file is followed to the letter,
@@ -281,7 +281,7 @@ def test_inherits_chains(tmp_path: Path):
                  mid="type: mid\nvisual_type: midChart\ninherits: column\nregion: kpi-row\n",
                  leaf="type: leaf\nvisual_type: leafChart\ninherits: mid\n")
     c = contracts(extra)["leaf"]
-    assert (c.region, list(c.slots)) == ("kpi-row", ["category", "value", "legend"])
+    assert (c.region, list(c.slots)) == ("kpi-row", ["category", "value", "legend", "tooltips"])
 
 
 def test_type_and_visual_type_are_never_inherited(tmp_path: Path):

@@ -55,6 +55,9 @@ AGGREGATIONS: dict[str, tuple[int, str, str]] = {
     "Max": (4, "Max", "Max of"),
     "Count": (5, "CountNonNull", "Count of"),
 }
+# On a text column Desktop names some functions differently: the Min of `Region` it picked for a
+# text column in a Tooltips well is `First Region` (probe 61, same code and queryRef).
+TEXT_VERBS = {"Min": "First"}
 
 
 @dataclass(frozen=True)
@@ -68,6 +71,7 @@ class Binding:
     # Colour-scale stops, lowest first (2: min, max; 3: min, mid, max), already resolved from the
     # guidelines' palette. A column's background formatting, not part of its identity (probe 44).
     gradient: tuple[str, ...] | None = None
+    text: bool = False  # aggregation only: the column is text (TMDL dataType string), TEXT_VERBS
 
     def field(self) -> dict:
         source = {"SourceRef": {"Entity": self.table}}
@@ -88,6 +92,8 @@ class Binding:
                     "nativeQueryRef": f"{self.name} {self.level}"}
         elif self.kind == "aggregation":
             _, func, verb = AGGREGATIONS[self.function]
+            if self.text:
+                verb = TEXT_VERBS.get(self.function, verb)
             refs = {"queryRef": f"{func}({self.table}.{self.name})",
                     "nativeQueryRef": f"{verb} {self.name}"}
         else:
