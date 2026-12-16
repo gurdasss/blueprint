@@ -1737,8 +1737,11 @@ page and no `visualTooltip`.
   no `format` problem in any new file (P10). A re-apply of the Tips spec **refuses** all three
   charts: a Tooltips field added in Desktop is a Desktop edit to the bindings fingerprint.
 
-**Open:** what the hovers showed (step 11); whether `visualTooltip` needs a `type` once the
-default tooltip is chosen, tooltip formatting, `visualHeaderTooltip`, drillthrough pages, and
+- **Hovering** (step 11, the user): the column chart showed the Country tip card for the hovered
+  country; the line showed the default tooltip.
+
+**Open:** whether `visualTooltip` needs a `type` once the default tooltip is chosen, tooltip
+formatting, `visualHeaderTooltip`, drillthrough pages, and
 everything Blueprint writes (the acceptance half).
 
 ## Schema versions
