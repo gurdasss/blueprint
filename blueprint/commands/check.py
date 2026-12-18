@@ -37,6 +37,9 @@ def run_check(args: argparse.Namespace) -> tuple[Report, Guidelines, CheckResult
     stale = _manifest_state(report, rules)
     if stale:
         result.notes.append(stale)
+    pinned = guidelines.defaults_note(rules)
+    if pinned:
+        result.notes.append(pinned)
     return report, rules, result
 
 

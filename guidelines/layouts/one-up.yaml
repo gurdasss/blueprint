@@ -1,5 +1,4 @@
 # A header over one full-width main region: a page with a single chart or a large table.
-name: one-up
 rows:
-  - { role: header, height: 64 }
-  - { role: main,   height: fill, visual: table }
+  - { role: header }
+  - { role: main, visual: table }

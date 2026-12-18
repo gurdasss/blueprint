@@ -171,8 +171,9 @@ def test_no_stale_file_lingers_in_the_build_directory():
 def test_every_rule_id_has_a_severity_and_the_ids_are_the_ci_contract():
     """Rule ids and exit codes are a CI contract (CLAUDE.md), so a rule may not appear without a
     severity, and a severity may not name a rule that doesn't exist."""
-    assert set(guidelines.DEFAULT_SEVERITY) == set(guidelines.RULES)
-    assert set(guidelines.DEFAULT_SEVERITY.values()) <= set(guidelines.SEVERITIES)
+    severity = guidelines.builtin().check.severity  # defaults.yaml's extensions.severity
+    assert set(severity) == set(guidelines.RULES)
+    assert set(severity.values()) <= set(guidelines.SEVERITIES)
 
 
 def _readme_commands() -> dict[str, set[str]]:
@@ -247,7 +248,7 @@ def test_which_well_carries_active_is_declared_by_each_contract():
 
 def test_the_client_template_shows_every_core_guideline_key():
     """`template/guidelines.template.yaml` is the annotated file a client starts from, so a core
-    key missing from it is a key nobody finds. (`page.title_region` and `palette.extra` were.)
+    key missing from it is a key nobody finds: it is set there, or shown as a commented default. (`page.title_region` and `palette.extra` were.)
     Typography is the exception: `defaults.yaml` only comments the roles, because nothing is
     checked until a client names a font."""
     def flat(obj, prefix=""):
@@ -256,11 +257,15 @@ def test_the_client_template_shows_every_core_guideline_key():
                 yield from flat(value, f"{prefix}{key}.")
             else:
                 yield f"{prefix}{key}"
-    template = set(flat(yaml.safe_load((ROOT / "template" / "guidelines.template.yaml").read_text(
-        encoding="utf-8"))))
-    defaults = set(flat(yaml.safe_load((ROOT / "blueprint" / "defaults.yaml").read_text(
-        encoding="utf-8"))))
-    assert defaults - template == set(), f"core keys missing from the client template: {sorted(defaults - template)}"
+    text = (ROOT / "template" / "guidelines.template.yaml").read_text(encoding="utf-8")
+    template = set(flat(yaml.safe_load(text)))
+    comments = "\n".join(line.partition("#")[2] for line in text.splitlines() if "#" in line)
+    defaults = {k for k in flat(yaml.safe_load((ROOT / "blueprint" / "defaults.yaml").read_text(
+        encoding="utf-8"))) if not k.startswith(f"{guidelines.PASS_THROUGH}.")}
+    # Defaults first: a key the client rarely changes is shown as a commented-out default
+    # rather than set, so it is named either way.
+    shown = {k for k in defaults if k in template or f"{k.rpartition('.')[2]}:" in comments}
+    assert defaults - shown == set(), f"core keys missing from the client template: {sorted(defaults - shown)}"
 
 
 def test_every_command_that_loads_guidelines_takes_the_same_layer_4_flag():

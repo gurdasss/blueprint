@@ -216,11 +216,11 @@ family of related jobs instead of each job having a command of its own.
 
 | Command | What it does |
 |---|---|
-| `bp describe` | **Read.** Everything a spec can use: spec syntax, visual types and slots, layouts (their roles and suggested types), guideline limits, and with `--report` the model's fields in spec syntax (each field's type, sort-by column, summarization and format string, and the relationships) and every page with its visuals (type, region, title, fields, position). With no `--section` it prints only an index (each section, what it holds and its size); `--section NAME` (repeatable, or `all`) prints those parts, and `--table`, `--type` and `--page` narrow the model, types and pages to the ones named. Read-only. |
+| `bp describe` | **Read.** Everything a spec can use: spec syntax, visual types and slots, layouts (their roles and suggested types), guideline limits, and with `--report` the model's fields in spec syntax (each field's type, sort-by column, summarization and format string, and the relationships) and every page with its visuals (type, region, title, fields, position). With no `--section` it prints only an index (each section, what it holds and its size); `--section NAME` (repeatable, or `all`) prints those parts, and `--table`, `--type` and `--page` narrow the model, types and pages to the ones named. `--section resolved` lists every guidelines value in force and the file that set it; `--spec FILE` adds a spec as `apply` would resolve it (each visual's region and position, and what came from a default). Read-only. |
 | `bp new project <dir>` | **Scaffold** a starter set to edit: guidelines with every core key, seven layouts and a page spec. |
 | `bp new spec <file.yaml> [--layout NAME]` | A page spec skeleton from a layout: one visual per region, in placement order, with the layout's suggested types and every field left empty to fill in. Prints the skeleton. `bp apply` refuses it until every empty value is filled. |
 | `bp new spec <file.yaml> --from-page PAGE --report R` | A page spec **drafted from a page already in the report**: each visual's type, title, fields (aggregates, format strings, whole hierarchies), options, sort and filters, page filters too, carried over exactly where a spec can say them. Nothing is inferred: `layout:` is left empty for you to choose, each visual's original position is a comment beside it, and whatever can't be carried (a text box, a type no contract describes, a field the model lacks, a decimal filter value) is listed in comments. Applied, it builds a **new page beside the original**, which Blueprint never takes over: compare them, then delete the old one in Desktop. |
-| `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role:height[xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`; `header:64x48+fill` for column widths) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
+| `bp new layout <name> --row ...` | A rows layout from its rows alone (`--row role[:height][xcolumns][:visual,...]`, e.g. `main:fillx2:line,column`; `header:64x48+fill` for column widths; leave the height out, `kpi-row:x4`, to follow the guidelines' `layouts.row_heights`) into the guidelines' layouts folder, under its own name. Refused, and nothing written, if the rows don't fit the canvas and spacing or the name is taken. Prints the file and its regions in pixels. |
 | `bp apply <spec>... --report R` | **Write** pages from page specs (files or folders of them). All are checked before anything is written. Rebuilds the manifest. |
 | `bp apply --theme --report R` | Write a custom theme from the guidelines (palette, text colour, sentiment colours, title/callout/card label fonts) and make the report use it. |
 | `bp apply --snap PAGE --report R` | Snap the visuals on the named page(s) to the grid (each edge to the nearest line), hand-placed ones included. Idempotent. There is no all-pages form: name each page. |
@@ -323,8 +323,7 @@ page: Sales Overview
 layout: standard-4-up
 
 visuals:
-  - type: header
-    title: Sales Overview
+  - type: header               # its text is the page name (or a `title:` of its own)
 
   - type: kpi                  # fills the KPI row (a kpi's default region)
     title: Sales vs target
@@ -352,6 +351,14 @@ visuals:
   - type: table
     blueprint: ignore          # hand-placed on purpose; leave it alone
 ```
+
+**What a spec must say, and what it may leave out.** Required: `page`, a `visuals` list, each
+visual's `type` and the slots its type marks required (and `region:` on an image, button or
+shape). Everything else has a default: the spec's `id` is the file name, `layout` the guidelines'
+`layouts.default`, a visual's `id` is `<type>-<n>`, its region its type's, a header's text the
+page name, and options, sorts and filters left out stay as Desktop has them. `bp describe --spec
+FILE` shows a spec as `apply` would resolve it, nothing written: where each visual lands, and
+which of its values came from a default.
 
 A visual may also set **options**, formatting choices its type declares (`bp describe` lists
 them). Leaving one out keeps Desktop's default:
@@ -652,16 +659,20 @@ edit.
 
 ```yaml
 # guidelines/layouts/standard-4-up.yaml
-name: standard-4-up
 rows:
-  - { role: header,  height: 64 }
-  - { role: kpi-row, height: 160 }
-  - { role: main,    height: fill, columns: 2 }
+  - { role: header }
+  - { role: kpi-row }
+  - { role: main, columns: 2 }
 ```
 
-`height` is pixels or `fill`. A pixel height is what the content needs and never scales with the
-canvas: 64 holds a 20pt title, and at 120px Desktop clips a KPI visual's goal line, so every
-shipped KPI row is 160. `fill` rows share what the other rows leave. `bp apply` works out the
+A layout's name is its file name (`name:` may be written, and must then match). `height` is
+pixels or `fill`, and it is optional: a row that leaves it out takes the guidelines'
+`layouts.row_heights` for its role, Blueprint's defaults being `header: 64` (a 20pt title, a
+Blueprint choice) and `kpi-row: 160` (at 120px Desktop clips a KPI visual's goal line and a
+titled card's label, measured), and any role not listed there fills. The file above is the same
+layout as `{role: header, height: 64}`, `{role: kpi-row, height: 160}` and
+`{role: main, height: fill, columns: 2}`. A pixel height is what the content needs and never
+scales with the canvas. `fill` rows share what the other rows leave. `bp apply` works out the
 pixels by fixed rules, and `bp describe` shows the result for the guidelines in force:
 
 - Content starts at the margin and ends at the last grid line that leaves at least the margin.
@@ -697,7 +708,7 @@ agent) fills in fields instead of composing a spec from the syntax reference:
 
 ```bash
 bp new layout trend-detail --guidelines guidelines.yaml \
-   --row header:64 --row kpi-row:160x4:kpi,kpi,card,card --row main:fillx2:line,column
+   --row header --row kpi-row:x4:kpi,kpi,card,card --row main:x2:line,column
 bp new spec pages/sales-trend.yaml --layout trend-detail --guidelines guidelines.yaml
 ```
 
@@ -798,6 +809,16 @@ Resolution order, later overriding earlier:
 4. command-line flags         --set spacing.grid=8
 ```
 
+A mapping merges key by key and a list is replaced whole. **Defaults first:** every default
+lives in `blueprint/defaults.yaml`, each marked as Desktop's behaviour (with its probe) or a
+Blueprint choice, so a guidelines file states only the choices that are the client's: the canvas,
+the margin and gutter, the palette, the fonts, where the layouts are. `bp describe --section
+resolved` lists every value in force with the file that set it, and Blueprint's defaults apart.
+A guidelines file pins `defaults_version` (the starter writes `defaults_version: 1`): when a
+release changes a default, the version goes up, the CHANGELOG names what changed, and `bp check`
+notes a file pinned to an older version instead of the output changing without a word. A pin
+newer than the installed Blueprint ships is refused.
+
 ```yaml
 # guidelines/example.yaml
 version: 1
@@ -836,11 +857,12 @@ layouts:
 
 ### Core keys and extensions
 
-The core file is small on purpose: `version`, `name`, `canvas` (width and height, and
-`tooltip: {width, height}` for tooltip pages), `spacing`
+The core file is small on purpose: `version`, `defaults_version`, `name`, `canvas` (width and
+height, and `tooltip: {width, height}` for tooltip pages), `spacing`
 (`grid`, `margin`, `gutter`), `page`, `palette`, `typography` (`page_title`, `visual_title`,
-`body`), `layouts` and `images` (`search_path`, the folders of icons and logos a spec names).
-Rule severities are fixed in code. `palette` also takes optional sentiment
+`body`), `layouts` (`search_path`, `default`, `row_heights`) and `images` (`search_path`, the
+folders of icons and logos a spec names). Rule severities are defaults in `defaults.yaml`
+(`extensions.severity`), overridden one rule at a time. `palette` also takes optional sentiment
 colours, `good`, `neutral` and `bad` (hex): `bp apply --theme` writes them as the theme's own keys, a KPI
 draws `good` at or above its goal and `bad` below it (probes 42, 43; no probe has yet seen what
 draws `neutral`), and `bp check` compares them with the theme. Divergent colours `minimum`,

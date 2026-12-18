@@ -23,6 +23,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from blueprint import guidelines, images, layouts, manifest, spec
 from blueprint.guidelines import Guidelines
 from blueprint.model import Report, Visual
@@ -35,7 +37,21 @@ SPEC_SYNTAX = {
              "writes a skeleton with one visual per region of the layout (its suggested types, "
              "every field empty) and prints it. Fill the empty values from the model section, "
              "change a type if the data calls for another, then `bp apply`. For a layout none of "
-             "these fit: `bp new layout <name> --row header:64 --row main:fillx2:line,column`",
+             "these fit: `bp new layout <name> --row header --row main:x2:line,column`",
+    # Defaults first: what a spec must say, then what it may leave out and what that means.
+    "required": {
+        "page": "the page's display name",
+        "visuals": "a non-empty list; each visual needs `type`, plus the slots its type marks "
+                   "required (see types). An image, button or shape also needs `region:`",
+    },
+    "defaults": {
+        "id": "the file name",
+        "layout": "the guidelines' layouts.default",
+        "visual id": "<type>-<n>",
+        "visual region": "its type's region (see types)",
+        "header title": "the page name",
+        "options, sort, filters, hidden": "left as they are (Desktop's defaults on a new page)",
+    },
     "page_keys": {
         "page": "required; the page's display name",
         "layout": "optional; a layout name (default: the guidelines' layouts.default)",
@@ -53,7 +69,7 @@ SPEC_SYNTAX = {
     "visual_keys": {
         "type": "required; one of the visual types",
         "id": "optional; stable identity within the page (default: <type>-<n>)",
-        "title": "optional text; required for header (it is the header's text)",
+        "title": "optional text; a header's text (default: the page name)",
         "region": "optional; a region role in the layout, overriding the type's default role",
         "slots": "mapping of slot name -> field reference, or a list where the slot allows one. "
                  "A slot entry may also be a mapping {field, aggregate, format} (see slot_keys)",
@@ -124,7 +140,6 @@ SPEC_SYNTAX = {
         "layout: standard-4-up\n"
         "visuals:\n"
         "  - type: header\n"
-        "    title: Sales Overview\n"
         "  - type: card\n"
         "    title: Total\n"
         "    region: kpi-row\n"
@@ -147,7 +162,7 @@ MODEL_BOUNDARY = ("a spec can bind only the fields listed here. Blueprint never 
                   "can show")
 
 
-SECTIONS = ("spec", "guidelines", "types", "layouts", "model", "pages")
+SECTIONS = ("spec", "guidelines", "resolved", "types", "layouts", "model", "pages")
 REPORT_SECTIONS = ("model", "pages")  # only with --report
 CHOICES = (*SECTIONS, "all")
 # What each section holds, for the index a bare `describe` prints.
@@ -155,6 +170,9 @@ ABOUT = {
     "spec": "how to write a page spec: page and visual keys, field syntax, slot and filter keys, "
             "an example",
     "guidelines": "the canvas, spacing and page rules a page must respect, and the default layout",
+    "resolved": "every guidelines value in force and the file that set it, apart from Blueprint's "
+                "defaults; with --spec FILE, where each of its visuals lands and what it left to "
+                "a default",
     "types": "each visual type's slots and options (narrow with --type NAME)",
     "layouts": "each layout's region roles and the visual types it suggests",
     "model": "the report's tables, columns, measures, hierarchies and relationships: what a spec "
@@ -174,6 +192,9 @@ def run(args: argparse.Namespace) -> int:
     asked = list(getattr(args, "section", None) or [])
     narrow = {flag: list(getattr(args, flag, None) or []) for flag in NARROWS}
     implied = [NARROWS[flag] for flag, names in narrow.items() if names]
+    spec_paths = tuple(getattr(args, "spec", None) or ())
+    if spec_paths:
+        implied.append("resolved")
     needs_report = [f"--{flag}" for flag in ("table", "page") if narrow[flag]]
     needs_report += [f"--section {s}" for s in asked if s in REPORT_SECTIONS]
     if needs_report and not args.report:
@@ -185,7 +206,7 @@ def run(args: argparse.Namespace) -> int:
     else:
         wanted = SECTIONS if "all" in asked else tuple(dict.fromkeys([*asked, *implied]))
         data = describe(rules, report, wanted, tables=tuple(narrow["table"]),
-                        types=tuple(narrow["type"]), pages=tuple(narrow["page"]))
+                        types=tuple(narrow["type"]), pages=tuple(narrow["page"]), specs=spec_paths)
     # Compact: --json is read by programs and agents, and indentation was half of its size.
     print(json.dumps(data, ensure_ascii=False, separators=(",", ":")) if args.json
           else to_text(data))
@@ -213,13 +234,15 @@ def index(rules: Guidelines, report: Report | None, as_json: bool) -> dict[str, 
 
 def describe(rules: Guidelines, report: Report | None,
              sections: tuple[str, ...] = SECTIONS, *, tables: tuple[str, ...] = (),
-             types: tuple[str, ...] = (), pages: tuple[str, ...] = ()) -> dict[str, Any]:
+             types: tuple[str, ...] = (), pages: tuple[str, ...] = (),
+             specs: tuple[Path, ...] = ()) -> dict[str, Any]:
     """The named sections, in SECTIONS order. Only those are built: the model reads the TMDL and
     the pages walk every visual, which an agent asking for `types` alone shouldn't pay for.
     ``tables``, ``types`` and ``pages`` keep only the named ones in their section."""
     build = {
         "spec": lambda: SPEC_SYNTAX,
         "guidelines": lambda: _guidelines(rules),
+        "resolved": lambda: _resolved(rules, specs),
         "types": lambda: _types(rules.visuals, types),
         "layouts": lambda: _layouts(rules),
         "model": lambda: _model(report, tables),
@@ -305,6 +328,71 @@ def _guidelines(rules: Guidelines) -> dict[str, Any]:
         # what a spec's `image:` or `icon:` may name
         "images": images.available(rules.images),
     }
+
+
+def _resolved(rules: Guidelines, specs: tuple[Path, ...]) -> dict[str, Any]:
+    """Every guidelines value in force, split by where it came from: ``set`` (a guidelines file,
+    the report's .blueprint.yaml or --set, each value with the layer that set it) and
+    ``defaults`` (Blueprint's own, defaults.yaml). With ``specs``, each spec as `apply` would
+    resolve it, nothing written."""
+    values = guidelines.leaves(rules.raw)
+    set_by = {k: {"value": v, "by": rules.source_of(k)} for k, v in values.items()
+              if rules.source_of(k) != "defaults"}
+    out: dict[str, Any] = {
+        "defaults_version": {"shipped": guidelines.DEFAULTS_VERSION, "pinned": rules.defaults_pin},
+        "set": set_by,
+        "defaults": {k: v for k, v in values.items() if k not in set_by},
+    }
+    if specs:
+        out["specs"] = [_resolved_spec(path, rules) for path in specs]
+    return out
+
+
+def _resolved_spec(path: Path, rules: Guidelines) -> dict[str, Any]:
+    """One spec as `apply` resolves it: the layout and each visual's region, position, id and
+    title, and which of those the spec left to a default. Fields aren't checked against a model
+    here: `apply --dry-run` does that."""
+    try:
+        page_spec = spec.load(path, rules.visuals)
+        raw = yaml.safe_load(path.read_bytes())
+        layout_name = page_spec.layout or rules.layouts.default
+        if not layout_name:
+            raise DescribeError(f"{path}: no layout (set `layout:` or layouts.default in guidelines)")
+        frame = layouts.Frame.of(rules, tooltip=page_spec.tooltip is not None)
+        layout = layouts.load(layout_name, rules.layouts.search_path, frame)
+        placed = {p.visual.index: p.region for p in layouts.place(page_spec, layout, rules.visuals)}
+    except (spec.SpecError, layouts.LayoutError) as exc:
+        raise DescribeError(str(exc)) from exc
+    known = contracts(rules.visuals)
+    visuals = []
+    for v in page_spec.visuals:
+        given = raw["visuals"][v.index]
+        entry: dict[str, Any] = {"id": v.id, "type": v.type}
+        if v.ignore:
+            entry["ignored"] = True
+        elif v.index in placed:
+            region = placed[v.index]
+            entry["region"] = region.key
+            entry["position"] = [region.rect.x, region.rect.y, region.rect.width, region.rect.height]
+        if v.title is not None:
+            entry["title"] = v.title
+        defaults = {"id": "<type>-<n>", "region": f"{v.type}'s region ({known[v.type].region})"}
+        if v.type == "header":
+            defaults["title"] = "the page name"
+        left = {k: why for k, why in defaults.items() if k not in given and not (v.ignore and k == "region")}
+        if left:
+            entry["defaulted"] = left
+        visuals.append(entry)
+    out: dict[str, Any] = {"spec": str(path), "id": page_spec.id, "page": page_spec.page,
+                           "layout": layout_name, "size": [layout.width, layout.height]}
+    defaulted = {k: why for k, why in (("id", "the file name"), ("layout", "layouts.default"))
+                 if k not in raw}
+    if defaulted:
+        out["defaulted"] = defaulted
+    if layout.notes:
+        out["notes"] = list(layout.notes)
+    out["visuals"] = visuals
+    return out
 
 
 def _types(visual_dirs: tuple[Path, ...] = (), names: tuple[str, ...] = ()) -> dict[str, Any]:
@@ -465,6 +553,8 @@ def to_text(data: dict[str, Any]) -> str:
         lines.append(f"  {data['usage']}")
     if "guidelines" in data:
         lines += _text_guidelines(data["guidelines"])
+    if "resolved" in data:
+        lines += _text_resolved(data["resolved"])
     if "spec" in data:
         lines += _text_spec(data["spec"])
     if "types" in data:
@@ -492,9 +582,43 @@ def _text_guidelines(g: dict[str, Any]) -> list[str]:
              ""]
 
 
+def _text_resolved(r: dict[str, Any]) -> list[str]:
+    v = r["defaults_version"]
+    pin = f", pinned {v['pinned']}" if v["pinned"] is not None else ", not pinned"
+    lines = [f"Resolved guidelines (defaults version {v['shipped']}{pin})"]
+    width = max(map(len, r["set"]), default=0)
+    lines += [f"  {k:<{width}}  {_yaml_value(e['value'])}  <- {e['by']}" for k, e in r["set"].items()]
+    if not r["set"]:
+        lines.append("  nothing set: every value is Blueprint's default")
+    lines.append(f"  {len(r['defaults'])} more from Blueprint's defaults (--json lists them): "
+                 + ", ".join(r["defaults"]))
+    for s in r.get("specs", []):
+        left = "".join(f"; {k} from {why}" for k, why in s.get("defaulted", {}).items())
+        lines.append(f"Spec {s['spec']}: page {s['page']!r}, layout {s['layout']} at "
+                     f"{s['size'][0]}x{s['size'][1]}{left}")
+        lines += [f"  note: {n}" for n in s.get("notes", [])]
+        for vis in s["visuals"]:
+            where = ("ignored" if vis.get("ignored") else
+                     f"{vis['region']} at {','.join(f'{n:g}' for n in vis['position'][:2])} "
+                     f"{vis['position'][2]:g}x{vis['position'][3]:g}")
+            title = f" {vis['title']!r}" if "title" in vis else ""
+            left = "".join(f"; {k} from {why}" for k, why in vis.get("defaulted", {}).items())
+            lines.append(f"  {vis['id']} ({vis['type']}){title}: {where}{left}")
+    lines.append("")
+    return lines
+
+
+def _yaml_value(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value
+
+
 def _text_spec(s: dict[str, Any]) -> list[str]:
-    lines = ["Spec syntax (YAML)", f"  start: {s['start']}"]
-    lines += [f"  {k}: {v}" for k, v in s["page_keys"].items()]
+    lines = ["Spec syntax (YAML)", f"  start: {s['start']}", "  required:"]
+    lines += [f"    {k}: {v}" for k, v in s["required"].items()]
+    lines.append("  left out, each of these defaults: "
+                 + "; ".join(f"{k}: {v}" for k, v in s["defaults"].items()))
+    lines.append("  page keys:")
+    lines += [f"    {k}: {v}" for k, v in s["page_keys"].items()]
     lines.append("  each visual:")
     lines += [f"    {k}: {v}" for k, v in s["visual_keys"].items()]
     lines.append("  field references:")

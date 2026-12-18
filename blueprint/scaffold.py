@@ -23,10 +23,10 @@ import yaml
 from blueprint.layouts import FILL, Layout, Row
 from blueprint.slots import Contract
 
-ROW_SYNTAX = "role:height[xN|xW+W...][:visual,...], e.g. kpi-row:160x4:kpi, header:64x48+fill"
+ROW_SYNTAX = "role[:height][xN|xW+W...][:visual,...], e.g. kpi-row:x4:kpi, header:64x48+fill"
 _WIDTH = r"(?:[1-9][0-9]*|fill)"
-_ROW = re.compile(r"^(?P<role>[a-z0-9][a-z0-9-]*):(?P<height>fill|[1-9][0-9]*)"
-                  rf"(?:x(?P<columns>[1-9][0-9]*|{_WIDTH}(?:\+{_WIDTH})+))?(?::(?P<visual>[a-z0-9,-]+))?$")
+_ROW = re.compile(r"^(?P<role>[a-z0-9][a-z0-9-]*)(?::(?P<height>fill|[1-9][0-9]*)?"
+                  rf"(?:x(?P<columns>[1-9][0-9]*|{_WIDTH}(?:\+{_WIDTH})+))?(?::(?P<visual>[a-z0-9,-]+))?)?$")
 
 
 class ScaffoldError(Exception):
@@ -54,6 +54,8 @@ def parse_row(text: str) -> Row:
             raise ScaffoldError(f"--row {text!r}: give one visual type for the row, or {columns} "
                                 "(one per column, comma-separated)")
         visual = tuple(names)
+    if m["height"] is None:  # left out: the layout follows the guidelines' layouts.row_heights
+        return Row(m["role"], None, columns, visual, widths=widths, stated=False)
     height = None if m["height"] == FILL else int(m["height"])
     return Row(m["role"], height, columns, visual, widths=widths)
 

@@ -1,8 +1,12 @@
 # ─────────────────────────────────────────────────────────────────────
 # Blueprint Guidelines — Core Template
 # ─────────────────────────────────────────────────────────────────────
-# This is the minimum a client provides. Every key here is enforced by
-# `bp check`. Keys that are absent fall back to built-in defaults.
+# This is the minimum a client provides: the choices only you can make.
+# Everything else falls back to Blueprint's defaults (blueprint/defaults.yaml),
+# shown below as comments: uncomment a line only to change it.
+#   bp describe --guidelines this-file.yaml --section resolved
+# lists every value in force and which file set it. Every key here is
+# enforced by `bp check`.
 # Anything outside the core is opt-in under `extensions:`, which today
 # reads five sub-keys — per-rule severity, decorative types, a resize
 # limit, extra typography roles and visual contracts of your own. See
@@ -16,6 +20,10 @@
 
 version: 1
 name: "<Client> Reporting Standard"
+# The version of Blueprint's defaults this file was written against. When
+# a later Blueprint changes a default, `bp check` says so (and the
+# CHANGELOG says what changed) instead of the output changing silently.
+defaults_version: 1
 
 
 # ── Canvas ───────────────────────────────────────────────────────────
@@ -28,9 +36,7 @@ name: "<Client> Reporting Standard"
 canvas:
   width: 1280
   height: 720
-  tooltip:
-    width: 400
-    height: 300
+  # tooltip: { width: 400, height: 300 }   # default: Desktop's Tooltip canvas
 
 
 # ── Spacing ──────────────────────────────────────────────────────────
@@ -41,7 +47,7 @@ canvas:
 #   gutter  Minimum gap between neighbouring visuals.
 
 spacing:
-  grid: 8
+  # grid: 8          # default
   margin: 16
   gutter: 16
 
@@ -103,18 +109,19 @@ palette:
     - "#59A14F"
   background: "#FFFFFF"
   text: "#333333"
-  good: "#59A14F"
-  neutral: "#F28E2B"
-  bad: "#E15759"
-  minimum: "#FCE4D6"
-  center: "#FAFAFA"
-  maximum: "#4E79A7"
-  second_level: "#666666"
-  third_level: "#4E79A7"
-  fourth_level: "#76B7B2"
-  disabled_text: "#B3B3B3"
-  extra: []
-  enforce: strict
+  # Optional, each null by default (the theme's own colour stays):
+  # good: "#59A14F"
+  # neutral: "#F28E2B"
+  # bad: "#E15759"
+  # minimum: "#FCE4D6"     # needed by a spec's `gradient:`
+  # center: "#FAFAFA"      # needed by `gradient: 3`
+  # maximum: "#4E79A7"     # needed by a spec's `gradient:`
+  # second_level: "#666666"
+  # third_level: "#4E79A7"
+  # fourth_level: "#76B7B2"
+  # disabled_text: "#B3B3B3"
+  # extra: []              # default
+  # enforce: strict        # default
 
 
 # ── Typography ───────────────────────────────────────────────────────
@@ -158,6 +165,10 @@ typography:
 layouts:
   search_path: ["layouts"]
   default: standard-dashboard   # the name of a layout file on the search_path
+  # A layout row that leaves out `height` takes its role's height here;
+  # a role not listed fills. Default (64: a 20pt title; 160: what a KPI
+  # needs, measured in Desktop):
+  # row_heights: { header: 64, kpi-row: 160 }
 
 
 # ── Images ───────────────────────────────────────────────────────────
@@ -172,9 +183,10 @@ images:
 # Opt-in settings outside the core. Five sub-keys are implemented today:
 #
 # extensions:
-#   severity: {grid: warning}         # rule severity (error | warning | off)
-#   decorative_types: [image, shape]  # exempt from the margin and gutter rules
-#   max_resize: 0.25                  # bp apply --snap skips a bigger resize; null: no limit
+#   severity: {grid: warning}         # rule severity (error | warning | off);
+#                                     # defaults: blueprint/defaults.yaml
+#   decorative_types: [image, shape, basicShape]  # default; exempt from margin and gutter
+#   max_resize: 0.25                  # default; bp apply --snap skips a bigger resize; null: no limit
 #   typography:                       # text roles beyond the core three
 #     subtitle:   { font: Segoe UI, size: 12 }
 #     callout:    { font: Segoe UI Light, size: 32 }

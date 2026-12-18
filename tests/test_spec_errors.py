@@ -66,8 +66,9 @@ def test_ignored_visual_needs_no_slots():
     ({"page": "P", "visuals": [{"type": "gauge"}]},
      [("visuals[0].type: 'gauge' is not a supported visual type "
        f"(supported: {', '.join(sorted(CORE_TYPES))})")]),
-    ({"page": "P", "visuals": [{"type": "header"}]},
-     ["visuals[0].title: a header needs a title (it is the header's text)"]),
+    ({"page": "P", "visuals": [{"type": "header", "title": ""}]},
+     [("visuals[0].title: a header needs a title (it is the header's text); leave `title` out to "
+       "use the page name")]),
     ({"page": "P", "visuals": [{"type": "card"}]}, ["visuals[0].slots.value: required by card"]),
     ({"page": "P", "visuals": [{"type": "card", "slots": {"value": "Sales[Amount]"}}]},
      [("visuals[0].slots.value: Sales[Amount] is a column, but value accepts measure; "

@@ -78,13 +78,18 @@ layout: standard-dashboard
 #            The only key every visual needs.
 #
 # Required by some types:
-#   title    The header's text, so a `type: header` visual needs one.
-#            Every other type's title is optional.
 #   slots    Data bindings — which fields go into which slot. Each type's
 #            contract marks the slots it requires (`bp describe` lists
 #            them); a header has none.
+#   region   On an image, button or shape, which have no default role.
+#
+# Everything else has a default. `bp describe --spec this-file.yaml`
+# shows each visual's region and position, and which values came from
+# a default, without writing anything.
 #
 # Optional per visual:
+#   title      The visual's title. A header's title is its text, and
+#              defaults to the page name (`page:` above).
 #   id         Stable identity within the page, for re-apply matching.
 #              Lowercase letters, digits and hyphens, max 40.
 #              Default: `<type>-<n>`, counting that type in spec order.
@@ -118,9 +123,9 @@ layout: standard-dashboard
 visuals:
 
   # ── Header ─────────────────────────────────────────────────────
-  # Required when guidelines say require_title: true.
+  # Required when guidelines say require_title: true. Its text is the
+  # page name unless you give it a `title:`.
   - type: header
-    title: Sales Overview
 
   # ── KPI — short form slots (just the field) ────────────────────
   - type: kpi

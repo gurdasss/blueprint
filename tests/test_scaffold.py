@@ -43,14 +43,18 @@ def _rules(guide: Path = GUIDE):
     ("main:fill", Row("main", None, 1)),
     ("kpi-row:160x4:kpi", Row("kpi-row", 160, 4, ("kpi",) * 4)),
     ("main:fillx2:line,column", Row("main", None, 2, ("line", "column"))),
+    # height left out: the layout follows the guidelines' layouts.row_heights
+    ("header", Row("header", None, 1, stated=False)),
+    ("kpi-row:x4:kpi", Row("kpi-row", None, 4, ("kpi",) * 4, stated=False)),
+    ("main::line", Row("main", None, 1, ("line",), stated=False)),
 ])
 def test_row_syntax(text, row):
     assert scaffold.parse_row(text) == row
 
 
 @pytest.mark.parametrize("text, err", [
-    ("header", "role:height"), ("header:0", "role:height"), ("main:fillx0", "role:height"),
-    ("main:big", "role:height"), ("Main:64", "role:height"),
+    ("header:0", r"role\[:height\]"), ("main:fillx0", r"role\[:height\]"),
+    ("main:big", r"role\[:height\]"), ("Main:64", r"role\[:height\]"), ("main:line", r"role\[:height\]"),
     ("main:fillx2:line,column,table", "one per column"), ("main:fillx2:line,", "one per column"),
 ])
 def test_a_bad_row_is_refused_saying_what_to_write(text, err):

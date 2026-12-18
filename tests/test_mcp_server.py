@@ -253,12 +253,13 @@ def test_a_layout_name_is_passed_as_written_and_a_path_made_absolute(tmp_path, m
 
 def test_the_tool_list_stays_small():
     """Every request carries it: ten tools were 16.5 KB; four, with the rules in their
-    descriptions, are this."""
+    descriptions, are this. (8000 until describe's `spec`, defaults-first: a parameter costs
+    about 200 bytes of schema.)"""
     async def steps(client):
         return (await client.list_tools()).tools
     size = sum(len(json.dumps(t.model_dump(exclude_none=True), separators=(",", ":")))
                for t in _session(steps))
-    assert size < 8000, size
+    assert size < 8200, size
 
 
 def test_the_rules_are_in_the_tool_descriptions():

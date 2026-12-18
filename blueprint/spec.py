@@ -7,8 +7,7 @@ A page spec describes *intent* (README "Page specs"):
     page: Sales Overview
     layout: standard-4-up          # optional; defaults to the guidelines' layouts.default
     visuals:
-      - type: header
-        title: Sales Overview
+      - type: header               # its text is its title; left out, the page name
       - type: column
         id: by-country             # optional stable identity (default: <type>-<n>)
         title: Sales by Country
@@ -268,7 +267,7 @@ def parse(data: Any, source: str = "<spec>", default_id: str = "spec",
     counts: dict[str, int] = {}
     seen_ids: dict[str, int] = {}
     for i, raw in enumerate(raw_visuals):
-        v = _visual(i, raw, known, counts, problems)
+        v = _visual(i, raw, known, counts, problems, page if isinstance(page, str) else None)
         if v is None:
             continue
         if v.id in seen_ids:
@@ -333,7 +332,7 @@ def _tooltip(raw: Any, problems: list[str]) -> tuple[FieldRef, ...]:
 
 
 def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int],
-            problems: list[str]) -> VisualSpec | None:
+            problems: list[str], page: str | None = None) -> VisualSpec | None:
     at = f"visuals[{i}]"
     if not isinstance(raw, dict):
         problems.append(f"{at}: must be a mapping with at least `type`")
@@ -366,8 +365,11 @@ def _visual(i: int, raw: Any, known: dict[str, Contract], counts: dict[str, int]
     if region is not None and (not isinstance(region, str) or not _ROLE_RE.match(region)):
         problems.append(f"{at}.region: {region!r} must be a region role, e.g. main or kpi-row")
         region = None
-    if vtype == "header" and not ignore and not title:
-        problems.append(f"{at}.title: a header needs a title (it is the header's text)")
+    if vtype == "header" and "title" not in raw:
+        title = page  # a header left without a title shows the page's name (a Blueprint default)
+    elif vtype == "header" and not ignore and not title:
+        problems.append(f"{at}.title: a header needs a title (it is the header's text); leave "
+                        "`title` out to use the page name")
 
     slots = {} if ignore else _slots(at, raw.get("slots"), known[vtype], problems)
     options = {} if ignore else _options(at, raw.get("options"), known[vtype], problems)

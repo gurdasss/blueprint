@@ -139,7 +139,7 @@ def test_a_row_and_its_layout_refuse_what_they_do_not_know():
     with pytest.raises(LayoutError, match=r"rows\[0\] \(main\): unknown key\(s\) colums"):
         parse({"name": "x", "rows": [{"role": "main", "height": "fill", "colums": 2}]})
     with pytest.raises(LayoutError, match=r"height must be pixels .* or 'fill'"):
-        parse({"name": "x", "rows": [{"role": "main"}]})
+        parse({"name": "x", "rows": [{"role": "main", "height": None}]})
     with pytest.raises(LayoutError, match=r"height must be pixels"):
         parse({"name": "x", "rows": [{"role": "main", "height": "50%"}]})
     with pytest.raises(LayoutError, match=r"columns must be an integer > 0"):

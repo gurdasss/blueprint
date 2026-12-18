@@ -278,7 +278,8 @@ def _title_warnings(placements: list[layouts.Placement], rules: guidelines.Guide
     out = []
     if rules.page.require_title and not headers:
         out.append("no header: the guidelines require a page title (page.require_title); add a "
-                   "`type: header` visual with the title as its `title`, or bp check will fail")
+                   "`type: header` visual (its text is the page name, or its `title:`), or bp "
+                   "check will fail")
     want = rules.page.title_region
     if want:
         out += [f"{p.visual.id}: header placed in region {p.region.key}, but page.title_region is "
@@ -351,6 +352,7 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules, frame))
     plan.warnings.extend(layouts.cramped(layout))
     plan.notes.extend(layout.notes)
+    plan.notes.extend(n for n in [guidelines.defaults_note(rules)] if n)
     _store_images(plan, report, found, force_schema=args.force_schema)
     built_with = f"{rules.name}@{rules.version}"
     rule = rules.typography.get("header")

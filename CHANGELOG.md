@@ -4,6 +4,30 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
+## Unreleased
+
+- **Defaults first.** Every default lives in `blueprint/defaults.yaml`, each marked as Desktop's
+  behaviour (with its probe) or a Blueprint choice: the rule severities, decorative types and
+  `max_resize` moved there from code, with the same values. Guidelines, layouts and specs state
+  only what they choose, and the same specs, guidelines and layouts build byte-identical reports
+  (`tests/test_defaults_regression.py` holds a digest of every file the demo and the examples
+  write, and every shipped layout's regions on five canvases).
+- **`defaults_version`.** Defaults are versioned (1 today). A guidelines file pins the version it
+  was written against; when a later release changes a default, `bp check` and `bp apply` say so
+  instead of the output changing silently. A pin newer than the installed Blueprint is refused.
+- **Layouts: `name` and `height` are optional.** A layout's name is its file name. A row that
+  leaves out `height` takes the guidelines' new `layouts.row_heights` for its role (defaults:
+  header 64, kpi-row 160), and any other role fills. The shipped layouts are written that way
+  now, and so is the layout template; `bp new layout --row kpi-row:x4` leaves the height out too.
+- **A header's text defaults to the page name.** `- type: header` with no `title:` shows `page:`.
+- **Thin starter guidelines.** `bp new project` writes only the client's choices (canvas, margin,
+  gutter, palette, fonts, layouts, images); every other key is shown as a commented default.
+- **`bp describe --section resolved`** lists every guidelines value in force with the file that
+  set it, and Blueprint's defaults apart. `--spec FILE` (also a `describe` tool parameter over
+  MCP) shows a spec as `apply` resolves it, nothing written: where each visual lands and which
+  values came from a default. The `spec` section now opens with what a spec must say and what
+  each left-out key defaults to.
+
 ## v0.17.0 (2026-12-16)
 
 - **Tooltips well.** The column, bar, line and pie charts take a `tooltips` slot: the fields

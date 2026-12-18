@@ -2,11 +2,14 @@
 
 A layout is ``<search path>/<name>.yaml``, written as rows:
 
-    name: dashboard-6
     rows:
-      - { role: header,  height: 64 }
-      - { role: kpi-row, height: 160, columns: 3 }
-      - { role: main,    height: fill, columns: 3, visual: [line, column, table] }
+      - { role: header }
+      - { role: kpi-row, columns: 3 }
+      - { role: main,    columns: 3, visual: [line, column, table] }
+
+``name`` is optional: it is the file name, and if written it must equal it. A row's ``height``
+is optional: left out, it is the guidelines' ``layouts.row_heights`` for the row's role
+(Blueprint's defaults: header 64, kpi-row 160), and ``fill`` for a role not listed there.
 
 A row's optional ``visual:`` (one type, or one per column) is the type ``bp new spec`` writes in
 the row's regions when it scaffolds a page; placement never reads it (:attr:`Region.visual`).
@@ -87,6 +90,14 @@ class Frame:
     grid: int
     margin: int
     gutter: int
+    # A row's height when its layout leaves ``height`` out, by role (``layouts.row_heights``):
+    # pixels, or None for fill. None here: Blueprint's own, from defaults.yaml.
+    row_heights: tuple[tuple[str, int | None], ...] | None = None
+
+    def height_for(self, role: str) -> int | None:
+        """The height of a row of ``role`` whose layout doesn't state one (None: fill)."""
+        heights = dict(self.row_heights if self.row_heights is not None else _builtin_row_heights())
+        return heights.get(role)
 
     @classmethod
     def of(cls, rules: Any, *, tooltip: bool = False) -> Frame:
@@ -94,7 +105,13 @@ class Frame:
         canvas, or for a tooltip page its ``canvas.tooltip``, with the same spacing."""
         c = rules.canvas
         w, h = (c.tooltip_width, c.tooltip_height) if tooltip else (c.width, c.height)
-        return cls(w, h, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter)
+        return cls(w, h, rules.spacing.grid, rules.spacing.margin, rules.spacing.gutter,
+                   rules.layouts.row_heights)
+
+
+def _builtin_row_heights() -> tuple[tuple[str, int | None], ...]:
+    from blueprint import guidelines  # guidelines never imports layouts: no cycle
+    return guidelines.builtin().layouts.row_heights
 
 
 @dataclass(frozen=True)
@@ -146,6 +163,9 @@ class Row:
     # One width per column (pixels, or None for fill) for ``columns: [48, fill]``; empty: the
     # ``columns`` are equal.
     widths: tuple[int | None, ...] = ()
+    # False: the layout left ``height`` out and it came from ``layouts.row_heights`` (a file
+    # written back leaves it out too, so it keeps following the guidelines).
+    stated: bool = True
 
 
 def _row_visual(raw: Any, columns: int) -> tuple[str, ...] | None:
@@ -165,9 +185,9 @@ def parse(data: Any, source: str = "<layout>", expected_name: str | None = None,
     problems: list[str] = []
     if not isinstance(data, dict):
         raise LayoutError(f"{source}: top level must be a mapping with name and rows")
-    name = data.get("name")
+    name = data.get("name", expected_name)
     if not isinstance(name, str) or (expected_name is not None and name != expected_name):
-        problems.append(f"name: must be {expected_name!r} (the file name)" if expected_name
+        problems.append(f"name: must be {expected_name!r} (the file name), or left out" if expected_name
                         else "name: required")
     return _parse_rows(data, name, problems, source, frame)
 
@@ -186,13 +206,14 @@ def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
     for i, r in enumerate(raw_rows):
         at = f"rows[{i}]"
         if not isinstance(r, dict) or not isinstance(r.get("role"), str) or not r["role"]:
-            problems.append(f"{at}: needs a role, a height and optionally columns and visual")
+            problems.append(f"{at}: needs a role, and optionally height, columns and visual")
             continue
         unknown = sorted(set(r) - set(ROW_KEYS), key=str)
         if unknown:
             problems.append(f"{at} ({r['role']}): unknown key(s) {', '.join(map(str, unknown))}; "
                             f"a row takes {', '.join(ROW_KEYS)}")
-        height = r.get("height")
+        stated = "height" in r  # left out: the guidelines' height for the role (frame None: refused below)
+        height = r.get("height") if stated else (frame and frame.height_for(r["role"])) or FILL
         if height != FILL and not (isinstance(height, int) and not isinstance(height, bool)
                                    and height > 0):
             problems.append(f"{at} ({r['role']}): height must be pixels (an integer > 0) or "
@@ -218,7 +239,8 @@ def _parse_rows(data: dict, name: Any, problems: list[str], source: str,
             problems.append(f"{at} ({r['role']}): visual must be one visual type, or a list of "
                             f"{columns} (one per column)")
             continue
-        rows.append(Row(r["role"], None if height == FILL else height, columns, visual, widths=widths))
+        rows.append(Row(r["role"], None if height == FILL else height, columns, visual, widths=widths,
+                        stated=stated))
     if problems:
         raise LayoutError(f"{source}: {len(problems)} problem(s)\n  " + "\n  ".join(problems))
     if frame is None:
@@ -402,18 +424,20 @@ def unused(layout: Layout, placements: list[Placement]) -> list[Region]:
 
 def rows_text(name: str, rows: tuple[Row, ...], comments: str = "") -> str:
     """A rows layout file, laid out like the shipped ones. ``comments`` (the original file's
-    leading comment lines) go first, unchanged."""
+    leading comment lines) go first, unchanged. A height the layout left out
+    (:attr:`Row.stated`) stays out, so the file keeps following ``layouts.row_heights``."""
     width = max(len(r.role) for r in rows) + 1
     lines = [f"name: {name}", "rows:"]
     for r in rows:
-        height = FILL if r.height is None else str(r.height)
-        cols = (f", columns: [{', '.join(FILL if w is None else str(w) for w in r.widths)}]" if r.widths
-                else f", columns: {r.columns}" if r.columns != 1 else "")
-        if not r.visual:
-            visual = ""
-        elif len(set(r.visual)) == 1:
-            visual = f", visual: {r.visual[0]}"
-        else:
-            visual = f", visual: [{', '.join(r.visual)}]"
-        lines.append(f"  - {{ role: {r.role + ',':<{width}} height: {height}{cols}{visual} }}")
+        parts = [f"height: {FILL if r.height is None else r.height}"] if r.stated else []
+        if r.widths:
+            parts.append(f"columns: [{', '.join(FILL if w is None else str(w) for w in r.widths)}]")
+        elif r.columns != 1:
+            parts.append(f"columns: {r.columns}")
+        if len(set(r.visual)) == 1:
+            parts.append(f"visual: {r.visual[0]}")
+        elif r.visual:
+            parts.append(f"visual: [{', '.join(r.visual)}]")
+        role = f"{r.role + ',':<{width}} {', '.join(parts)}" if parts else r.role
+        lines.append(f"  - {{ role: {role} }}")
     return comments + "\n".join(lines) + "\n"

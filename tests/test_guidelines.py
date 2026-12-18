@@ -10,8 +10,10 @@ def test_defaults():
     g = guidelines.load()
     assert (g.spacing, g.max_resize, g.sources) == (
         guidelines.Spacing(grid=8, margin=0, gutter=0), 0.25, ("defaults",))
-    assert g.check.severity == guidelines.DEFAULT_SEVERITY
-    assert g.check.decorative_types == guidelines.DEFAULT_DECORATIVE_TYPES
+    shipped = yaml.safe_load(guidelines.DEFAULTS.read_text(encoding="utf-8"))["extensions"]
+    assert g.check.severity == shipped["severity"]  # every default lives in defaults.yaml
+    assert g.check.decorative_types == tuple(shipped["decorative_types"])
+    assert g.max_resize == shipped["max_resize"]
 
 
 def test_max_resize_null_disables(tmp_path: Path):
@@ -83,7 +85,7 @@ def test_wrong_types_are_errors_not_crashes(tmp_path: Path, body: str, match: st
 @pytest.mark.parametrize(("body", "match"), [
     # Keys from before the current schema are unknown keys like any other: refused, naming what
     # is allowed there (and the closest real key when there is one), never ignored.
-    ("grid: {size: 8}\n", r"unknown key grid\. Known here: canvas, extensions"),
+    ("grid: {size: 8}\n", r"unknown key grid\. Known here: canvas, defaults_version, extensions"),
     ("canvas: {margin: 16}\n", r"unknown key canvas\.margin\. Known here: height, tooltip, width"),
     ("check: {severity: {grid: warning}}\n", r"unknown key check\."),
     ("typography: {title: {size: 12}}\n", (r"unknown key typography\.title\. Known here: body, "
@@ -192,6 +194,9 @@ def test_core_keys_lists_exactly_what_defaults_yaml_ships():
     the other means a client can write something the defaults never mention, or the reverse."""
     defaults = yaml.safe_load(guidelines.DEFAULTS.read_text(encoding="utf-8"))
     for section, value in defaults.items():
+        if section == guidelines.PASS_THROUGH:  # the defaults of the extension keys the core reads
+            assert set(value) <= set(guidelines.EXTENSION_KEYS)
+            continue
         assert section in guidelines.CORE_KEYS, f"defaults.yaml ships {section}, CORE_KEYS doesn't"
         if isinstance(value, dict):
             assert set(value) <= set(guidelines.CORE_KEYS[section]), section

@@ -28,23 +28,22 @@ built, and the two worth knowing about are:
 
 ## Two things that will bite you
 
-**1. A layout file's name must match its `name:` key.** This file is called
-`layout.template.yaml` but says `name: standard-dashboard`, so copying it as
-is gives you:
+**1. A layout's name is its file name.** This file is called
+`layout.template.yaml`, but the guidelines template names
+`standard-dashboard` as its default layout, so copying it as is gives you:
 
 ```
 layout 'standard-dashboard' not found in <your layouts dir>
 ```
 
-Save it as `layouts/standard-dashboard.yaml` — or rename the `name:` key to
-match whatever you call the file. Also note `layouts.search_path` in the
-guidelines resolves **relative to the guidelines file**, not to your shell's
-current directory, so this is the layout that works:
+Save it as `layouts/standard-dashboard.yaml`. Also note `layouts.search_path`
+in the guidelines resolves **relative to the guidelines file**, not to your
+shell's current directory, so this is the layout that works:
 
 ```
 my-guidelines.yaml          layouts: {search_path: ["layouts"]}
 layouts/
-  standard-dashboard.yaml   name: standard-dashboard
+  standard-dashboard.yaml   rows: ...
 overview.yaml               layout: standard-dashboard
 ```
 

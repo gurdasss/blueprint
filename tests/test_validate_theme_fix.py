@@ -6,8 +6,11 @@ pointer it loops. The pointer is only worth having if `bp theme` really clears w
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
+
+import pytest
 
 from blueprint import guidelines
 from blueprint.cli import main
@@ -15,12 +18,25 @@ from blueprint.pbir.reader import read_report
 from blueprint.validate import THEME_FIX, check_report
 
 ROOT = Path(__file__).resolve().parent.parent
-# The fullest guidelines the repository ships (every palette family), plus the three typography
-# roles a theme also carries, so every kind of theme finding is raised.
-GUIDE = ROOT / "template" / "guidelines.template.yaml"
+# The fullest guidelines the repository ships: the client template with its optional palette
+# families switched on (it shows them as commented-out lines), plus the three typography roles a
+# theme also carries, so every kind of theme finding is raised.
+TEMPLATE = ROOT / "template" / "guidelines.template.yaml"
+OPTIONAL = re.compile(r"^  # ((?:good|neutral|bad|minimum|center|maximum|second_level|third_level|"
+                      r"fourth_level|disabled_text): )", re.MULTILINE)
+GUIDE: Path = TEMPLATE  # replaced per test by the `_full_template` fixture
 EXTRA = ["extensions.typography.subtitle={font: Arial, size: 11}",
          "extensions.typography.callout={font: Arial, size: 28}",
          "extensions.typography.card_label={font: Arial, size: 10}"]
+
+
+@pytest.fixture(autouse=True)
+def _full_template(tmp_path):
+    path = tmp_path / "guidelines.yaml"
+    text, n = OPTIONAL.subn(r"  \1", TEMPLATE.read_text(encoding="utf-8"))
+    assert n == 10, "the template's optional palette lines changed"
+    path.write_text(text, encoding="utf-8")
+    globals()["GUIDE"] = path
 
 
 def _theme_findings(report: Path):

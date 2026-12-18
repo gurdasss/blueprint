@@ -1,6 +1,5 @@
 # A header over six equal main regions, two rows of three, filled left to right, top to bottom.
-name: grid-2x3
 rows:
-  - { role: header, height: 64 }
-  - { role: main,   height: fill, columns: 3, visual: [line, column, bar] }
-  - { role: main,   height: fill, columns: 3, visual: [donut, stacked-column, table] }
+  - { role: header }
+  - { role: main, columns: 3, visual: [line, column, bar] }
+  - { role: main, columns: 3, visual: [donut, stacked-column, table] }

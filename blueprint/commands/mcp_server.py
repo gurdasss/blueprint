@@ -104,7 +104,7 @@ ACTIONS = _parser_actions()
 
 def _help(command: str, dest: str) -> str:
     text = ACTIONS[command][dest].help or ""
-    if dest == "spec":
+    if command == "apply" and dest == "spec":
         text += (". A spec's identity is its file name (or its id: key), so pass the same file "
                  "again to update the page it built")
     return text
@@ -199,6 +199,7 @@ def build_server() -> MCPServer:
         table: Annotated[Strs, _p("describe", "table")] = None,
         type: Annotated[Strs, _p("describe", "type")] = None,
         page: Annotated[Strs, _p("describe", "page")] = None,
+        spec: Annotated[Strs, _p("describe", "spec")] = None,
     ) -> dict[str, Any]:
         return run_tool("describe", locals())
 

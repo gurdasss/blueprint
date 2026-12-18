@@ -52,7 +52,7 @@ five live here rather than in the core file — they are knobs, not contracts):
 
 ```yaml
 extensions:
-  severity: {grid: warning}         # override a rule's baked-in severity
+  severity: {grid: warning}         # override a rule's default severity (defaults.yaml)
   decorative_types: [image, shape]  # may contain visuals; exempt from margin/gutter
   max_resize: 0.25                  # bp apply --snap skips a bigger resize; null: no limit
   typography:                       # text roles beyond the core three
@@ -232,7 +232,8 @@ def check_conditional_format(page, guidelines, ext_config) -> list[Finding]: ...
 **How it works:**
 - Core runs its own rules. `guidelines.RULES` is the list:
   `format, bounds, grid, margin, gutter, overlap, page-size, density,
-  typography, title`
+  typography, title`, each with its default severity in
+  `blueprint/defaults.yaml` (`extensions.severity`)
 - `palette` is a rule id too, but not one of those: its severity comes from
   `palette.enforce` (strict/warn/off), so `extensions.severity` refuses the
   name

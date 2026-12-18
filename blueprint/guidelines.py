@@ -20,7 +20,9 @@ silently change what is checked.
 
 from __future__ import annotations
 
+import copy
 import difflib
+import functools
 import os
 import re
 from collections.abc import Sequence
@@ -33,6 +35,10 @@ import yaml
 from blueprint.policies import DENSITY
 
 DEFAULTS = Path(__file__).resolve().parent / "defaults.yaml"
+# The version of defaults.yaml this Blueprint ships. Raise it (and say what changed in the
+# CHANGELOG and in defaults.yaml's header) whenever a default value changes, so a project that
+# pins an older ``defaults_version`` is told by `bp check` rather than changing silently.
+DEFAULTS_VERSION = 1
 REPORT_OVERRIDE = ".blueprint.yaml"
 ENV_VAR = "BLUEPRINT_GUIDELINES"
 
@@ -40,32 +46,25 @@ SEVERITIES = ("error", "warning", "off")
 RULES = ("format", "bounds", "grid", "margin", "gutter", "overlap", "page-size", "density", "typography",
          "title")
 
-# Severity defaults baked into code: not part of the client's core file (extensions.severity
-# overrides them). error fails `bp check`; warning is reported; off is skipped.
-DEFAULT_SEVERITY: dict[str, str] = {
-    "format": "error",      # schema-invalid files, names Desktop ignores, missing required files
-    "bounds": "error",      # visual extends outside the page
-    "grid": "error",        # an edge is off the grid (page edges count as grid lines)
-    "margin": "warning",    # an edge is closer to the page edge than spacing.margin
-    "gutter": "warning",    # two side-by-side or stacked visuals are closer than spacing.gutter
-    "overlap": "warning",   # visuals partially overlap
-    "page-size": "warning", # page size differs from canvas.width/height
-    "density": "warning",   # more visuals than page.max_visuals
-    "typography": "error",  # a font or size outside the typography guidelines
-    "title": "error",       # a spec-built page has no header, or it's outside page.title_region
-}
+# Each rule's severity, the decorative types and max_resize are defaults like any other: they
+# live in defaults.yaml under extensions: (severity, decorative_types, max_resize), so one file
+# holds every default. `extensions.severity` in a guidelines file overrides one rule at a time.
+
+
+def _builtin_ext(key: str) -> Any:
+    """defaults.yaml's ``extensions.<key>``: what a layer that sets ``extensions: null`` (or
+    ``severity: null``) falls back to."""
+    return (_builtin_raw().get("extensions") or {}).get(key)
+
+
+@functools.cache
+def _builtin_raw() -> dict[str, Any]:
+    return _read(DEFAULTS)
+
 
 # The extensions.* sub-keys the core itself reads. Anything else under extensions: is passed
 # through untouched for an extension validator, so this is documentation, not a whitelist.
 EXTENSION_KEYS = ("severity", "decorative_types", "max_resize", "typography", "custom_visuals")
-
-# Visual types allowed to contain other visuals (backgrounds, panels); exempt from margin/gutter.
-DEFAULT_DECORATIVE_TYPES = ("image", "shape", "basicShape")
-
-# `bp apply --snap` leaves a visual alone (with a warning) if snapping would change its width or height
-# by more than this fraction. extensions.max_resize overrides it; null disables the limit.
-DEFAULT_MAX_RESIZE = 0.25
-
 
 class GuidelinesError(Exception):
     pass
@@ -193,6 +192,9 @@ class FontRule:
 class Layouts:
     search_path: tuple[Path, ...]  # absolute; relative entries resolve against their own file
     default: str | None
+    # A layout row's height when the layout leaves ``height`` out, by role: pixels, or None for
+    # ``fill``. A role not listed fills (layouts.Frame.height_for).
+    row_heights: tuple[tuple[str, int | None], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -217,6 +219,23 @@ class Guidelines:
     max_resize: float | None
     sources: tuple[str, ...]
     raw: dict[str, Any] = field(repr=False)
+    # Which layer set each value: dotted key -> a name from ``sources`` ("defaults" for one no
+    # file sets). A list is one value (a later layer replaces it whole).
+    provenance: dict[str, str] = field(default_factory=dict, repr=False)
+    # ``defaults_version`` a guidelines layer pins (None: none does); the shipped one is
+    # :data:`DEFAULTS_VERSION`.
+    defaults_pin: int | None = None
+
+    def source_of(self, dotted: str) -> str:
+        """The layer that set ``dotted`` (or the deepest key above it that a layer set)."""
+        key = dotted
+        while key:
+            if key in self.provenance:
+                return self.provenance[key]
+            key = key.rpartition(".")[0]
+        prefix = dotted + "."
+        found = {v for k, v in self.provenance.items() if k.startswith(prefix)}
+        return found.pop() if len(found) == 1 else "defaults"
 
 
 def merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
@@ -226,6 +245,31 @@ def merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
             out[k] = merge(out[k], v)
         else:
             out[k] = v
+    return out
+
+
+def leaves(layer: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """Every value ``layer`` sets, by dotted key. A mapping is walked into; anything else (a
+    list included: :func:`merge` replaces lists) is one value."""
+    out: dict[str, Any] = {}
+    for k, v in layer.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict) and v:
+            out.update(leaves(v, key + "."))
+        else:
+            out[key] = v
+    return out
+
+
+def provenance(layers: Sequence[tuple[str, dict[str, Any]]]) -> dict[str, str]:
+    """Dotted key -> the last layer that sets it: the layer whose value :func:`merge` keeps.
+    A layer that replaces a whole mapping with a scalar drops the keys under it."""
+    out: dict[str, str] = {}
+    for name, layer in layers:
+        for key in leaves(layer):
+            for old in [k for k in out if k.startswith(key + ".")]:
+                del out[old]
+            out[key] = name
     return out
 
 
@@ -251,7 +295,7 @@ def load(
     ``extensions.custom_visuals.search_path`` already names, rather than layered over it:
     ``merge()`` replaces a list, so a layer would otherwise drop the report's own opt-in and
     turn its pages into "unknown type"."""
-    layers: list[tuple[str, dict[str, Any]]] = [("defaults", _read(DEFAULTS))]
+    layers: list[tuple[str, dict[str, Any]]] = [("defaults", copy.deepcopy(_builtin_raw()))]
     if guidelines is None and os.environ.get(ENV_VAR):
         guidelines = Path(os.environ[ENV_VAR])
     if guidelines is not None:
@@ -268,8 +312,39 @@ def load(
     raw: dict[str, Any] = {}
     for _, layer in layers:
         raw = merge(raw, layer)
+    pins = [layer["defaults_version"] for _, layer in layers[1:] if "defaults_version" in layer]
     return _build(raw, tuple(name for name, _ in layers),
-                  tuple(Path(d).resolve() for d in visuals))
+                  tuple(Path(d).resolve() for d in visuals),
+                  provenance=provenance(layers), pin=_pin(pins[-1]) if pins else None)
+
+
+def defaults_note(rules: Guidelines) -> str | None:
+    """What `bp check` (and `bp apply`) say when the guidelines pin an older ``defaults_version``
+    than this Blueprint ships: a default may have changed under them."""
+    if rules.defaults_pin is None or rules.defaults_pin == DEFAULTS_VERSION:
+        return None
+    return (f"the guidelines pin defaults_version {rules.defaults_pin}; this Blueprint ships "
+            f"defaults version {DEFAULTS_VERSION}, and output follows it. The CHANGELOG says which "
+            f"defaults changed; set a value in the guidelines to keep its old one, then set "
+            f"defaults_version: {DEFAULTS_VERSION}")
+
+
+@functools.cache
+def builtin() -> Guidelines:
+    """Blueprint's own defaults (defaults.yaml) alone: no guidelines file, no environment."""
+    raw = copy.deepcopy(_builtin_raw())
+    return _build(raw, ("defaults",), provenance=provenance([("defaults", raw)]))
+
+
+def _pin(value: Any) -> int:
+    """A guidelines layer's ``defaults_version``: one this Blueprint ships, or an older one."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise GuidelinesError(f"defaults_version must be an integer >= 1, got {value!r}")
+    if value > DEFAULTS_VERSION:
+        raise GuidelinesError(f"defaults_version {value}: this Blueprint ships defaults version "
+                              f"{DEFAULTS_VERSION}, which is older; upgrade Blueprint (pip install -U "
+                              "blueprint-pbi) or pin the version it ships")
+    return value
 
 
 def for_command(args: Any, report_dir: Path | None = None) -> Guidelines:
@@ -323,6 +398,7 @@ def _setting_value(text: str, setting: str) -> Any:
 # extensions.typography), and `extensions:` is a pass-through for keys the core doesn't know.
 CORE_KEYS: dict[str, tuple[str, ...]] = {
     "version": (),
+    "defaults_version": (),
     "name": (),
     "canvas": ("width", "height", "tooltip"),
     "spacing": ("grid", "margin", "gutter"),
@@ -331,7 +407,7 @@ CORE_KEYS: dict[str, tuple[str, ...]] = {
                 "good", "neutral", "bad", "minimum", "center", "maximum",
                 *STRUCTURAL),
     "typography": tuple(CORE_ROLES),
-    "layouts": ("search_path", "default"),
+    "layouts": ("search_path", "default", "row_heights"),
     "images": ("search_path",),
 }
 PASS_THROUGH = "extensions"
@@ -371,7 +447,8 @@ def _refuse_unknown_keys(layer: dict[str, Any], source: str) -> None:
 
 
 def _build(raw: dict[str, Any], sources: tuple[str, ...],
-           extra_visuals: tuple[Path, ...] = ()) -> Guidelines:
+           extra_visuals: tuple[Path, ...] = (), *, provenance: dict[str, str] | None = None,
+           pin: int | None = None) -> Guidelines:
     ext = _get(raw, "extensions", {})
     if ext is None:
         ext = {}
@@ -412,6 +489,8 @@ def _build(raw: dict[str, Any], sources: tuple[str, ...],
         max_resize=_max_resize(ext),
         sources=sources,
         raw=raw,
+        provenance=provenance or {},
+        defaults_pin=pin,
     )
 
 
@@ -462,7 +541,7 @@ def _hex_list(raw: dict[str, Any], key: str) -> tuple[str, ...]:
 
 
 def _severity(ext: dict[str, Any]) -> dict[str, str]:
-    severity = dict(DEFAULT_SEVERITY)
+    severity = dict(_builtin_ext("severity"))
     raw_severity = ext.get("severity", {})
     if raw_severity is None:
         return severity
@@ -481,7 +560,7 @@ def _severity(ext: dict[str, Any]) -> dict[str, str]:
 
 
 def _decorative(ext: dict[str, Any]) -> tuple[str, ...]:
-    value = ext.get("decorative_types", list(DEFAULT_DECORATIVE_TYPES))
+    value = ext.get("decorative_types", _builtin_ext("decorative_types"))
     if value is None:
         return ()
     if not isinstance(value, list) or not all(isinstance(t, str) for t in value):
@@ -519,7 +598,7 @@ def _visuals(ext: dict[str, Any]) -> tuple[Path, ...]:
 
 def _max_resize(ext: dict[str, Any]) -> float | None:
     if "max_resize" not in ext:
-        return DEFAULT_MAX_RESIZE
+        return _builtin_ext("max_resize")
     value = ext["max_resize"]
     if value is None:
         return None  # explicit null: no limit
@@ -636,4 +715,14 @@ def _layouts(raw: dict[str, Any]) -> Layouts:
     default = _get(raw, "layouts.default")
     if default is not None and (not isinstance(default, str) or not default.strip()):
         raise GuidelinesError("layouts.default must be a layout name")
-    return Layouts(tuple(Path(p) for p in search), default)
+    heights = _get(raw, "layouts.row_heights") or {}
+    if not isinstance(heights, dict):
+        raise GuidelinesError("layouts.row_heights must be a mapping of role -> height, e.g. "
+                              "{header: 64, kpi-row: 160}")
+    out: list[tuple[str, int | None]] = []
+    for role, h in sorted(heights.items(), key=lambda kv: str(kv[0])):
+        if not (h == "fill" or h is None or (isinstance(h, int) and not isinstance(h, bool) and h > 0)):
+            raise GuidelinesError(f"layouts.row_heights.{role}: a height is pixels (an integer > 0) "
+                                  f"or fill, got {h!r}")
+        out.append((str(role), None if h in ("fill", None) else h))
+    return Layouts(tuple(Path(p) for p in search), default, tuple(out))

@@ -1,19 +1,28 @@
-# Layer 1: built-in defaults. Organisation guidelines, per-report overrides and
-# command-line flags are layered on top (later wins). See README "Guidelines and layering".
+# Layer 1: built-in defaults, the one place every default lives. Organisation guidelines,
+# per-report overrides and command-line flags are layered on top (later wins; a mapping merges
+# key by key, a list is replaced whole). See README "Guidelines and layering".
+# `bp describe --section resolved` shows every value in force and the layer that set it.
 #
 # Defaults are deliberately permissive: anything organisation-specific (canvas size,
 # margins, density budgets) is off until a guidelines file turns it on.
+#
+# Where each value comes from is marked: "Desktop" (with the probe or measurement that showed
+# it) or "Blueprint" (a design choice). A guidelines file pins `defaults_version`; when a value
+# here changes, the version goes up, the CHANGELOG says what changed, and `bp check` tells a
+# project pinned to an older version.
+#   1  the first versioned defaults
+defaults_version: 1
 version: 1
 name: Blueprint defaults
 
 canvas:
   width: null    # null: page size is not checked, and a rows layout can't be sized (refused)
   height: null
-  tooltip:       # a tooltip page's size (a spec with `tooltip:`): Desktop's Tooltip canvas
-    width: 400
+  tooltip:       # a tooltip page's size (a spec with `tooltip:`). Desktop: its Tooltip canvas
+    width: 400   # (probe 61)
     height: 300
 
-spacing:
+spacing:         # Blueprint: Desktop has no grid, margin or gutter of its own
   grid: 8
   margin: 0      # minimum distance from visual edges to the page edge
   gutter: 0      # minimum gap between neighbouring visuals (0: not checked)
@@ -51,6 +60,10 @@ palette:
 layouts:
   search_path: []      # directories of <name>.yaml layouts; relative to the file declaring them
   default: null        # layout used when a page spec doesn't name one
+  row_heights:         # a layout row's height when the layout leaves `height` out, by role;
+    header: 64         # Blueprint: a 20pt title textbox
+    kpi-row: 160       # Desktop: at 120px it clips a KPI's goal line and a titled card's label
+                       # (bridge screenshots, 2026-11-10). Any other role: fill
 
 images:
   search_path: []      # directories of <name>.svg / <name>.png a spec names by `image:` or `icon:`
@@ -66,14 +79,25 @@ images:
 #     visual_title:  {font: Segoe UI, size: 12}
 #     body:          {font: [Segoe UI, Segoe UI Light], size: [10, 12]}
 
-# extensions: opt-in settings outside the core (docs/extensions.md). What the core reads:
-#   extensions:
-#     severity: {grid: warning}        # override a rule's baked-in severity (error|warning|off)
-#     decorative_types: [image, shape] # types that may contain visuals; exempt from margin/gutter
-#     max_resize: 0.25                 # bp apply --snap skips a visual it would resize by more; null: no limit
-#     typography:                      # further text roles, checked like the core ones
-#       subtitle:   {font: Segoe UI, size: 12}
-#       callout:    {font: Segoe UI Light, size: 32}   # a card's value
-#       card_label: {font: Segoe UI, size: 12}         # the new card's Category label
-#     custom_visuals:                  # visual contracts of your own, beyond the core;
-#       search_path: ["my-visuals"]    # entries resolve against the file declaring them
+# extensions: opt-in settings outside the core (docs/extensions.md). The core reads five; the
+# first three have defaults here, the other two are shown as comments:
+extensions:
+  severity:            # each rule's severity (error fails `bp check`, warning is reported, off
+    format: error      # is skipped). Blueprint. The rule ids are a CI contract.
+    bounds: error      # a visual extends outside the page
+    grid: error        # an edge is off the grid (page edges count as grid lines)
+    margin: warning    # an edge is closer to the page edge than spacing.margin
+    gutter: warning    # two side-by-side or stacked visuals are closer than spacing.gutter
+    overlap: warning   # visuals partially overlap
+    page-size: warning # page size differs from canvas.width/height
+    density: warning   # more visuals than page.max_visuals
+    typography: error  # a font or size outside the typography guidelines
+    title: error       # a spec-built page has no header, or it's outside page.title_region
+  decorative_types: [image, shape, basicShape]  # may contain visuals; exempt from margin/gutter
+  max_resize: 0.25     # bp apply --snap skips a visual it would resize by more; null: no limit
+#   typography:                      # further text roles, checked like the core ones
+#     subtitle:   {font: Segoe UI, size: 12}
+#     callout:    {font: Segoe UI Light, size: 32}   # a card's value
+#     card_label: {font: Segoe UI, size: 12}         # the new card's Category label
+#   custom_visuals:                  # visual contracts of your own, beyond the core;
+#     search_path: ["my-visuals"]    # entries resolve against the file declaring them

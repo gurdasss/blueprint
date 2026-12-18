@@ -1,6 +1,5 @@
 # A header over two full-height main regions: for pages with no KPI row, which standard-4-up
-# would leave as an empty 160px band.
-name: two-up
+# would leave as an empty KPI band.
 rows:
-  - { role: header, height: 64 }
-  - { role: main,   height: fill, columns: 2, visual: [line, column] }
+  - { role: header }
+  - { role: main, columns: 2, visual: [line, column] }

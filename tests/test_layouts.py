@@ -158,9 +158,13 @@ def test_copying_the_layout_template_the_way_the_readme_says_works(tmp_path):
         tmp_path / "layouts" / "layout.template.yaml")
     with pytest.raises(LayoutError, match="not found"):
         layouts.load("standard-dashboard", g.layouts.search_path)
-    # And loading it by its file name is refused too: the name key must match.
-    with pytest.raises(LayoutError, match="must be 'layout.template'"):
-        layouts.load("layout.template", g.layouts.search_path)
+    # The template writes no `name:`, so its name is its file name, whatever that is ...
+    assert layouts.load("layout.template", g.layouts.search_path, layouts.Frame.of(g)).name == \
+        "layout.template"
+    # ... and a `name:` that is written must match the file name.
+    (tmp_path / "layouts" / "named.yaml").write_text("name: other\n" + body, encoding="utf-8")
+    with pytest.raises(LayoutError, match="must be 'named'"):
+        layouts.load("named", g.layouts.search_path, layouts.Frame.of(g))
 
 
 def test_shipped_layouts():

@@ -165,7 +165,7 @@ def test_section_keeps_only_the_named_parts(capsys, tmp_path: Path):
     assert list(_describe(capsys, "--report", rd, "--section", "model", "--section", "pages")) == [
         "model", "pages"]
     assert list(_describe(capsys, "--report", rd, "--section", "all")) == [
-        "spec", "guidelines", "types", "layouts", "model", "pages"]
+        "spec", "guidelines", "resolved", "types", "layouts", "model", "pages"]
     assert main(["describe", "--guidelines", str(GUIDE), "--section", "layouts"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("Layouts") and "Visual types" not in out and "Guidelines:" not in out

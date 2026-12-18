@@ -60,6 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="only this type in types (repeatable)")
     p.add_argument("--page", action="append", metavar="NAME",
                    help="only this page (name or id) in pages (repeatable)")
+    p.add_argument("--spec", action="append", type=Path, metavar="FILE",
+                   help="a page spec to resolve: where its visuals land, what is default (repeatable)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.set_defaults(func=describe_cmd.run)
 
