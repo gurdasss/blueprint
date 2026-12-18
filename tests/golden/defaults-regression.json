@@ -1,0 +1,3193 @@
+{
+ "demo": {
+  ".blueprint.manifest.json": "dc4e3fe4c6480073a079b6c45aefd88b0d11b4755833f92b39918c901f6756f3",
+  ".blueprint.yaml": "51b43ede2d0eb67e907caf65f9a0e505c38bd6cc733f9cc06f93e9b9685fb2d2",
+  ".platform": "1b3e8cfc952d516057167b2ac353eb18cd6303c4673cc53891e64cbfa9cb9a18",
+  "StaticResources/RegisteredResources/blueprint-theme.json": "e2a4fb55ce5536d2f775f7e6f52447a5a3290d147fb8d943192148ee840c397f",
+  "StaticResources/SharedResources/BaseThemes/Fluent2-CY26SU10.json": "781f98416b262f95d1f7860f5037bb8bd4dd00ceef17f56382864ac3aed5d3e8",
+  "definition.pbir": "245713943398b6e0572e767d64850895e6f90840156710d3ceb54930567cfddc",
+  "definition/pages/6246b1a3ab0d77d1da57/page.json": "58d8ac7d5ab6ffc388678e24cf0d23b5c95c8a72fd4b6ff197fc2e5ade6ea612",
+  "definition/pages/6246b1a3ab0d77d1da57/visuals/03e5845d4b1df9e1066f/visual.json": "133872369b868c54fdf4f9f2c194cb91cd2db36fc90e8ea751c8e1b589ab05d0",
+  "definition/pages/6246b1a3ab0d77d1da57/visuals/b5e2c1dbf3c7c228cfd4/visual.json": "438849f2d43ce1b9e573de69a31553be0dfec5d909834600a7de07efbddfc739",
+  "definition/pages/6246b1a3ab0d77d1da57/visuals/be9e5b6cce12ef9efc2c/visual.json": "e642c02ebcd0ef195487090d3df9f98e8363527f6b3c590822b868771fcb55cc",
+  "definition/pages/6a692d13619c1d4c0146/page.json": "5d36360dc809939c04618b9b41919216dda70da1128c0f98105e7e4168535238",
+  "definition/pages/6a692d13619c1d4c0146/visuals/c62803c0b4a8a11ac705/visual.json": "d38e62eae93c4a7fa63c6a4e1148319c4f0d9c2235b0cee4b3c3119afaa5d3f1",
+  "definition/pages/6a692d13619c1d4c0146/visuals/ca909884eb63347a3230/visual.json": "e73ceb53ce4e80bffb4c69023d6c1be7e88b88a1f31a3549792f0632b9791eaa",
+  "definition/pages/7ff0fe0c073680bf0a0a/page.json": "06449f6d74aaa91ca7674d4fc5bd208b94c78d02400672c99f8aba4508ba42b8",
+  "definition/pages/7ff0fe0c073680bf0a0a/visuals/613a5eb9d92c04d36ed9/visual.json": "3c53b0fb06ac2f658be40f9c40f7e89b96134a1a3b0a65fe15d2a46d62c514c8",
+  "definition/pages/7ff0fe0c073680bf0a0a/visuals/6fc4c61fa2370e3860d6/visual.json": "89013a98020a9c1ad82e563b5966e96b1dcc14a26b6b20ef95a72cd4f27e1fc1",
+  "definition/pages/7ff0fe0c073680bf0a0a/visuals/f1eebfa6e729394009f0/visual.json": "40d2b2d69ca9052ddad2e1213bf4cc1dd0a1745a6348c1661d44bf0ec7cd8287",
+  "definition/pages/9da83ebb60d2a9b6f93c/page.json": "668da048aec8fd9c49a351d8245f677355c37fb3fbf6841b37e88d9c78574770",
+  "definition/pages/9da83ebb60d2a9b6f93c/visuals/60d12bf9b03660b79d83/visual.json": "39ca1fa8d4cab6c339fc2e482ea0c8a9468be5cb48fe2135f601e30964e8b2f8",
+  "definition/pages/9da83ebb60d2a9b6f93c/visuals/722a54d9247cc70c1482/visual.json": "f4723cfceeebecfe1f218dc6e0414d6574dc6097fbef80c2dc47300084ba39d6",
+  "definition/pages/9da83ebb60d2a9b6f93c/visuals/99369e6cb0b58ae2163c/visual.json": "7cbe68a7318e0a4cb19263311ce736633b66866c90503f5146d434c772fbac56",
+  "definition/pages/a64513b45bebfc0ac087/page.json": "a21bc645cf9bf9477f209e441f2dc22ef84b5a182a72d25453245ab2ccd8f8bb",
+  "definition/pages/a64513b45bebfc0ac087/visuals/7092acbfda2f8eb68068/visual.json": "0fb77c2e88dc28de15fb0cfe8d30fa76e8aa08428fab46f844c8391b0a9153da",
+  "definition/pages/a64513b45bebfc0ac087/visuals/7cbdd30d6b930d104ef3/visual.json": "3956b1c419e5a573bfc146b85eb51fc392f5f9a04631bd52bfdc250b3097d8b4",
+  "definition/pages/a64513b45bebfc0ac087/visuals/b571d3b4b4d70d521212/visual.json": "3137d9aad646af76df24bfc8564e4195d8c4e9165e25ef4bcd4f4b7fe03b32b5",
+  "definition/pages/b43dac64f553657de4fa/page.json": "788ea0bb6e779f5022a9e8bdb0ca493dfa65a924c7d7b175491627ca60ed9de5",
+  "definition/pages/b43dac64f553657de4fa/visuals/0a275a6c519d465678a8/visual.json": "61e430ad0fcfb3c40631a18c91bfe8a25052c5569c2a987ce66a2ca1783e42c1",
+  "definition/pages/b43dac64f553657de4fa/visuals/3f35598e57e88fd2586d/visual.json": "efcdd3e5b7df2559aed46e77085d860d4303ba4d258c3bc1b3f0cfc8165dc353",
+  "definition/pages/b43dac64f553657de4fa/visuals/462c399f6f89a6ece480/visual.json": "c8a7dc375648905153206a295b3ece39b2d341d7d6a683cecaa0f35ce880b7a0",
+  "definition/pages/b43dac64f553657de4fa/visuals/8f9df9a9d84602553602/visual.json": "fb99fc6104b1ece71eff54ec37e48149ea465acb99b348dd78313065ab2a0463",
+  "definition/pages/b43dac64f553657de4fa/visuals/a13db83360941fc5dc39/visual.json": "332cf6c06d9b5765f0298d4e190d272c7ee4e6b4441bdbd9a87d745f0e433833",
+  "definition/pages/b43dac64f553657de4fa/visuals/d053611a9fb092705a56/visual.json": "9333de1280e50177210fb9eb423b1f34934da76f46bb32b172a5a33fba132360",
+  "definition/pages/b43dac64f553657de4fa/visuals/f2bb2a86f383ccbdc47c/visual.json": "64fa8ffb57b21a1ee3e3f70bb519c8bc5e63c841e95c717cc242349a49b9c667",
+  "definition/pages/be67f8c71f64ae5ca4cf/page.json": "319f9131eb2e36b2e8c47f989aef6de8c4c306a6082816d2f7d59a80cce21444",
+  "definition/pages/be67f8c71f64ae5ca4cf/visuals/415f4b1484ebb3c83b6c/visual.json": "1113700d56ee3b50635141e3810c4f1c9648c8acaa2511e5d008fc45e624a3f1",
+  "definition/pages/be67f8c71f64ae5ca4cf/visuals/6c15ac952cf2eb46c0a2/visual.json": "2ed5e171a3d0fcd00fc7f4d369f2fb1b78522c8a35426e6191aab56ea83a9298",
+  "definition/pages/be67f8c71f64ae5ca4cf/visuals/e7f4e23a26bbc8374343/visual.json": "013467eabff3bb2eedfca83a6d9fffba2f6f7a384b9d444d1cfb5af3977052ff",
+  "definition/pages/be67f8c71f64ae5ca4cf/visuals/fa46a46d946e6714c3f5/visual.json": "64b861bd090ac06aeb2bbf65a502449f7bed9f2c26413521d18dd1dfe5df4f9d",
+  "definition/pages/c471342038fb53e0861b/page.json": "0ecf532cb9f2c3ec2735aaf57897b4969e36c563b315eb2f92326df6f4052760",
+  "definition/pages/c471342038fb53e0861b/visuals/4ddcf062b4975d2a8988/visual.json": "c5b1e01221114d08bee736a31defcf0276a892147ac3eaf699607366da356b57",
+  "definition/pages/c471342038fb53e0861b/visuals/910c3dc77b083b615787/visual.json": "d0a4c4516f73d0e2df6a736887eedcdc82a620f497efda0951f199265e4717c2",
+  "definition/pages/c471342038fb53e0861b/visuals/cf508be92b39747d8c21/visual.json": "7017ec890bd7aea12dfdd83b59db811c4e31ca769eb5f04733d183a33423c5be",
+  "definition/pages/c471342038fb53e0861b/visuals/d0b386b4d6f670e003cf/visual.json": "0f400ad15ebd56358e66cdc7db7339edab8f5325a6e3da314bc4f26474d9f302",
+  "definition/pages/c471342038fb53e0861b/visuals/d9d6d2bd8a3e77d10725/visual.json": "7ce2ebab2e4c9ce2175004e9b3bc56c705d50e2c5bd950cae14b78f591baff8d",
+  "definition/pages/c471342038fb53e0861b/visuals/da02b919ae46d25bb08d/visual.json": "e327ea93d17cda9b735038d2b000cb88e761b23407a0be58e084453447d88c4b",
+  "definition/pages/c471342038fb53e0861b/visuals/df33f7e528c78ce86c83/visual.json": "1fed1938c19460438e8beed706a70e7be2a1deac39e8ac65cb72008e027fa0ac",
+  "definition/pages/cff2ec5da1c1b840edbc/page.json": "8334f64e14fdab5125528bf469b0ab4f848dff60a7d917ed35bdd1a87f35fea4",
+  "definition/pages/cff2ec5da1c1b840edbc/visuals/6e3cb8ba77c15f76ae12/visual.json": "cf09a602443c1af2a292dd06da7d320ea1c9479bccaeb99709003c57705dda1d",
+  "definition/pages/cff2ec5da1c1b840edbc/visuals/d19dc4f7d5330ade5672/visual.json": "47017b4d00c32f350b0cf417ebb20f310eff4b04d2f388125b051d0a21254134",
+  "definition/pages/db07aeebada30e0787d9/page.json": "c09398d54547cc121d5c7c8af66d1415f3345082de45ec44de41d18cd58b182b",
+  "definition/pages/db07aeebada30e0787d9/visuals/3059ccc336652e13998a/visual.json": "9d8ca7e91de757c517698692dd00dee9308fe75767178f6ffe1b1b200dd826b3",
+  "definition/pages/db07aeebada30e0787d9/visuals/5c6bc5bd37bb6fc81305/visual.json": "c511f8f3d722ddf49e55eb5ab740e0ba787e8822e873da4bf95c60cfff3039ae",
+  "definition/pages/db07aeebada30e0787d9/visuals/8802056da1b3eb40e560/visual.json": "71156019b776503d84989091f1b57549cfc32573311e01852195acd9793277e7",
+  "definition/pages/ddd3ef838cdbf86fef72/page.json": "fe76e0fb88c4ebf82065614a7280e5dba487817eb2bf7205eb3de453495e5320",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/0b1d54b8cf0b2dfbc20e/visual.json": "bb158b1cd1715ec0e824d1c6cec62bd1434283e5165d4a9db0b809b0042c5062",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/29b270234f0cc5d02444/visual.json": "ffed02312c1cf933d11702a42eee57b83204c72f1c0aba2ebd11ca8f9fb5e2d0",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/a0ab587abe7c5851a357/visual.json": "65f2c3d330fdee6b275cb2ba389ed621cb58d1fb1ffacc185517c4496c6e122b",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/b27aac865045f7784c2c/visual.json": "4832e0004088b2ddec9ea2f6a681187ed60c1d0f3ec66aa320fe6b388b9bd7ec",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/d04cd4b17d1b84d2d3c7/visual.json": "839a57c1f17bf1038e71371d7137e1434a1acd9d748e0df4eef8e37d40115ef6",
+  "definition/pages/ddd3ef838cdbf86fef72/visuals/f5529e254560eeb49764/visual.json": "d74336c9e96296334538a7aa53c1655f798b4bd60901aa90fdefdf39011b16df",
+  "definition/pages/pages.json": "793603bcd74a50c71f2ffa7ea59b3314dc638914d98867a274a42219817a963a",
+  "definition/report.json": "79f1761ade1acaad086598f00ec62bcf1c75fbbc4792918582a8226bfcf0340c",
+  "definition/version.json": "c8bdd966a85f1eaab4312d2096b6d7b508243e4d7bc5a4d25af3cfcb1056a4e7"
+ },
+ "examples": {
+  "sales-mix.yaml": {
+   ".blueprint.manifest.json": "36870ae9f9e073f191d869b1f008c75088e9ec84284e6eea81ca7581e3ac3f72",
+   ".platform": "1b3e8cfc952d516057167b2ac353eb18cd6303c4673cc53891e64cbfa9cb9a18",
+   "StaticResources/SharedResources/BaseThemes/Fluent2-CY26SU10.json": "781f98416b262f95d1f7860f5037bb8bd4dd00ceef17f56382864ac3aed5d3e8",
+   "definition.pbir": "245713943398b6e0572e767d64850895e6f90840156710d3ceb54930567cfddc",
+   "definition/pages/6a692d13619c1d4c0146/page.json": "5d36360dc809939c04618b9b41919216dda70da1128c0f98105e7e4168535238",
+   "definition/pages/6a692d13619c1d4c0146/visuals/c62803c0b4a8a11ac705/visual.json": "13630a0e54059dafe9b49b247c2326776dc89170b4532b8459eb156b9f6b00ee",
+   "definition/pages/6a692d13619c1d4c0146/visuals/ca909884eb63347a3230/visual.json": "052a8fa7e8017ab59b4d4e155ecb4e93a781130a67579ddbd4a6ccef285f17ff",
+   "definition/pages/7e720744baab9a88b3e9/page.json": "b051be593278b3da0d1bc0a133d75b41965d5c41e9603bd4bf0a0ec681384c1a",
+   "definition/pages/7e720744baab9a88b3e9/visuals/1497e9a3b13573ebf328/visual.json": "41eaac1855e88ff029ea1efcab21b94e4bcb834ecb510681a7490ee052326a19",
+   "definition/pages/7e720744baab9a88b3e9/visuals/6ebfba027f939eb749ee/visual.json": "f3908f2ab488bd3a2cfff075dc2a1fcc5935165f69e543fbfa869158a2e4f431",
+   "definition/pages/7e720744baab9a88b3e9/visuals/db003e94824c8ff79407/visual.json": "7ff7e122b381792e1b3dcceb2ebf1615f2353fbc67479a4ce68c9c0a427b7929",
+   "definition/pages/pages.json": "d162bc18035f4ccb45f33b2ca19c62380b7bc970536755cb9869af47945a5450",
+   "definition/report.json": "6c7f1b3b1b11ded98f138e6196536e55147074f3f2a27d7308200b33b1334e56",
+   "definition/version.json": "c8bdd966a85f1eaab4312d2096b6d7b508243e4d7bc5a4d25af3cfcb1056a4e7"
+  },
+  "sales-overview.yaml": {
+   ".blueprint.manifest.json": "ed42e0514ec12e77d74b9209a5d8a1701f5692b3e18e047d293aaefa63303c6e",
+   ".platform": "1b3e8cfc952d516057167b2ac353eb18cd6303c4673cc53891e64cbfa9cb9a18",
+   "StaticResources/SharedResources/BaseThemes/Fluent2-CY26SU10.json": "781f98416b262f95d1f7860f5037bb8bd4dd00ceef17f56382864ac3aed5d3e8",
+   "definition.pbir": "245713943398b6e0572e767d64850895e6f90840156710d3ceb54930567cfddc",
+   "definition/pages/6a692d13619c1d4c0146/page.json": "5d36360dc809939c04618b9b41919216dda70da1128c0f98105e7e4168535238",
+   "definition/pages/6a692d13619c1d4c0146/visuals/c62803c0b4a8a11ac705/visual.json": "13630a0e54059dafe9b49b247c2326776dc89170b4532b8459eb156b9f6b00ee",
+   "definition/pages/6a692d13619c1d4c0146/visuals/ca909884eb63347a3230/visual.json": "052a8fa7e8017ab59b4d4e155ecb4e93a781130a67579ddbd4a6ccef285f17ff",
+   "definition/pages/b1df9ce53010a81607ce/page.json": "b6f256cca255dec60e190919afc02e5a7d656e818f7594168533c717fbb01d49",
+   "definition/pages/b1df9ce53010a81607ce/visuals/33677126057fa2308cba/visual.json": "07da253847698b594c071a711ca0faa3d8227df2a860a6fbd9ee85eb4208ff70",
+   "definition/pages/b1df9ce53010a81607ce/visuals/816ec20d4825d39a3037/visual.json": "3519bab8586b16e4660499a30d8b25e910b256767431a45f8f2c2856c9a6e0e2",
+   "definition/pages/b1df9ce53010a81607ce/visuals/b4f94ad3cfcc67642873/visual.json": "b2c09880645573746701a6dc2eddd287b9eaa9845a479a66b1c071639af343c7",
+   "definition/pages/pages.json": "4ceba193072e0bcbeef6aedc6250a6fea0b6c3b4cdfad27e04563fc30dc610df",
+   "definition/report.json": "6c7f1b3b1b11ded98f138e6196536e55147074f3f2a27d7308200b33b1334e56",
+   "definition/version.json": "c8bdd966a85f1eaab4312d2096b6d7b508243e4d7bc5a4d25af3cfcb1056a4e7"
+  }
+ },
+ "layouts": {
+  "blueprint/starter/layouts/dashboard-6@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     440,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     864,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     400,
+     432,
+     "line"
+    ],
+    [
+     "main#2",
+     440,
+     272,
+     400,
+     432,
+     "column"
+    ],
+    [
+     "main#3",
+     864,
+     272,
+     400,
+     432,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/dashboard-6@1366x768/8/16/24": {
+   "notes": [
+    "layout 'dashboard-6': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     472,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     928,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     416,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     472,
+     288,
+     416,
+     464,
+     "column"
+    ],
+    [
+     "main#3",
+     928,
+     288,
+     416,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/dashboard-6@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     656,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     1296,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     608,
+     792,
+     "line"
+    ],
+    [
+     "main#2",
+     656,
+     272,
+     608,
+     792,
+     "column"
+    ],
+    [
+     "main#3",
+     1296,
+     272,
+     608,
+     792,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/dashboard-6@400x300/8/8/8": {
+   "notes": [
+    "layout 'dashboard-6': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     144,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     280,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     112,
+     40,
+     "line"
+    ],
+    [
+     "main#2",
+     144,
+     248,
+     112,
+     40,
+     "column"
+    ],
+    [
+     "main#3",
+     280,
+     248,
+     112,
+     40,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/dashboard-6@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     328,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     648,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     304,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     328,
+     248,
+     304,
+     464,
+     "column"
+    ],
+    [
+     "main#3",
+     648,
+     248,
+     304,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/grid-2x3@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     400,
+     296,
+     "line"
+    ],
+    [
+     "main#2",
+     440,
+     96,
+     400,
+     296,
+     "column"
+    ],
+    [
+     "main#3",
+     864,
+     96,
+     400,
+     296,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     408,
+     400,
+     296,
+     "donut"
+    ],
+    [
+     "main#5",
+     440,
+     408,
+     400,
+     296,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     864,
+     408,
+     400,
+     296,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/grid-2x3@1366x768/8/16/24": {
+   "notes": [
+    "layout 'grid-2x3': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     416,
+     312,
+     "line"
+    ],
+    [
+     "main#2",
+     472,
+     104,
+     416,
+     312,
+     "column"
+    ],
+    [
+     "main#3",
+     928,
+     104,
+     416,
+     312,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     440,
+     416,
+     312,
+     "donut"
+    ],
+    [
+     "main#5",
+     472,
+     440,
+     416,
+     312,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     928,
+     440,
+     416,
+     312,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/grid-2x3@1920x1080/8/16/16": {
+   "notes": [
+    "layout 'grid-2x3': the bottom margin is 24px, not 16px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     608,
+     472,
+     "line"
+    ],
+    [
+     "main#2",
+     656,
+     96,
+     608,
+     472,
+     "column"
+    ],
+    [
+     "main#3",
+     1296,
+     96,
+     608,
+     472,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     584,
+     608,
+     472,
+     "donut"
+    ],
+    [
+     "main#5",
+     656,
+     584,
+     608,
+     472,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     1296,
+     584,
+     608,
+     472,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/grid-2x3@400x300/8/8/8": {
+   "notes": [
+    "layout 'grid-2x3': the bottom margin is 20px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     112,
+     96,
+     "line"
+    ],
+    [
+     "main#2",
+     144,
+     80,
+     112,
+     96,
+     "column"
+    ],
+    [
+     "main#3",
+     280,
+     80,
+     112,
+     96,
+     "bar"
+    ],
+    [
+     "main#4",
+     8,
+     184,
+     112,
+     96,
+     "donut"
+    ],
+    [
+     "main#5",
+     144,
+     184,
+     112,
+     96,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     280,
+     184,
+     112,
+     96,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/grid-2x3@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     304,
+     312,
+     "line"
+    ],
+    [
+     "main#2",
+     328,
+     80,
+     304,
+     312,
+     "column"
+    ],
+    [
+     "main#3",
+     648,
+     80,
+     304,
+     312,
+     "bar"
+    ],
+    [
+     "main#4",
+     8,
+     400,
+     304,
+     312,
+     "donut"
+    ],
+    [
+     "main#5",
+     328,
+     400,
+     304,
+     312,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     648,
+     400,
+     304,
+     312,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/kpi-row-plus-detail@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     336,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     656,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     976,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     1248,
+     432,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/kpi-row-plus-detail@1366x768/8/16/24": {
+   "notes": [
+    "layout 'kpi-row-plus-detail': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     360,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     704,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     1048,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     1328,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/kpi-row-plus-detail@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     496,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     976,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     1456,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     1888,
+     792,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/kpi-row-plus-detail@400x300/8/8/8": {
+   "notes": [
+    "layout 'kpi-row-plus-detail': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     112,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     216,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     320,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     384,
+     40,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/kpi-row-plus-detail@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     248,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     488,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     728,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     944,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/one-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     1248,
+     608,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/one-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'one-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     1328,
+     648,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/one-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     1888,
+     968,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/one-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'one-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     384,
+     208,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/one-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     944,
+     632,
+     "table"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-4-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1248,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     616,
+     432,
+     "line"
+    ],
+    [
+     "main#2",
+     648,
+     272,
+     616,
+     432,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-4-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'standard-4-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     1328,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     648,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     696,
+     288,
+     648,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-4-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1888,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     936,
+     792,
+     "line"
+    ],
+    [
+     "main#2",
+     968,
+     272,
+     936,
+     792,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-4-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'standard-4-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     384,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     184,
+     40,
+     "line"
+    ],
+    [
+     "main#2",
+     208,
+     248,
+     184,
+     40,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-4-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     944,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     468,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     484,
+     248,
+     468,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-dashboard@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     616,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     648,
+     96,
+     616,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     616,
+     432,
+     "line"
+    ],
+    [
+     "main#2",
+     648,
+     272,
+     616,
+     432,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-dashboard@1366x768/8/16/24": {
+   "notes": [
+    "layout 'standard-dashboard': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     648,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     696,
+     104,
+     648,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     648,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     696,
+     288,
+     648,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-dashboard@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     936,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     968,
+     96,
+     936,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     936,
+     792,
+     "line"
+    ],
+    [
+     "main#2",
+     968,
+     272,
+     936,
+     792,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-dashboard@400x300/8/8/8": {
+   "notes": [
+    "layout 'standard-dashboard': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     184,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     208,
+     80,
+     184,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     184,
+     40,
+     "line"
+    ],
+    [
+     "main#2",
+     208,
+     248,
+     184,
+     40,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/standard-dashboard@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     468,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     484,
+     80,
+     468,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     468,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     484,
+     248,
+     468,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/two-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     616,
+     608,
+     "line"
+    ],
+    [
+     "main#2",
+     648,
+     96,
+     616,
+     608,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/two-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'two-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     648,
+     648,
+     "line"
+    ],
+    [
+     "main#2",
+     696,
+     104,
+     648,
+     648,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/two-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     936,
+     968,
+     "line"
+    ],
+    [
+     "main#2",
+     968,
+     96,
+     936,
+     968,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/two-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'two-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     184,
+     208,
+     "line"
+    ],
+    [
+     "main#2",
+     208,
+     80,
+     184,
+     208,
+     "column"
+    ]
+   ]
+  },
+  "blueprint/starter/layouts/two-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     468,
+     632,
+     "line"
+    ],
+    [
+     "main#2",
+     484,
+     80,
+     468,
+     632,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/dashboard-6@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     440,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     864,
+     96,
+     400,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     400,
+     432,
+     "line"
+    ],
+    [
+     "main#2",
+     440,
+     272,
+     400,
+     432,
+     "column"
+    ],
+    [
+     "main#3",
+     864,
+     272,
+     400,
+     432,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/dashboard-6@1366x768/8/16/24": {
+   "notes": [
+    "layout 'dashboard-6': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     472,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     928,
+     104,
+     416,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     416,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     472,
+     288,
+     416,
+     464,
+     "column"
+    ],
+    [
+     "main#3",
+     928,
+     288,
+     416,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/dashboard-6@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     656,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     1296,
+     96,
+     608,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     608,
+     792,
+     "line"
+    ],
+    [
+     "main#2",
+     656,
+     272,
+     608,
+     792,
+     "column"
+    ],
+    [
+     "main#3",
+     1296,
+     272,
+     608,
+     792,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/dashboard-6@400x300/8/8/8": {
+   "notes": [
+    "layout 'dashboard-6': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     144,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     280,
+     80,
+     112,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     112,
+     40,
+     "line"
+    ],
+    [
+     "main#2",
+     144,
+     248,
+     112,
+     40,
+     "column"
+    ],
+    [
+     "main#3",
+     280,
+     248,
+     112,
+     40,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/dashboard-6@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     328,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     648,
+     80,
+     304,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     304,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     328,
+     248,
+     304,
+     464,
+     "column"
+    ],
+    [
+     "main#3",
+     648,
+     248,
+     304,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/grid-2x3@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     400,
+     296,
+     "line"
+    ],
+    [
+     "main#2",
+     440,
+     96,
+     400,
+     296,
+     "column"
+    ],
+    [
+     "main#3",
+     864,
+     96,
+     400,
+     296,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     408,
+     400,
+     296,
+     "donut"
+    ],
+    [
+     "main#5",
+     440,
+     408,
+     400,
+     296,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     864,
+     408,
+     400,
+     296,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/grid-2x3@1366x768/8/16/24": {
+   "notes": [
+    "layout 'grid-2x3': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     416,
+     312,
+     "line"
+    ],
+    [
+     "main#2",
+     472,
+     104,
+     416,
+     312,
+     "column"
+    ],
+    [
+     "main#3",
+     928,
+     104,
+     416,
+     312,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     440,
+     416,
+     312,
+     "donut"
+    ],
+    [
+     "main#5",
+     472,
+     440,
+     416,
+     312,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     928,
+     440,
+     416,
+     312,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/grid-2x3@1920x1080/8/16/16": {
+   "notes": [
+    "layout 'grid-2x3': the bottom margin is 24px, not 16px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     608,
+     472,
+     "line"
+    ],
+    [
+     "main#2",
+     656,
+     96,
+     608,
+     472,
+     "column"
+    ],
+    [
+     "main#3",
+     1296,
+     96,
+     608,
+     472,
+     "bar"
+    ],
+    [
+     "main#4",
+     16,
+     584,
+     608,
+     472,
+     "donut"
+    ],
+    [
+     "main#5",
+     656,
+     584,
+     608,
+     472,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     1296,
+     584,
+     608,
+     472,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/grid-2x3@400x300/8/8/8": {
+   "notes": [
+    "layout 'grid-2x3': the bottom margin is 20px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     112,
+     96,
+     "line"
+    ],
+    [
+     "main#2",
+     144,
+     80,
+     112,
+     96,
+     "column"
+    ],
+    [
+     "main#3",
+     280,
+     80,
+     112,
+     96,
+     "bar"
+    ],
+    [
+     "main#4",
+     8,
+     184,
+     112,
+     96,
+     "donut"
+    ],
+    [
+     "main#5",
+     144,
+     184,
+     112,
+     96,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     280,
+     184,
+     112,
+     96,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/grid-2x3@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     304,
+     312,
+     "line"
+    ],
+    [
+     "main#2",
+     328,
+     80,
+     304,
+     312,
+     "column"
+    ],
+    [
+     "main#3",
+     648,
+     80,
+     304,
+     312,
+     "bar"
+    ],
+    [
+     "main#4",
+     8,
+     400,
+     304,
+     312,
+     "donut"
+    ],
+    [
+     "main#5",
+     328,
+     400,
+     304,
+     312,
+     "stacked-column"
+    ],
+    [
+     "main#6",
+     648,
+     400,
+     304,
+     312,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/kpi-row-plus-detail@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     336,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     656,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     976,
+     96,
+     288,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     1248,
+     432,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/kpi-row-plus-detail@1366x768/8/16/24": {
+   "notes": [
+    "layout 'kpi-row-plus-detail': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     360,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     704,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     1048,
+     104,
+     296,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     1328,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/kpi-row-plus-detail@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     496,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     976,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     1456,
+     96,
+     448,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     1888,
+     792,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/kpi-row-plus-detail@400x300/8/8/8": {
+   "notes": [
+    "layout 'kpi-row-plus-detail': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     112,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     216,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     320,
+     80,
+     72,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     384,
+     40,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/kpi-row-plus-detail@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#2",
+     248,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#3",
+     488,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "kpi-row#4",
+     728,
+     80,
+     224,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     944,
+     464,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/one-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     1248,
+     608,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/one-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'one-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     1328,
+     648,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/one-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     1888,
+     968,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/one-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'one-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     384,
+     208,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/one-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     944,
+     632,
+     "table"
+    ]
+   ]
+  },
+  "guidelines/layouts/standard-4-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1248,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     616,
+     432,
+     "line"
+    ],
+    [
+     "main#2",
+     648,
+     272,
+     616,
+     432,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/standard-4-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'standard-4-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     1328,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     288,
+     648,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     696,
+     288,
+     648,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/standard-4-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1888,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     272,
+     936,
+     792,
+     "line"
+    ],
+    [
+     "main#2",
+     968,
+     272,
+     936,
+     792,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/standard-4-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'standard-4-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     384,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     184,
+     40,
+     "line"
+    ],
+    [
+     "main#2",
+     208,
+     248,
+     184,
+     40,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/standard-4-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     944,
+     160,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     248,
+     468,
+     464,
+     "line"
+    ],
+    [
+     "main#2",
+     484,
+     248,
+     468,
+     464,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/two-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     616,
+     608,
+     "line"
+    ],
+    [
+     "main#2",
+     648,
+     96,
+     616,
+     608,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/two-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'two-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     104,
+     648,
+     648,
+     "line"
+    ],
+    [
+     "main#2",
+     696,
+     104,
+     648,
+     648,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/two-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     96,
+     936,
+     968,
+     "line"
+    ],
+    [
+     "main#2",
+     968,
+     96,
+     936,
+     968,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/two-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'two-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     184,
+     208,
+     "line"
+    ],
+    [
+     "main#2",
+     208,
+     80,
+     184,
+     208,
+     "column"
+    ]
+   ]
+  },
+  "guidelines/layouts/two-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     80,
+     468,
+     632,
+     "line"
+    ],
+    [
+     "main#2",
+     484,
+     80,
+     468,
+     632,
+     "column"
+    ]
+   ]
+  },
+  "tests/pinned-layouts/standard-4-up@1280x720/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1248,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1248,
+     120,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     232,
+     616,
+     472,
+     null
+    ],
+    [
+     "main#2",
+     648,
+     232,
+     616,
+     472,
+     null
+    ]
+   ]
+  },
+  "tests/pinned-layouts/standard-4-up@1366x768/8/16/24": {
+   "notes": [
+    "layout 'standard-4-up': the right margin is 22px, not 16px: 1366 - 2x16 isn't a multiple of the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1328,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     104,
+     1328,
+     120,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     248,
+     648,
+     504,
+     null
+    ],
+    [
+     "main#2",
+     696,
+     248,
+     648,
+     504,
+     null
+    ]
+   ]
+  },
+  "tests/pinned-layouts/standard-4-up@1920x1080/8/16/16": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     16,
+     16,
+     1888,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     16,
+     96,
+     1888,
+     120,
+     null
+    ],
+    [
+     "main#1",
+     16,
+     232,
+     936,
+     832,
+     null
+    ],
+    [
+     "main#2",
+     968,
+     232,
+     936,
+     832,
+     null
+    ]
+   ]
+  },
+  "tests/pinned-layouts/standard-4-up@400x300/8/8/8": {
+   "notes": [
+    "layout 'standard-4-up': the bottom margin is 12px, not 8px, to keep every row on the 8px grid"
+   ],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     384,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     384,
+     120,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     208,
+     184,
+     80,
+     null
+    ],
+    [
+     "main#2",
+     208,
+     208,
+     184,
+     80,
+     null
+    ]
+   ]
+  },
+  "tests/pinned-layouts/standard-4-up@960x720/4/8/8": {
+   "notes": [],
+   "regions": [
+    [
+     "header#1",
+     8,
+     8,
+     944,
+     64,
+     null
+    ],
+    [
+     "kpi-row#1",
+     8,
+     80,
+     944,
+     120,
+     null
+    ],
+    [
+     "main#1",
+     8,
+     208,
+     468,
+     504,
+     null
+    ],
+    [
+     "main#2",
+     484,
+     208,
+     468,
+     504,
+     null
+    ]
+   ]
+  }
+ }
+}
