@@ -17,7 +17,14 @@ They are written up front for one reason: the prediction has to exist **before**
 or the probe just confirms whatever we see. Writing them while the evidence is out of reach is
 the one part of the loop that doesn't need Desktop.
 
-## What is here: nothing
+## What is here
+
+**`size-floors/`** (`PROBE = "NN"`): one page per visual type, each type at 16 sizes (widths
+120-560, heights 80-240), built entirely by `bp apply`. It settles each type's `min_size` (the
+comfortable and hard floors in its contract, `docs/visuals.md`), which today only kpi and card
+have (160px of height, measured 2026-11-10). Predictions F1-F7 are in its docstring.
+
+## Run
 
 **Probe 60** (`accept-elements/`) ran on 2026-12-13 and is now `scripts/probe_accept_elements.py`
 (evidence `docs/probes/60-accept-elements.diff`, facts in `schema.md` "Images, buttons and shapes accepted, probe 60").

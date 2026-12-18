@@ -112,6 +112,53 @@ class TextPart:
 
 
 @dataclass(frozen=True)
+class MinSize:
+    """A visual type's size floors (``min_size:`` in its contract). ``comfortable``: under it the
+    type draws but loses something (a warning). ``hard``: under it the type is unreadable, so
+    `apply` refuses the plan. Each is (width, height), None where nothing is set. ``provisional``:
+    the numbers aren't measured in Desktop yet (scripts/probe_size_floors.py), and messages say so.
+    ``why`` is what is lost under ``comfortable``, for the message."""
+    comfortable: tuple[int | None, int | None] = (None, None)
+    hard: tuple[int | None, int | None] = (None, None)
+    provisional: bool = True
+    why: str = ""
+
+    def short(self, width: float, height: float, which: str) -> bool:
+        """Whether a ``width`` x ``height`` box is under the ``comfortable`` or ``hard`` floor."""
+        w, h = getattr(self, which)
+        return (w is not None and width < w) or (h is not None and height < h)
+
+    def text(self, which: str) -> str:
+        """The floor as words, e.g. "160px of height" or "200x160"."""
+        w, h = getattr(self, which)
+        if w is not None and h is not None:
+            return f"{w}x{h}"
+        return f"{w}px of width" if w is not None else f"{h}px of height"
+
+
+def _min_size(raw: Any, where: str) -> MinSize | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) - {"comfortable", "hard", "provisional", "why"}:
+        raise ContractError(f"{where}: min_size takes comfortable, hard, provisional and why")
+    pairs = {}
+    for which in ("comfortable", "hard"):
+        box = raw.get(which) or {}
+        if not isinstance(box, dict) or set(box) - {"width", "height"} or not all(
+                isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in box.values()):
+            raise ContractError(f"{where}: min_size.{which} is {{width, height}} in pixels")
+        pairs[which] = (box.get("width"), box.get("height"))
+    for i in (0, 1):  # a hard floor above the comfortable one would make the warning unreachable
+        c, h = pairs["comfortable"][i], pairs["hard"][i]
+        if c is not None and h is not None and h > c:
+            raise ContractError(f"{where}: min_size.hard is above min_size.comfortable")
+    if not isinstance(raw.get("provisional", True), bool):
+        raise ContractError(f"{where}: min_size.provisional is true or false")
+    return MinSize(pairs["comfortable"], pairs["hard"], raw.get("provisional", True),
+                   str(raw.get("why", "")))
+
+
+@dataclass(frozen=True)
 class Contract:
     type: str
     visual_type: str
@@ -129,6 +176,7 @@ class Contract:
     # takes `tooltip_page:`, a report page shown on hover (`visualContainerObjects.visualTooltip`,
     # probe 61)
     tooltip_page: bool = False
+    min_size: MinSize | None = None  # size floors (``min_size:``); None: none known
 
     @property
     def active_roles(self) -> frozenset[str]:
@@ -261,7 +309,8 @@ def _contract(data: dict, where: str, stem: str) -> Contract:
                     literals[key] = str(raw)
             options[name] = Option(name, spec["object"], spec["property"], literals, props)
         contract = Contract(data["type"], data["visual_type"], data["region"], slots, options,
-                            **_elements(data, where), tooltip_page=bool(data.get("tooltip_page", False)))
+                            **_elements(data, where), tooltip_page=bool(data.get("tooltip_page", False)),
+                            min_size=_min_size(data.get("min_size"), where))
         for slot in slots.values():
             unknown = [s for s in slot.list_excludes if s not in slots]
             if unknown or (slot.list_excludes and not slot.ordered):

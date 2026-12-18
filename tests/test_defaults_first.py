@@ -1,11 +1,12 @@
-"""Defaults first: one defaults file, layers over it, provenance, the version pin, and the
-defaults a layout and a spec may leave to Blueprint.
+"""Defaults first: one defaults file, layers over it, provenance, the version pin, the defaults a
+layout and a spec may leave to Blueprint, and size floors (warning vs refusal).
 
 That moving a default changes no output is tests/test_defaults_regression.py's job.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import shutil
 from pathlib import Path
@@ -13,8 +14,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from blueprint import guidelines, layouts, scaffold, spec
+from blueprint import guidelines, layouts, scaffold, spec, validate
 from blueprint.cli import main
+from blueprint.pbir.reader import read_report
+from blueprint.slots import contracts
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "guidelines" / "example.yaml"
@@ -189,16 +192,109 @@ def test_describe_resolved_splits_what_a_file_set_from_the_defaults(capsys):
     assert r["defaults"]["canvas.tooltip.width"] == 400 and "spacing.margin" not in r["defaults"]
 
 
-# Each shipped defaults_version and the digest of every default it covers: defaults.yaml's values. Changing a default
+# --- size floors: a warning under comfortable, a refusal under hard -------------------------------
+
+
+def _kpi_row_spec(tmp_path: Path) -> Path:
+    return _write(tmp_path / "floors.yaml", "page: Floors\nlayout: standard-4-up\nvisuals:\n"
+                  "  - type: header\n"
+                  "  - {type: card, id: total, region: kpi-row, slots: {value: '[Total Amount]'}}\n")
+
+
+def _fixture(tmp_path: Path, card_chart_fixture: Path) -> Path:
+    shutil.copytree(card_chart_fixture.parent, tmp_path / "proj")
+    return tmp_path / "proj" / "Fixture.Report"
+
+
+PINNED_LAYOUTS = ["--set", f"layouts.search_path=['{PINNED}']"]  # standard-4-up at 120px
+
+
+def test_under_the_comfortable_floor_apply_and_check_warn(tmp_path, capsys, card_chart_fixture):
+    report = _fixture(tmp_path, card_chart_fixture)
+    assert main(["apply", str(_kpi_row_spec(tmp_path)), "--report", str(report),
+                 "--guidelines", str(GUIDE), *PINNED_LAYOUTS]) == 0
+    out = capsys.readouterr().out
+    assert ("total (card) in region kpi-row#1 is 1248x120; a card needs at least 160px of height "
+            "(Desktop clips a titled card's label); use a taller kpi-row row") in out
+    assert "provisional" not in out  # measured
+    found = [f for f in validate.check_report(read_report(report), guidelines.load(GUIDE)).findings
+             if f.rule.startswith("size")]
+    assert [(f.rule, f.severity) for f in found] == [("size", "warning")]
+
+
+def test_under_a_hard_floor_apply_refuses_and_check_errs(tmp_path, capsys, card_chart_fixture,
+                                                         monkeypatch):
+    report = _fixture(tmp_path, card_chart_fixture)
+    floor = dataclasses.replace(contracts()["card"].min_size, hard=(None, 140), provisional=True)
+    tall = {**contracts(), "card": dataclasses.replace(contracts()["card"], min_size=floor)}
+    monkeypatch.setattr(layouts, "contracts", lambda *a: tall)
+    before = {p: p.read_bytes() for p in report.rglob("*") if p.is_file()}
+    assert main(["apply", str(_kpi_row_spec(tmp_path)), "--report", str(report),
+                 "--guidelines", str(GUIDE), *PINNED_LAYOUTS]) == 2
+    err = capsys.readouterr().err
+    assert "a card needs at least 140px of height; use a taller kpi-row row" in err
+    assert "provisional: not yet measured" in err
+    assert {p: p.read_bytes() for p in report.rglob("*") if p.is_file()} == before  # nothing written
+
+    monkeypatch.setattr(layouts, "contracts", contracts)
+    assert main(["apply", str(_kpi_row_spec(tmp_path)), "--report", str(report),
+                 "--guidelines", str(GUIDE), *PINNED_LAYOUTS]) == 0
+    monkeypatch.setattr(validate, "contracts", lambda *a: tall)
+    found = [f for f in validate.check_report(read_report(report), guidelines.load(GUIDE)).findings
+             if f.rule.startswith("size")]
+    assert [(f.rule, f.severity) for f in found] == [("size-floor", "error")]
+
+
+@pytest.mark.parametrize("raw, match", [
+    ({"comfortable": {"height": 100}, "hard": {"height": 120}}, "above"),
+    ({"comfortable": {"depth": 1}}, "width, height"),
+    ({"soft": {}}, "takes comfortable"),
+])
+def test_a_malformed_min_size_is_refused(raw, match):
+    from blueprint.slots import ContractError, _min_size
+    with pytest.raises(ContractError, match=match):
+        _min_size(raw, "x.yaml")
+
+
+def test_only_measured_floors_ship():
+    """Every number in a shipped contract's min_size came from Desktop (provisional: false)."""
+    floors = {n: c.min_size for n, c in contracts().items() if c.min_size}
+    assert set(floors) == {"kpi", "card"}
+    assert all(not f.provisional and f.hard == (None, None) for f in floors.values())
+
+
+def test_the_fix_a_size_message_names_is_one_that_works(tmp_path, capsys, card_chart_fixture):
+    """A row that writes `height:` isn't changed by layouts.row_heights, so the message names only
+    the setting that sizes that row; `check` reads the report, not the layout, so it says less."""
+    spec_path = _kpi_row_spec(tmp_path)
+    report = _fixture(tmp_path, card_chart_fixture)
+    base = ["apply", str(spec_path), "--report", str(report), "--guidelines", str(GUIDE), "--dry-run"]
+    assert main([*base, *PINNED_LAYOUTS]) == 0  # the pinned row writes `height: 120`
+    assert "use a taller kpi-row row (its `height:` in the layout), or a different layout" in \
+        capsys.readouterr().out
+    assert main([*base, "--set", "layouts.row_heights.kpi-row=120"]) == 0  # shipped: no height
+    assert ("use a taller kpi-row row (layouts.row_heights.kpi-row in the guidelines, or a "
+            "`height:` on the row), or a different layout") in capsys.readouterr().out
+    assert main(base[:-1] + ["--set", "layouts.row_heights.kpi-row=120"]) == 0
+    found = [f for f in validate.check_report(read_report(report), guidelines.load(GUIDE)).findings
+             if f.rule == "size"]
+    assert [f.message.split("; use ")[1] for f in found] == [
+        "a taller kpi-row row (in the layout), or a different layout"]
+
+
+# Each shipped defaults_version and the digest of every default it covers: defaults.yaml's values
+# and every contract's min_size (a new floor changes what `apply` accepts). Changing a default
 # without raising DEFAULTS_VERSION fails here, so a pinned project is never changed silently.
 # To change a default: raise DEFAULTS_VERSION and defaults.yaml's defaults_version, add the new
 # version and its digest here, and say what changed in the CHANGELOG and defaults.yaml's header.
-DEFAULTS_DIGESTS = {1: "b9f4aa40b635762c546a954b5a646f020c9a821c45242dd8ec4291c315be33d0"}
+DEFAULTS_DIGESTS = {1: "d448628af3c6b7e5ab4004a8870376ab8b71a93d940d25562838e259309ef3f9"}
 
 
 def test_a_changed_default_raises_defaults_version():
     import hashlib
-    data = {"defaults": yaml.safe_load(guidelines.DEFAULTS.read_text(encoding="utf-8"))}
+    data = {"defaults": yaml.safe_load(guidelines.DEFAULTS.read_text(encoding="utf-8")),
+            "min_size": {n: dataclasses.asdict(c.min_size) for n, c in sorted(contracts().items())
+                         if c.min_size}}
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
     assert DEFAULTS_DIGESTS.get(guidelines.DEFAULTS_VERSION) == digest, (
         "a default changed: raise DEFAULTS_VERSION (and defaults.yaml's defaults_version), then "

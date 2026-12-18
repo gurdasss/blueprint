@@ -5,3 +5,9 @@ visual_type: cardVisual
 region: main
 slots:
   value: { role: Data, accepts: measure, required: true }
+# Size floor, measured (bridge screenshots, 2026-11-10): at 120px high Desktop clips a titled
+# card's label, at 160px it draws it. Width isn't measured; no hard floor is known.
+min_size:
+  comfortable: { height: 160 }
+  provisional: false
+  why: Desktop clips a titled card's label

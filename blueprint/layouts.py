@@ -47,7 +47,7 @@ other regions into it.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +70,9 @@ class Region:
     # The visual type the layout suggests here (a row's ``visual:``). Only `bp new spec` reads
     # it, to seed a page skeleton; placement never does, so a spec may put any visual here.
     visual: str | None = None
+    # False: its row left `height` out and took layouts.row_heights (what a size message names as
+    # the fix). Not part of equality: the same rectangle is the same region.
+    height_stated: bool = field(default=True, compare=False)
 
 
 @dataclass(frozen=True)
@@ -348,7 +351,7 @@ def resolve(name: str, rows: tuple[Row, ...], frame: Frame, source: str = "<layo
             rect = Rect(x, y, sizes[c], height)
             x += sizes[c] + col_gap
             regions.append(Region(row.role, rect, f"{row.role}#{per_role[row.role]}",
-                                  row.visual[c] if row.visual else None))
+                                  row.visual[c] if row.visual else None, row.stated))
         y += height + gap
     if w - right != frame.margin:
         notes.append(f"layout {name!r}: the right margin is {w - right}px, not {frame.margin}px: "
@@ -380,6 +383,54 @@ def cramped(layout: Layout) -> list[str]:
             f"so a {KPI_ROW_ROLE} region wants {KPI_ROW_MIN_HEIGHT}px or more"
             for r in layout.regions
             if r.role == KPI_ROW_ROLE and r.rect.height < KPI_ROW_MIN_HEIGHT]
+
+
+PROVISIONAL = ("provisional: not yet measured in Desktop (scripts/probe_size_floors.py measures it)")
+
+
+def floor_message(what: str, width: float, height: float, contract: Any, which: str,
+                  role: str | None = None, stated: bool | None = None) -> str:
+    """Why ``what`` (a visual, ``width`` x ``height``) is under its type's ``which`` floor
+    (``comfortable`` or ``hard``), and how to fix it: a taller row, fewer columns, or another
+    layout. ``role``: the region role it was placed in (None: unknown). ``stated``: whether that
+    row writes its own ``height:`` (True), takes layouts.row_heights (False), or unknown (None:
+    `check` reads a report, not the layout file), so the message names only a fix that works."""
+    floor = contract.min_size
+    w, h = getattr(floor, which)
+    say = (f"{what} is {width:g}x{height:g}; a {contract.type} needs at least {floor.text(which)}"
+           + (f" ({floor.why})" if floor.why and which == "comfortable" else ""))
+    fixes = []
+    if h is not None and height < h:
+        where = ("its `height:` in the layout" if stated else
+                 f"layouts.row_heights.{role} in the guidelines, or a `height:` on the row"
+                 if stated is False else "in the layout")
+        fixes.append(f"a taller {role} row ({where})" if role else "more height")
+    if w is not None and width < w:
+        fixes.append(f"fewer columns in the {role} row, or fewer {role} visuals" if role
+                     else "more width")
+    fix = "; use " + " or ".join(fixes) + ", or a different layout" if role else ""
+    return say + fix + (f" [{PROVISIONAL}]" if floor.provisional else "")
+
+
+def size_problems(placements: list[Placement], visual_dirs: tuple[Path, ...] = ()
+                  ) -> tuple[list[str], list[str]]:
+    """Each placed visual against its type's ``min_size``: (under a hard floor, which `apply`
+    refuses; under the comfortable floor, a warning)."""
+    known = contracts(visual_dirs)
+    hard, soft = [], []
+    for p in placements:
+        contract = known[p.visual.type]
+        if contract.min_size is None:
+            continue
+        r = p.region.rect
+        what = f"{p.visual.id} ({p.visual.type}) in region {p.region.key}"
+        if contract.min_size.short(r.width, r.height, "hard"):
+            hard.append(floor_message(what, r.width, r.height, contract, "hard", p.region.role,
+                                      p.region.height_stated))
+        elif contract.min_size.short(r.width, r.height, "comfortable"):
+            soft.append(floor_message(what, r.width, r.height, contract, "comfortable", p.region.role,
+                                      p.region.height_stated))
+    return hard, soft
 
 
 def place(spec: PageSpec, layout: Layout, visual_dirs: tuple[Path, ...] = ()) -> list[Placement]:

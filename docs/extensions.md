@@ -232,7 +232,7 @@ def check_conditional_format(page, guidelines, ext_config) -> list[Finding]: ...
 **How it works:**
 - Core runs its own rules. `guidelines.RULES` is the list:
   `format, bounds, grid, margin, gutter, overlap, page-size, density,
-  typography, title`, each with its default severity in
+  typography, title, size, size-floor`, each with its default severity in
   `blueprint/defaults.yaml` (`extensions.severity`)
 - `palette` is a rule id too, but not one of those: its severity comes from
   `palette.enforce` (strict/warn/off), so `extensions.severity` refuses the

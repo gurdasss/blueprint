@@ -367,7 +367,10 @@ def test_reapply_after_desktop_saved_changes_nothing(replays, probe, specs, tmp_
         assert set(written) <= {manifest.FILE}, f"{probe}: {spec} rewrote {written}"
     names = {name for _, name in _managed(_last(replays, probe))}
     found = check_report(read_report(proj / "Fixture.Report"), _rules(guide)).findings
-    assert [f for f in found if f.visual in names] == []
+    # `size` is the one expected warning: probes 9/14/17/19 built standard-4-up with a 120px KPI
+    # row (tests/pinned-layouts), under the kpi's measured 160px. A warning, never a refusal.
+    assert [f for f in found if f.visual in names
+            and not (f.rule == "size" and probe in (9, 14, 17, 19))] == []
 
 
 # Probe 52: the same rows layouts on three canvases, each page built with `--set canvas.*`.

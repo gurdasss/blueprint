@@ -8,3 +8,9 @@ slots:
   value:  { role: Indicator, accepts: measure, required: true }
   trend:  { role: TrendLine, accepts: column, required: true }
   target: { role: Goal, accepts: measure }
+# Size floor, measured (bridge screenshots, 2026-11-10): at 120px high Desktop clips the goal line,
+# at 160px it draws it (probe 52: still at 208px). Width isn't measured; no hard floor is known.
+min_size:
+  comfortable: { height: 160 }
+  provisional: false
+  why: Desktop clips its goal line

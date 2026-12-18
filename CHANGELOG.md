@@ -27,6 +27,13 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   MCP) shows a spec as `apply` resolves it, nothing written: where each visual lands and which
   values came from a default. The `spec` section now opens with what a spec must say and what
   each left-out key defaults to.
+- **Size floors.** A visual type's contract may carry `min_size`: under its comfortable size
+  `apply` and `check` warn (new rule `size`), under a hard floor `apply` refuses the plan and
+  `check` reports `size-floor` (an error), each naming the fix. Only kpi and card have a floor,
+  160px of height, measured 2026-11-10; it replaces `apply`'s old KPI-row warning with one about
+  the visual that is actually cramped. No hard floor is known yet.
+  `unverified-probes/size-floors/` is the probe that measures the rest; a floor not measured is
+  marked provisional and says so.
 
 ## v0.17.0 (2026-12-16)
 

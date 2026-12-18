@@ -44,7 +44,7 @@ ENV_VAR = "BLUEPRINT_GUIDELINES"
 
 SEVERITIES = ("error", "warning", "off")
 RULES = ("format", "bounds", "grid", "margin", "gutter", "overlap", "page-size", "density", "typography",
-         "title")
+         "title", "size", "size-floor")
 
 # Each rule's severity, the decorative types and max_resize are defaults like any other: they
 # live in defaults.yaml under extensions: (severity, decorative_types, max_resize), so one file

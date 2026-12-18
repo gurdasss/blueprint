@@ -82,6 +82,23 @@ options:
 That's the complete definition. The engine needs nothing else to create
 a column chart.
 
+A contract may also say how small its type can be drawn, `min_size`:
+
+```yaml
+# blueprint/visuals/kpi.yaml
+min_size:
+  comfortable: { height: 160 }        # under it: a `size` warning (apply and check)
+  # hard: { width: .., height: .. }   # under it: apply refuses, check reports `size-floor`
+  provisional: false                  # true: not measured in Desktop, and messages say so
+  why: Desktop clips its goal line    # what is lost under `comfortable`, for the message
+```
+
+Each of `comfortable` and `hard` takes `width`, `height` or both, in pixels;
+a hard floor above the comfortable one is refused. Only measured numbers go
+in a shipped contract (kpi and card, 160px of height); the probe for the
+rest is `unverified-probes/size-floors/`. A floor is a per-type fact, so it
+lives here, not in the guidelines.
+
 ### Elements: images, buttons and shapes
 
 A type that binds no data says what a fresh one carries and which element keys a spec may set

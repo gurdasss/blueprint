@@ -93,6 +93,8 @@ extensions:
     density: warning   # more visuals than page.max_visuals
     typography: error  # a font or size outside the typography guidelines
     title: error       # a spec-built page has no header, or it's outside page.title_region
+    size: warning      # a Blueprint visual is under its type's comfortable size (min_size)
+    size-floor: error  # a Blueprint visual is under its type's hard size floor (min_size)
   decorative_types: [image, shape, basicShape]  # may contain visuals; exempt from margin/gutter
   max_resize: 0.25     # bp apply --snap skips a visual it would resize by more; null: no limit
 #   typography:                      # further text roles, checked like the core ones

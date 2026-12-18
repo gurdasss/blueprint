@@ -360,6 +360,14 @@ page name, and options, sorts and filters left out stay as Desktop has them. `bp
 FILE` shows a spec as `apply` would resolve it, nothing written: where each visual lands, and
 which of its values came from a default.
 
+**Size floors.** A visual type's contract may say how small it can be drawn (`min_size`): under
+its comfortable size `bp apply` and `bp check` warn (rule `size`), and under a hard floor
+`bp apply` refuses the plan and `check` reports `size-floor`. Each message names the region and
+the fix (a taller row, fewer columns, another layout). Only two numbers are measured so far, a
+KPI's and a titled card's 160px of height; no hard floor is known yet. The probe that measures
+the rest is `unverified-probes/size-floors/`, and a floor not measured in Desktop is shipped
+marked provisional, and says so.
+
 A visual may also set **options**, formatting choices its type declares (`bp describe` lists
 them). Leaving one out keeps Desktop's default:
 

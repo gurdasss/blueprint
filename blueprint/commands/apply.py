@@ -350,7 +350,10 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(report.warnings)
     plan.warnings.extend(_title_warnings(placements, rules))
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules, frame))
-    plan.warnings.extend(layouts.cramped(layout))
+    too_small, cramped = layouts.size_problems(placements, rules.visuals)
+    if too_small:
+        raise ApplyError(f"{page_spec.source}: " + "; ".join(too_small))
+    plan.warnings.extend(cramped)
     plan.notes.extend(layout.notes)
     plan.notes.extend(n for n in [guidelines.defaults_note(rules)] if n)
     _store_images(plan, report, found, force_schema=args.force_schema)

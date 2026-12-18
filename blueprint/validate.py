@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from blueprint import grid
+from blueprint import grid, layouts
 from blueprint.guidelines import ROLE_LABEL, STRUCTURAL, Guidelines
 from blueprint.model import ColorUse, FontUse, Page, Rect, Report, TextClass, Theme, Visual
 from blueprint.policies import DENSITY
+from blueprint.slots import contracts
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,31 @@ def check_report(report: Report, rules: Guidelines) -> CheckResult:
         _check_typography(report, rules, c)
     if (rules.page.require_title or rules.page.title_region) and c.on("title"):
         _check_titles(report, rules, c)
+    if c.on("size") or c.on("size-floor"):
+        _check_sizes(report, rules, c)
     return result
+
+
+def _check_sizes(report: Report, rules: Guidelines, c: _Collector) -> None:
+    """Blueprint's own visuals against their type's ``min_size`` (the contract's): one a layout
+    placed, so a re-apply with a roomier layout is the fix. Hand-placed visuals aren't checked:
+    their size is their author's call, as their position is."""
+    if not any(v.spec_id for page in report.pages for v in page.visuals):
+        return  # no Blueprint visual: the contracts aren't read at all (docs/visuals.md)
+    by_type = {k.visual_type: k for k in contracts(rules.visuals).values()}
+    for page in report.pages:
+        for v in page.visuals:
+            contract = by_type.get(v.visual_type or "")
+            if (contract is None or contract.min_size is None or not v.spec_id or v.ignored
+                    or not v.positioned or not page.placed_by_blueprint(v)):
+                continue
+            r, what = v.rect, f"{v.spec_id} ({contract.type})"
+            for rule, which in (("size-floor", "hard"), ("size", "comfortable")):
+                if contract.min_size.short(r.width, r.height, which):
+                    role = (v.region or "").split("#")[0] or None
+                    c.add(rule, layouts.floor_message(what, r.width, r.height, contract, which, role),
+                          page, v)
+                    break
 
 
 def _check_titles(report: Report, rules: Guidelines, c: _Collector) -> None:
