@@ -33,8 +33,9 @@ Copilot what each can say), and any images you want on a page.
   `blueprint.guidelines` setting. `describe` and `check` also run without one, on Blueprint's
   defaults; writing a theme (`apply` with `theme`) needs guidelines that set a palette or
   typography.
-- **Layouts**, which `apply` places a page's visuals into: rows, each with a role, a height and
-  its columns (a number of equal ones, or widths such as `[48, fill]`). Your guidelines point to
+- **Layouts**, which `apply` places a page's visuals into: rows, each with a role, an optional
+  height (left out, the guidelines' height for that role) and its columns (a number of equal ones,
+  or widths such as `[48, fill]`). Your guidelines point to
   them (`layouts.search_path`) and give them pixels. The `new` tool writes a new one from its
   rows.
 - **Page specs**, the YAML files `apply` builds pages from. The `new` tool writes one from a
@@ -68,7 +69,7 @@ exit code and output:
 
 | Tool | What it does |
 |---|---|
-| `describe` | Read. Everything a page spec can use: visual types and slots, layouts, guideline limits, and with `report`, the model's fields with their types, sort-by columns and format strings, the relationships, and every page with its visuals. Without `section` it returns an index of the sections and their sizes; `section` picks parts (or `all`), and `table`, `type` and `page` narrow them. Read-only. |
+| `describe` | Read. Everything a page spec can use: visual types and slots, layouts, guideline limits, and with `report`, the model's fields with their types, sort-by columns and format strings, the relationships, and every page with its visuals. Without `section` it returns an index of the sections and their sizes; `section` picks parts (or `all`), and `table`, `type` and `page` narrow them. The `resolved` section shows every guidelines value in force and which file set it; `spec` shows a page spec as `apply` would resolve it. Read-only. |
 | `new` | Scaffold a file to fill in, never over an existing one: kind `project` (starter guidelines, layouts and a page spec), `spec` (a page spec skeleton from a layout, every field empty, or drafted `from_page` an existing page, which applies as a new page beside it) or `layout` (a rows layout from its `rows`, checked against the guidelines). |
 | `apply` | Write the report, one kind per call: pages from page spec files, the guidelines' theme (`theme`), or the named pages snapped to the grid (`snap`). `dry_run` shows the planned writes. |
 | `check` | Verify the report against the guidelines. Read-only. Exit 1 means findings; each says where its fix is. |

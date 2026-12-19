@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.11 (2026-12-19)
+
+- Bundles Blueprint 0.18.0. Guidelines, layouts and specs state only their choices: the defaults
+  live in one versioned file, a layout row may leave out its `height`, and a header's text
+  defaults to the page name. `describe` can list every value in force and where it came from
+  (`section: resolved`), and show a spec as `apply` would resolve it (`spec`), nothing written.
+- `apply` and `check` warn when a visual is too small for its type or for its own fields (headers
+  that don't fit side by side, a legend that can't name every measure). A column, bar, line, area,
+  stacked or scatter chart 120px high or less is now refused, because Desktop draws only an icon.
+
 ## 0.1.10 (2026-12-16)
 
 - Bundles Blueprint 0.17.0. Column, bar, line and pie charts take a `tooltips` slot (extra fields

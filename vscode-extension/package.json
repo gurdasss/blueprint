@@ -2,7 +2,7 @@
   "name": "blueprint-pbi",
   "displayName": "Blueprint for Power BI",
   "description": "Build Power BI report pages from YAML page specs and check them against your report guidelines, with four MCP tools for GitHub Copilot agent mode. Works on PBIP projects in the PBIR format. Bundles the Blueprint engine: no Python to install.",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "publisher": "gurdasss",
   "icon": "images/icon.png",
   "galleryBanner": {
