@@ -1815,6 +1815,45 @@ D2 (a matrix at 200px wide hides its values), D4 (the drill-down opened expanded
 
 **Open:** line and area on a real date axis, other themes and fonts, and what each extra field costs.
 
+## What a field costs in size, probe 65
+
+**Verified 2026-12-19, probe 65** (`scripts/probe_field_costs.py`; a measurement, nothing saved, no
+evidence diff; the financial sample, default theme, canvas 1920x1080). Each case was swept over
+widths with 1, 3, 6 and 10 fields. Read from bridge captures only; the user hasn't read these pages.
+"Needs" is the widest width that failed and the narrowest that fit (no sideways scrollbar, no name
+shortened).
+
+| Fields | table, long values | table, short values | matrix values | legend of measures |
+|---|---|---|---|---|
+| 1 | about 200 | | 320-360 | no legend |
+| 3 | 400-440 | 360-400 | 520-560 | 280-320 |
+| 6 | 760-800 | 720-760 | 880-912 | 600-680 |
+| 10 | 1360-1480 | 1280-1360 | 1440-1520 | 1120-1240 |
+
+- **About 120px a field** fits all three: a table needs 320px for two columns and 120 more for each
+  further one, a matrix 320 for one value and 120 more, a legend 200 for two names and 120 more.
+  At 3 and 6 fields it lands on or within 8px of the narrowest width that fit (40px over for a
+  table of short numbers). At 10 it is low: 1280 for a table that needed 1360 to 1480, 1400 for a
+  matrix that needed 1440 to 1520, so a warning there comes late. It is an estimate: one column took 90px ("Sum of Profit") to 184px
+  ("Sum of Manufacturing Price").
+- **The header decides more than the data.** The same table with two-digit numbers needed only 40 to
+  120px less than with `11,87,26,350.26` (Indian digit grouping). Blueprint knows the header's text.
+- **Legend:** column swept with 3, 6 and 10 measures, line with 6; they matched at 6. Below "needs",
+  names are shortened first, then an arrow hides the rest. More measures never made the categories
+  scroll sooner, on column or bar: the bars get thinner (hairlines at 10 in a 240px high bar chart).
+  A bar chart with any legend showed 3 categories at 240px high, not 4.
+- **slicer:** the first drill-down level adds about 25px (its arrow) and each level 20px of indent.
+  The length of the item names matters more, and that is data.
+- **multi-row-card:** values fill lines of as many as fit at about 110px each, every line about 52px
+  high: 1 a line at 200px wide, 2 at 280 and 360, 3 at 440, 4 at 544 (three values stayed at 3). With
+  a title the lines start about 51px down. Long numbers are still cut in lines that tight.
+
+Predictions that **failed**: E1 (401, 725 and 1157px for a table: 7 to 15% low), E5 (a bar chart does
+not scroll sooner with more measures) and E7 in part (a tile is 110x52, not 130x48).
+
+**Open:** text columns after the first, area and stacked charts with several measures, a legend on
+the right or left, other fonts.
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to
