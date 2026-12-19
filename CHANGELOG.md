@@ -4,7 +4,7 @@ Blueprint is pre-alpha: anything can change between releases. Every Power BI for
 code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, evidence in
 `docs/probes/`).
 
-## Unreleased
+## v0.18.0 (2026-12-19)
 
 - **Defaults first.** Every default lives in `blueprint/defaults.yaml`, each marked as Desktop's
   behaviour (with its probe) or a Blueprint choice: the rule severities, decorative types and
