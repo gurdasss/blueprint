@@ -19,7 +19,7 @@ the one part of the loop that doesn't need Desktop.
 
 ## What is here
 
-**`size-floors/`** (`PROBE = "NN"`): one page per visual type, each type at 16 sizes (widths
+**`size-floors/`** (`PROBE = "63"`): one page per visual type, each type at 16 sizes (widths
 120-560, heights 80-240), built entirely by `bp apply`. It settles each type's `min_size` (the
 comfortable and hard floors in its contract, `docs/visuals.md`), which today only kpi and card
 have (160px of height, measured 2026-11-10). Predictions F1-F7 are in its docstring.

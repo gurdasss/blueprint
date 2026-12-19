@@ -18,7 +18,8 @@ built entirely by `bp apply`, nothing patched. Every page uses one layout, `size
 rest (560px at 1280x720 with margin and gutter 16), so each page holds 16 copies of its type at
 every width x height pair. Each copy is titled with its own size ("200x120"), because a visual's
 title takes height and the spec-built visuals Blueprint places carry one. Slots hold the fewest
-fields that make the type draw: [Total Amount] for a measure, Sales[Country] for a column.
+fields that make the type draw: [Total Amount] for a measure, Sales[Country] for a column. A kpi
+also gets its optional target, because the goal line is what F2 is about.
 
 Left out: `image` and `shape` (decorative: they scale, there is nothing to read) and `header`'s
 own row (it is a 20pt textbox; its page still sweeps it).
@@ -64,10 +65,11 @@ from _probe import git, make_probe
 from blueprint.cli import main as bp
 from blueprint.slots import contracts
 
-PROBE = "NN"
+PROBE = "63"
 HEIGHTS = (80, 120, 160, 240)
 WIDTHS = (120, 200, 320)  # and a fill column: 1248 - 640 - 3 * 16 = 560
 SKIPPED = ("image", "shape")
+ALSO = {("kpi", "target")}  # optional slots to fill too: F2 needs a goal line to look at
 
 GUIDELINES = """\
 version: 1
@@ -83,10 +85,10 @@ FIELD = {"measure": "'[Total Amount]'", "column": "'Sales[Country]'", "hierarchy
 
 
 def slots(vtype: str) -> str:
-    """The required slots of ``vtype``, each with the first kind it accepts."""
+    """The required slots of ``vtype`` (and those in ALSO), each with the first kind it accepts."""
     parts = []
     for slot in contracts()[vtype].slots.values():
-        if slot.required:
+        if slot.required or (vtype, slot.name) in ALSO:
             field = FIELD[slot.accepts[0]]
             parts.append(f"{slot.name}: [{field}]" if slot.ordered else f"{slot.name}: {field}")
     return "{" + ", ".join(parts) + "}"
@@ -115,7 +117,8 @@ opens the report through the bridge and captures each page. You only:
 2. Go through the pages. For each type, tell Claude two sizes: the smallest where **nothing is
    lost** (no clipped text, no missing goal line, labels readable), and the largest where it
    tells you **nothing** (a blank plot, a value cut off). "Fine at every size" is an answer.
-   Don't move or resize anything.
+   Don't move or resize anything. If the map page is blank at every size, that is Desktop's
+   "Map and filled map visuals" security setting, not a size: say so and skip it.
 3. **Ctrl+S**.
 
 Tell Claude when it is saved.
