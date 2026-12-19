@@ -12,3 +12,9 @@ slots:
   rows:    { role: Rows, accepts: [column, hierarchy], required: true, ordered: true, active: true }
   columns: { role: Columns, accepts: column, ordered: true, active: true }
   values:  { role: Values, accepts: measure, required: true, ordered: true }
+# Size floor, measured (probe 64, five rows): at 200px wide the values column is out of view, at
+# 160px high one row shows. At 320x240 four rows and the Total show, the rest scroll.
+min_size:
+  comfortable: { width: 320, height: 240 }
+  provisional: false
+  why: the values or most rows are out of view

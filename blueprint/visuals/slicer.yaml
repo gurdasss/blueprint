@@ -13,3 +13,9 @@ options:
   # Probe 20: Desktop wrote the Dropdown style as objects.data[0].properties.mode = 'Dropdown';
   # probe 22: Desktop drew Blueprint's slicer with it as a dropdown. Left out: Desktop's default list.
   style: { object: data, property: mode, values: { dropdown: "'Dropdown'" } }
+# Size floor, measured (probes 63 and 64): at 120px wide a drill-down's names are cut to three
+# letters, at 80px high a list's first item is clipped. A dropdown draws whole at 120px high.
+min_size:
+  comfortable: { width: 200, height: 120 }
+  provisional: false
+  why: Desktop cuts off the item names

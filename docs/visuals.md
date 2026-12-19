@@ -87,17 +87,42 @@ A contract may also say how small its type can be drawn, `min_size`:
 ```yaml
 # blueprint/visuals/kpi.yaml
 min_size:
-  comfortable: { height: 160 }        # under it: a `size` warning (apply and check)
+  comfortable: { width: 200, height: 160 }  # under it: a `size` warning (apply and check)
   # hard: { width: .., height: .. }   # under it: apply refuses, check reports `size-floor`
   provisional: false                  # true: not measured in Desktop, and messages say so
-  why: Desktop clips its goal line    # what is lost under `comfortable`, for the message
+  why: Desktop clips its goal line or value  # what is lost under `comfortable`, for the message
 ```
 
 Each of `comfortable` and `hard` takes `width`, `height` or both, in pixels;
 a hard floor above the comfortable one is refused. Only measured numbers go
-in a shipped contract (kpi and card, 160px of height); the probe for the
-rest is `unverified-probes/size-floors/`. A floor is a per-type fact, so it
-lives here, not in the guidelines.
+in a shipped contract. A floor is a per-type fact, so it lives here, not in
+the guidelines.
+
+The shipped floors (probes 63 and 64):
+
+| Type | Warns under | Refused at |
+|---|---|---|
+| column, bar, line, area, stacked-column, stacked-column-100, stacked-bar | 200x240 | 120px high or less |
+| scatter | 320x240 | 120px high or less |
+| pie, donut, matrix, table | 320x240 | |
+| map | 200x240 | |
+| kpi, card, multi-row-card | 200x160 | |
+| slicer | 200x120 | |
+
+A floor is for a visual with few fields: Blueprint can't see how many
+categories or rows the data has. A chart scrolls when they don't fit. Out of
+12 month names, Desktop showed:
+
+| Size | column, line, area, stacked columns | bar | stacked-bar with a legend |
+|---|---|---|---|
+| 200x240 | 5 | 4 | 3 |
+| 320x240 | 11 | 4 | 3 |
+| 560x240 | 12 | 4 | 3 |
+| 320px high | as at 240 | 8 | 7 |
+
+So give a column or line chart width (20 to 25px a category) and a bar chart
+height. A legend of five names needs 560px of width to show them all. A table
+of two columns needed 320px of width, one of four 560px.
 
 ### Elements: images, buttons and shapes
 

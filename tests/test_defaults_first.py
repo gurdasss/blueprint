@@ -214,8 +214,8 @@ def test_under_the_comfortable_floor_apply_and_check_warn(tmp_path, capsys, card
     assert main(["apply", str(_kpi_row_spec(tmp_path)), "--report", str(report),
                  "--guidelines", str(GUIDE), *PINNED_LAYOUTS]) == 0
     out = capsys.readouterr().out
-    assert ("total (card) in region kpi-row#1 is 1248x120; a card needs at least 160px of height "
-            "(Desktop clips a titled card's label); use a taller kpi-row row") in out
+    assert ("total (card) in region kpi-row#1 is 1248x120; a card needs at least 200x160 "
+            "(Desktop clips a titled card's label or its value); use a taller kpi-row row") in out
     assert "provisional" not in out  # measured
     found = [f for f in validate.check_report(read_report(report), guidelines.load(GUIDE)).findings
              if f.rule.startswith("size")]
@@ -259,8 +259,28 @@ def test_a_malformed_min_size_is_refused(raw, match):
 def test_only_measured_floors_ship():
     """Every number in a shipped contract's min_size came from Desktop (provisional: false)."""
     floors = {n: c.min_size for n, c in contracts().items() if c.min_size}
-    assert set(floors) == {"kpi", "card"}
-    assert all(not f.provisional and f.hard == (None, None) for f in floors.values())
+    assert set(contracts()) - set(floors) == {"header", "button", "image", "shape"}
+    assert all(not f.provisional and f.why for f in floors.values())
+    # 120px high drew only an icon and 160 drew the chart (probes 63, 64): 120 or less is refused
+    assert {n: f.hard for n, f in floors.items() if f.hard != (None, None)} == dict.fromkeys(
+        ("column", "bar", "line", "area", "stacked-bar", "stacked-column", "stacked-column-100",
+         "scatter"), (None, 121))
+
+
+def test_a_chart_desktop_draws_as_an_icon_is_refused(tmp_path, capsys, card_chart_fixture):
+    """The shipped hard floor, end to end: 120px high is refused, 160 is built with a warning."""
+    report = _fixture(tmp_path, card_chart_fixture)
+    spec = _write(tmp_path / "chart.yaml", "page: Chart\nlayout: standard-4-up\nvisuals:\n"
+                  "  - {type: area, id: trend, region: kpi-row, "
+                  "slots: {category: 'Sales[Country]', value: '[Total Amount]'}}\n")
+    args = ["apply", str(spec), "--report", str(report), "--guidelines", str(GUIDE)]
+    before = {p: p.read_bytes() for p in report.rglob("*") if p.is_file()}
+    assert main([*args, *PINNED_LAYOUTS]) == 2
+    assert "an area needs at least 121px of height; use a taller kpi-row row" in capsys.readouterr().err
+    assert {p: p.read_bytes() for p in report.rglob("*") if p.is_file()} == before
+    assert main(args) == 0
+    assert "an area needs at least 200x240 (Desktop drops an axis or its labels)" in \
+        capsys.readouterr().out
 
 
 def test_the_fix_a_size_message_names_is_one_that_works(tmp_path, capsys, card_chart_fixture):
@@ -287,7 +307,7 @@ def test_the_fix_a_size_message_names_is_one_that_works(tmp_path, capsys, card_c
 # without raising DEFAULTS_VERSION fails here, so a pinned project is never changed silently.
 # To change a default: raise DEFAULTS_VERSION and defaults.yaml's defaults_version, add the new
 # version and its digest here, and say what changed in the CHANGELOG and defaults.yaml's header.
-DEFAULTS_DIGESTS = {1: "d448628af3c6b7e5ab4004a8870376ab8b71a93d940d25562838e259309ef3f9"}
+DEFAULTS_DIGESTS = {1: "f6aa874e2cab3d64e74ae79c6ca80026d887538d5e5d630f56093daf999eb223"}
 
 
 def test_a_changed_default_raises_defaults_version():

@@ -13,3 +13,9 @@ options:
   # Probe 32: `objects.total[0].properties.totals = false` removes the Total row, `true` and no
   # object show it (Desktop's default is on). Kept as written through a save.
   totals: { object: total, property: totals, values: { "on": "true", "off": "false" } }
+# Size floor, measured (probe 64, five rows): two columns need 320px of width (four needed 560), at
+# 160px high one row shows. At 320x240 four rows and the Total show, the rest scroll.
+min_size:
+  comfortable: { width: 320, height: 240 }
+  provisional: false
+  why: a second column or most rows are out of view

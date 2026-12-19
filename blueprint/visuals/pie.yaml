@@ -23,3 +23,9 @@ options:
   # indistinguishable from it. Probe 40 then drew all four positions and `off` on both types from
   # a spec, 'Bottom' and 'Left' included, and Desktop's save kept every one.
   legend: { object: legend, property: position, values: { top: "'Top'", bottom: "'Bottom'", left: "'Left'", right: "'Right'", "off": { property: show, literal: "false" } } }
+# Size floor, measured (probe 64, five categories): at 160px high the legend shows two names and an
+# arrow, at 200px wide its names are cut; at 320x240 all five show.
+min_size:
+  comfortable: { width: 320, height: 240 }
+  provisional: false
+  why: Desktop cuts off the legend and labels

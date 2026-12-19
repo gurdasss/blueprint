@@ -1768,6 +1768,53 @@ with `tooltip_page: Country tip`, and a line (Min of the text column `Sales[Regi
 **Open:** what makes Auto skip a matching tooltip page (probe 61's line), unhiding a page, a
 tooltip page field that is a hierarchy or a measure, and tooltip formatting.
 
+## Size floors, probes 63 and 64
+
+**Verified 2026-12-19, probe 63** (`scripts/probe_size_floors.py`; Desktop's save in
+`docs/probes/63-size-floors.diff`; fixture 02: two countries) and **probe 64**
+(`scripts/probe_size_floors_data.py`; a measurement, nothing saved; the financial sample: 5
+countries, 5 segments, 12 months). `bp apply` built one page per type or case with 16 copies, widths
+120, 200, 320 and 560, heights 80 or 120 to 240 or 320, each titled, on the default theme
+(Fluent2-CY26SU10). Desktop kept every position through the save.
+
+**Who read what.** The user gave the floors of the axis charts, scatter, donut and map from probe
+63, and 320x160 for a pie. The pie's 320x240, and the matrix, table, slicer, multi-row card, kpi and
+card widths, come from bridge captures of probes 63 and 64 only: the user approved the table of
+floors, not those pages.
+
+- **column, bar, line, area, stacked-*, scatter:** nothing but the title at 80px high, only an icon
+  at 120, at every width and with 2, 5 or 12 categories; they draw at 160. At 160 the category axis
+  goes (a bar keeps some labels), at 120px wide the value axis. Where between 120 and 160 they start
+  to draw isn't measured.
+- **Categories that don't fit scroll; none is dropped.** Of 12 month names (a text axis): column,
+  line, area and both stacked columns showed 5 at 200px wide, 11 at 320, 12 at 560, whatever the
+  height; bar showed 2 at 160px high, 4 at 240, 8 at 320, whatever the width, and a stacked bar with
+  a legend 2, 3 and 7. Labels rotate, and long ones are shortened.
+- **A legend of five** (below the chart) showed 1 name at 200px wide, 3 at 320, all 5 at 560, with an
+  arrow for the rest; at 160px high there was no legend.
+- **pie, donut** (legend at the right): two legend names and an arrow at 160px high, all five at 240;
+  names are cut at 200px wide. A donut's **centre total is the theme's `callout` class**: "118.73M"
+  was cut at 320x240 by default and whole with `textClasses.callout` at 12pt (cut at 160px high in both).
+- **matrix, table:** header and Total stay in view and the rows scroll: 1 row at 160px high, 4 at 240.
+  At 200px wide the first value column was out of view; a table's two columns needed 320, four 560.
+- **slicer:** a drill-down list opened expanded, its second level cut to three letters at 120px wide.
+  A dropdown drew whole from 120x120 (not tried lower).
+- **multi-row-card:** one column and one value take about 80px a row; values sit side by side while
+  they fit, else stack. Numbers are cut at 120px wide.
+- **card, kpi:** the label and the goal line drew at 120px high from 200px wide, unlike 2026-11-10
+  (another report; fonts are the likely difference, not tested). At 120px wide a card's "118.73M" is
+  cut and a KPI's goal wraps.
+- **map:** blank until Desktop's map security setting was on; then at 200x240 both bubbles drew, one
+  partly under the copyright notice.
+- **button, header:** whole at every size.
+
+Predictions that **failed**: F2 and F3 (kpi and card clipped at 120px high), F4 in part (charts at
+120px high are an icon, not a sliver), D1 (a donut's total at 320x240, and at 320x160 with 12pt),
+D2 (a matrix at 200px wide hides its values), D4 (the drill-down opened expanded) and D8 in part
+(line and area scroll too).
+
+**Open:** line and area on a real date axis, other themes and fonts, and what each extra field costs.
+
 ## Schema versions
 
 - Desktop wrote `visualContainer/2.14.0`, but microsoft/json-schemas only publishes up to

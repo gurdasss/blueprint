@@ -1,16 +1,17 @@
 """Build the Desktop probe for size floors: at what size does each visual type stop being readable?
 
 Usage (from the repo root):
-    python unverified-probes/size-floors/probe.py <dest folder> <cache.abf>
+    python scripts/probe_size_floors.py <dest folder> <cache.abf>
 
-NEVER OPENED IN DESKTOP. Nothing here is evidence (unverified-probes/README.md).
+Ran 2026-12-19 as probe 63: results in blueprint/pbir/schema.md "Size floors". The build no longer
+runs as it is: the hard floors it led to make `bp apply` refuse the 80 and 120px charts.
 
 Each visual type's contract may carry `min_size:` (blueprint/slots.py MinSize): a *comfortable*
 floor (under it the type draws but loses something; `apply` and `check` warn) and a *hard* floor
 (under it the type is unreadable; `apply` refuses the plan and `check` reports `size-floor`). Only
-kpi and card have a number today, a comfortable height of 160, measured once (bridge screenshots,
+kpi and card had a number before this probe, a comfortable height of 160, measured once (bridge screenshots,
 2026-11-10: at 120px Desktop clips a KPI's goal line and a titled card's label). Every other type
-has none, and Blueprint ships none it hasn't measured. This probe measures them.
+had none, and Blueprint ships none it hasn't measured. This probe measured them.
 
 Base: fixture 02 (Sales[Country], Sales[Region], [Total Amount]). One page per visual type, each
 built entirely by `bp apply`, nothing patched. Every page uses one layout, `size-sweep`: four rows
@@ -50,6 +51,12 @@ When it has run (unverified-probes/README.md, "When a probe has run"): record th
 `provisional: false` and the probe cited. A type whose numbers came only from captures, with no
 reading by the user, keeps `provisional: true`.
 
+How that last rule was settled (2026-12-19): the user gave numbers for the axis charts, scatter,
+donut and map from these pages, and asked what more data does to the rest. Probe 64 answered that
+from captures alone, and the user approved the resulting table without reading its pages. Those floors
+ship `provisional: false` on that approval: they are measured in Desktop, which is what the flag's
+message denies. schema.md says which floors are which.
+
 All content is fixture 02's invented data.
 """
 
@@ -57,8 +64,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
 
 from _probe import git, make_probe
 

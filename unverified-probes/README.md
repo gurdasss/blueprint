@@ -19,12 +19,13 @@ the one part of the loop that doesn't need Desktop.
 
 ## What is here
 
-**`size-floors/`** (`PROBE = "63"`): one page per visual type, each type at 16 sizes (widths
-120-560, heights 80-240), built entirely by `bp apply`. It settles each type's `min_size` (the
-comfortable and hard floors in its contract, `docs/visuals.md`), which today only kpi and card
-have (160px of height, measured 2026-11-10). Predictions F1-F7 are in its docstring.
+Nothing at the moment.
 
 ## Run
+
+**Probe 63** (`size-floors/`) ran on 2026-12-19 and is now `scripts/probe_size_floors.py`, followed by
+**probe 64** (`scripts/probe_size_floors_data.py`, the same sweep with more data; facts for both in
+`schema.md` "Size floors, probes 63 and 64").
 
 **Probe 60** (`accept-elements/`) ran on 2026-12-13 and is now `scripts/probe_accept_elements.py`
 (evidence `docs/probes/60-accept-elements.diff`, facts in `schema.md` "Images, buttons and shapes accepted, probe 60").

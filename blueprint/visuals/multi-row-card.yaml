@@ -8,3 +8,9 @@ visual_type: multiRowCard
 region: main
 slots:
   fields: { role: Values, accepts: [column, measure], required: true, ordered: true }
+# Size floor, measured (probe 64): at 120px wide the numbers are cut, at 120px high the label is.
+# 200x160 shows one row of one value; three values need 200x240 (stacked) or 560x160.
+min_size:
+  comfortable: { width: 200, height: 160 }
+  provisional: false
+  why: Desktop cuts off the numbers or their labels

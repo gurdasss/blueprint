@@ -363,10 +363,10 @@ which of its values came from a default.
 **Size floors.** A visual type's contract may say how small it can be drawn (`min_size`): under
 its comfortable size `bp apply` and `bp check` warn (rule `size`), and under a hard floor
 `bp apply` refuses the plan and `check` reports `size-floor`. Each message names the region and
-the fix (a taller row, fewer columns, another layout). Only two numbers are measured so far, a
-KPI's and a titled card's 160px of height; no hard floor is known yet. The probe that measures
-the rest is `unverified-probes/size-floors/`, and a floor not measured in Desktop is shipped
-marked provisional, and says so.
+the fix (a taller row, fewer columns, another layout). Every shipped number was measured in
+Desktop (`docs/visuals.md` has the table, and how many categories fit at each size). The only hard
+floor is for column, bar, line, area and scatter charts: at 120px high or less Desktop draws just an
+icon.
 
 A visual may also set **options**, formatting choices its type declares (`bp describe` lists
 them). Leaving one out keeps Desktop's default:

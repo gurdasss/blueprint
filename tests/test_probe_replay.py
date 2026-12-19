@@ -396,8 +396,11 @@ def test_probe_52_rows_layouts_on_other_canvases_survive_desktop(replays, prefix
     ours = {pages[f"{prefix}-{k}"].name for k in ("kpis", "six")}
     rules = guidelines.load(GUIDE, overrides=guidelines.overrides_from(
         [f"canvas.width={width}", f"canvas.height={height}"]))
-    assert [f for f in check_report(read_report(proj / "Fixture.Report"), rules).findings
-            if f.page in ours] == []
+    found = [f for f in check_report(read_report(proj / "Fixture.Report"), rules).findings
+             if f.page in ours]
+    # 960px across three columns leaves a table 288px, under the 320 measured later (probe 64)
+    assert [(f.rule, f.message.split(";")[0]) for f in found] == (
+        [("size", "table-1 (table) is 288x432")] if prefix == "narrow" else [])
 
 
 @pytest.mark.parametrize(("spec", "width", "height"), [("grow", 1920, 1080), ("shrink", 960, 720)])

@@ -6,8 +6,10 @@ region: main
 slots:
   value: { role: Data, accepts: measure, required: true }
 # Size floor, measured (bridge screenshots, 2026-11-10): at 120px high Desktop clips a titled
-# card's label, at 160px it draws it. Width isn't measured; no hard floor is known.
+# card's label, at 160px it draws it. Probes 63 and 64, default theme: the label drew at 120px high
+# too, so fonts probably matter: the height stays at the safer number; at 120px wide "118.73M" is
+# cut to "118.7...". No hard floor is known.
 min_size:
-  comfortable: { height: 160 }
+  comfortable: { width: 200, height: 160 }
   provisional: false
-  why: Desktop clips a titled card's label
+  why: Desktop clips a titled card's label or its value

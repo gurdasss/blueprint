@@ -9,8 +9,10 @@ slots:
   trend:  { role: TrendLine, accepts: column, required: true }
   target: { role: Goal, accepts: measure }
 # Size floor, measured (bridge screenshots, 2026-11-10): at 120px high Desktop clips the goal line,
-# at 160px it draws it (probe 52: still at 208px). Width isn't measured; no hard floor is known.
+# at 160px it draws it (probe 52: still at 208px). Probes 63 and 64, default theme: from 200px wide
+# the goal drew at 120px high too, so fonts probably matter: the height stays at the safer number; at
+# 120px wide the value runs past the card's edge and the goal wraps. No hard floor is known.
 min_size:
-  comfortable: { height: 160 }
+  comfortable: { width: 200, height: 160 }
   provisional: false
-  why: Desktop clips its goal line
+  why: Desktop clips its goal line or value

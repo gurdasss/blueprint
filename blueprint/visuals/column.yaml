@@ -25,3 +25,11 @@ options:
   # (alone, and beside a position); Desktop kept it through a save. Choosing `off` removes the
   # position and choosing a position removes `show`, so one option is one state.
   legend: { object: legend, property: position, values: { top: "'Top'", bottom: "'Bottom'", left: "'Left'", right: "'Right'", "off": { property: show, literal: "false" } } }
+# Size floors, measured (probes 63 and 64): at 120px high Desktop draws only an icon, with 5
+# categories or 12, so 120 or less is refused; from 160 it draws. Under 200x240 it drops an
+# axis or its labels. More categories than fit scroll (docs/visuals.md).
+min_size:
+  comfortable: { width: 200, height: 240 }
+  hard: { height: 121 }
+  provisional: false
+  why: Desktop drops an axis or its labels

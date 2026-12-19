@@ -1,0 +1,427 @@
+# Probe 63: size floors. `bp apply` built 19 pages (one per visual type, 16 sizes each) on fixture 02
+# (scripts/probe_size_floors.py rebuilds them). Only Desktop's save is here: the build step is 1 MB of
+# generated files, so this isn't replayed. Desktop kept every position. It rewrote the 16 scatters
+# (its `active` on X) and one column chart the user clicked (its automatic filters), and bumped
+# $schema. What each type loses at each size is in blueprint/pbir/schema.md, "Size floors".
+
+######## 01 refresh and save
+
+diff --git a/Fixture.Report/definition/pages/462153029fc9f8c4678e/visuals/62370e461b4ace5cc72e/visual.json b/Fixture.Report/definition/pages/462153029fc9f8c4678e/visuals/62370e461b4ace5cc72e/visual.json
+index 685cc86..391329a 100644
+--- a/Fixture.Report/definition/pages/462153029fc9f8c4678e/visuals/62370e461b4ace5cc72e/visual.json
++++ b/Fixture.Report/definition/pages/462153029fc9f8c4678e/visuals/62370e461b4ace5cc72e/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "62370e461b4ace5cc72e",
+   "position": {
+     "x": 704,
+@@ -75,6 +75,38 @@
+       ]
+     }
+   },
++  "filterConfig": {
++    "filters": [
++      {
++        "name": "ad83e9e5e02c30842943",
++        "field": {
++          "Column": {
++            "Expression": {
++              "SourceRef": {
++                "Entity": "Sales"
++              }
++            },
++            "Property": "Country"
++          }
++        },
++        "type": "Categorical"
++      },
++      {
++        "name": "8e51b7a74eebdb3cbca3",
++        "field": {
++          "Measure": {
++            "Expression": {
++              "SourceRef": {
++                "Entity": "Sales"
++              }
++            },
++            "Property": "Total Amount"
++          }
++        },
++        "type": "Advanced"
++      }
++    ]
++  },
+   "annotations": [
+     {
+       "name": "blueprint.visual",
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/042a52b80e3488cece44/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/042a52b80e3488cece44/visual.json
+index ba0e4e8..29b558a 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/042a52b80e3488cece44/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/042a52b80e3488cece44/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "042a52b80e3488cece44",
+   "position": {
+     "x": 368,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/11c47ba0545d01882d20/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/11c47ba0545d01882d20/visual.json
+index 56d168b..beafebc 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/11c47ba0545d01882d20/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/11c47ba0545d01882d20/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "11c47ba0545d01882d20",
+   "position": {
+     "x": 704,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/43827acc9cf35a576542/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/43827acc9cf35a576542/visual.json
+index 047f9a1..ea6c921 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/43827acc9cf35a576542/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/43827acc9cf35a576542/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "43827acc9cf35a576542",
+   "position": {
+     "x": 152,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/45a0fede56297c12af9e/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/45a0fede56297c12af9e/visual.json
+index b9d72b7..0f65110 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/45a0fede56297c12af9e/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/45a0fede56297c12af9e/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "45a0fede56297c12af9e",
+   "position": {
+     "x": 16,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/4e498851d5b2b314128b/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/4e498851d5b2b314128b/visual.json
+index 78b06bb..e39310d 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/4e498851d5b2b314128b/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/4e498851d5b2b314128b/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "4e498851d5b2b314128b",
+   "position": {
+     "x": 368,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/5784c5e8d5c2817b7168/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/5784c5e8d5c2817b7168/visual.json
+index f2c313e..eca0acd 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/5784c5e8d5c2817b7168/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/5784c5e8d5c2817b7168/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "5784c5e8d5c2817b7168",
+   "position": {
+     "x": 152,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/6f210bef2357fed02b7a/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/6f210bef2357fed02b7a/visual.json
+index e57572b..9147b7a 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/6f210bef2357fed02b7a/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/6f210bef2357fed02b7a/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "6f210bef2357fed02b7a",
+   "position": {
+     "x": 152,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/85719fd431062e9edabb/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/85719fd431062e9edabb/visual.json
+index 132edc1..70111cc 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/85719fd431062e9edabb/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/85719fd431062e9edabb/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "85719fd431062e9edabb",
+   "position": {
+     "x": 152,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8647dab9ac92eb4d8810/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8647dab9ac92eb4d8810/visual.json
+index 767d341..921a09e 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8647dab9ac92eb4d8810/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8647dab9ac92eb4d8810/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "8647dab9ac92eb4d8810",
+   "position": {
+     "x": 704,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8b2a78a27cf3e5f4adf6/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8b2a78a27cf3e5f4adf6/visual.json
+index 9eec4e0..499892a 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8b2a78a27cf3e5f4adf6/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/8b2a78a27cf3e5f4adf6/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "8b2a78a27cf3e5f4adf6",
+   "position": {
+     "x": 704,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/9bff9aae2ceee0e59069/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/9bff9aae2ceee0e59069/visual.json
+index 8cde32f..0f70ee4 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/9bff9aae2ceee0e59069/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/9bff9aae2ceee0e59069/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "9bff9aae2ceee0e59069",
+   "position": {
+     "x": 16,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/a27ca7b9d14ba577f504/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/a27ca7b9d14ba577f504/visual.json
+index 9923ef9..4c0d40b 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/a27ca7b9d14ba577f504/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/a27ca7b9d14ba577f504/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "a27ca7b9d14ba577f504",
+   "position": {
+     "x": 704,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/bcda03ef2c57483e827a/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/bcda03ef2c57483e827a/visual.json
+index 5cfd914..3131517 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/bcda03ef2c57483e827a/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/bcda03ef2c57483e827a/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "bcda03ef2c57483e827a",
+   "position": {
+     "x": 16,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9b624a2916bec8af864/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9b624a2916bec8af864/visual.json
+index 0683563..d4cdb2a 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9b624a2916bec8af864/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9b624a2916bec8af864/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "c9b624a2916bec8af864",
+   "position": {
+     "x": 368,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9f4231aac69af2e948b/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9f4231aac69af2e948b/visual.json
+index 5443614..429f120 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9f4231aac69af2e948b/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/c9f4231aac69af2e948b/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "c9f4231aac69af2e948b",
+   "position": {
+     "x": 16,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/da3c01d3520e92b8b197/visual.json b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/da3c01d3520e92b8b197/visual.json
+index 27dc221..fe25f64 100644
+--- a/Fixture.Report/definition/pages/a662b802294b05577835/visuals/da3c01d3520e92b8b197/visual.json
++++ b/Fixture.Report/definition/pages/a662b802294b05577835/visuals/da3c01d3520e92b8b197/visual.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+   "name": "da3c01d3520e92b8b197",
+   "position": {
+     "x": 368,
+@@ -46,7 +46,8 @@
+                 }
+               },
+               "queryRef": "Sales.Total Amount",
+-              "nativeQueryRef": "Total Amount"
++              "nativeQueryRef": "Total Amount",
++              "active": true
+             }
+           ]
+         },
+diff --git a/Fixture.Report/definition/pages/pages.json b/Fixture.Report/definition/pages/pages.json
+index 90561f2..54f7b14 100644
+--- a/Fixture.Report/definition/pages/pages.json
++++ b/Fixture.Report/definition/pages/pages.json
+@@ -22,5 +22,5 @@
+     "56950e8deb1aa7357e56",
+     "b6df3c6d4cce12bcfab4"
+   ],
+-  "activePageName": "6a692d13619c1d4c0146"
++  "activePageName": "511fcca375f26239e53e"
+ }
+\ No newline at end of file
+diff --git a/Fixture.Report/definition/report.json b/Fixture.Report/definition/report.json
+index 6b0944f..3162ebf 100644
+--- a/Fixture.Report/definition/report.json
++++ b/Fixture.Report/definition/report.json
+@@ -1,5 +1,5 @@
+ {
+-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
++  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.5.0/schema.json",
+   "themeCollection": {
+     "baseTheme": {
+       "name": "Fluent2-CY26SU10",
+@@ -46,5 +46,6 @@
+     "allowChangeFilterTypes": true,
+     "useEnhancedTooltips": true,
+     "useDefaultAggregateDisplayName": true
+-  }
++  },
++  "linguisticSchemaSyncVersion": 2
+ }
+\ No newline at end of file
+

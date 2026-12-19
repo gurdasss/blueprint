@@ -397,7 +397,8 @@ def floor_message(what: str, width: float, height: float, contract: Any, which: 
     `check` reads a report, not the layout file), so the message names only a fix that works."""
     floor = contract.min_size
     w, h = getattr(floor, which)
-    say = (f"{what} is {width:g}x{height:g}; a {contract.type} needs at least {floor.text(which)}"
+    article = "an" if contract.type[0] in "aeiou" else "a"
+    say = (f"{what} is {width:g}x{height:g}; {article} {contract.type} needs at least {floor.text(which)}"
            + (f" ({floor.why})" if floor.why and which == "comfortable" else ""))
     fixes = []
     if h is not None and height < h:

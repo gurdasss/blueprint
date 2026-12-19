@@ -29,11 +29,11 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   each left-out key defaults to.
 - **Size floors.** A visual type's contract may carry `min_size`: under its comfortable size
   `apply` and `check` warn (new rule `size`), under a hard floor `apply` refuses the plan and
-  `check` reports `size-floor` (an error), each naming the fix. Only kpi and card have a floor,
-  160px of height, measured 2026-11-10; it replaces `apply`'s old KPI-row warning with one about
-  the visual that is actually cramped. No hard floor is known yet.
-  `unverified-probes/size-floors/` is the probe that measures the rest; a floor not measured is
-  marked provisional and says so.
+  `check` reports `size-floor` (an error), each naming the fix. Every data visual has a
+  comfortable floor, measured in Desktop (probes 63 and 64; the table is in `docs/visuals.md`): it
+  replaces `apply`'s old KPI-row warning with one about the visual that is actually cramped. A
+  column, bar, line, area, stacked or scatter chart 120px high or less is refused, because Desktop
+  draws only an icon there.
 
 ## v0.17.0 (2026-12-16)
 
