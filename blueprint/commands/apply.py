@@ -350,7 +350,11 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     plan.warnings.extend(report.warnings)
     plan.warnings.extend(_title_warnings(placements, rules))
     plan.warnings.extend(_gap_warnings(page_spec, layout, placements, rules, frame))
-    too_small, cramped = layouts.size_problems(placements, rules.visuals)
+    page = _find_page(report, page_spec, getattr(args, "take_over", False))
+    placed = {p.visual.id: known[p.visual.type] for p in placements}
+    drawn = {v.spec_id: render.options_in_force(v.source.data, placed[v.spec_id])
+             for v in (page.visuals if page else []) if v.spec_id in placed}
+    too_small, cramped = layouts.size_problems(placements, rules.visuals, bindings, drawn)
     if too_small:
         raise ApplyError(f"{page_spec.source}: " + "; ".join(too_small))
     plan.warnings.extend(cramped)
@@ -362,7 +366,6 @@ def build_plan(args: argparse.Namespace, spec_path: Path) -> Plan:
     header_style = render.text_style(rule.fonts[0] if rule and rule.fonts else None,
                                      rule.sizes[0] if rule and rule.sizes else None)
 
-    page = _find_page(report, page_spec, getattr(args, "take_over", False))
     if page is None:
         pid = ids.page_id(page_spec.page, {p.name for p in report.pages})
         page_doc = render.page(pid, page_spec.page, layout.width, layout.height, page_spec.page,

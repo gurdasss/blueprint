@@ -10,7 +10,11 @@ slots:
   fields: { role: Values, accepts: [column, measure], required: true, ordered: true }
 # Size floor, measured (probe 64): at 120px wide the numbers are cut, at 120px high the label is.
 # 200x160 shows one row of one value; three values need 200x240 (stacked) or 560x160.
+# Probe 65: as many values on a line as fit at about 110px, each line about 52px high, the first
+# about 51px down under a title.
 min_size:
   comfortable: { width: 200, height: 160 }
+  lines: { slot: fields, value: 110, line: 52, inset: { width: 44, height: 56 },
+           why: the last values scroll out of view }
   provisional: false
   why: Desktop cuts off the numbers or their labels

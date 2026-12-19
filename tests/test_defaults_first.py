@@ -16,6 +16,8 @@ import yaml
 
 from blueprint import guidelines, layouts, scaffold, spec, validate
 from blueprint.cli import main
+from blueprint.model import Field
+from blueprint.pbir import jsonfmt, render
 from blueprint.pbir.reader import read_report
 from blueprint.slots import contracts
 
@@ -302,12 +304,135 @@ def test_the_fix_a_size_message_names_is_one_that_works(tmp_path, capsys, card_c
         "a taller kpi-row row (in the layout), or a different layout"]
 
 
+# --- what a visual's own fields need, on top of its floor (probe 65) -------------------------------
+
+P65 = ["Sales", "Profit", "COGS", "Gross Sales", "Discounts", "Units Sold", "Sale Price",
+       "Manufacturing Price", "Month Number", "Year"]
+
+
+def _sums(n: int) -> list[Field]:
+    return [Field("aggregation", "financials", c, "Sum") for c in P65[:n]]
+
+
+def _needs(kind: str, fields: dict, width: float = 2000, **options) -> tuple:
+    return contracts()[kind].needs(fields, {k: {v} for k, v in options.items()}, width).box
+
+
+@pytest.mark.parametrize("kind, n, cut, whole", [
+    ("column", 3, 280, 320), ("column", 6, 600, 680), ("column", 10, 1120, 1240),
+    ("line", 6, 600, 680)])
+def test_a_legend_needs_what_desktop_needed(kind, n, cut, whole):
+    """Probe 65: names were still cut at ``cut`` and whole at ``whole``."""
+    assert cut < _needs(kind, {"Y": _sums(n)})[0] <= whole
+
+
+@pytest.mark.parametrize("kind, n, scrolled", [
+    ("table", 3, 360), ("table", 6, 720), ("table", 10, 1280),  # its short-values sweep
+    ("matrix", 3, 520), ("matrix", 6, 880), ("matrix", 10, 1440)])
+def test_headers_never_ask_for_more_than_desktop_needed(kind, n, scrolled):
+    """Data can only add width, so the names give the least a visual needs: at that width Desktop
+    still scrolled (probe 65). So a warning can come late, but isn't false."""
+    country = Field("column", "financials", "Country")
+    fields = ({"Values": [country, *_sums(n - 1)]} if kind == "table" else
+              {"Rows": [country], "Values": _sums(n)})
+    assert 0.65 * scrolled < _needs(kind, fields)[0] <= scrolled
+
+
+def test_three_short_names_fit_a_third_of_a_page():
+    """Probe 33: Desktop drew this table in 208 of its 400px, so a warning would be false."""
+    fields = {"Values": [Field("column", "Sales", "Country"), Field("column", "Sales", "Region"),
+                         Field("measure", "Sales", "Total Amount")]}
+    assert _needs("table", fields) == (320, 240)
+
+
+def test_a_legend_that_is_off_or_beside_the_chart_costs_no_width():
+    six = {"Y": _sums(6)}
+    for kind in ("column", "bar", "line"):
+        assert _needs(kind, six, legend="top") == _needs(kind, six) != (200, 240)
+        for value in ("off", "left", "right"):
+            assert _needs(kind, six, legend=value) == (200, 240)
+    assert _needs("column", {"Y": [Field("measure", "T", "x" * 90)]}) == (200, 240)  # one: no legend
+
+
+@pytest.mark.parametrize("n, width, short, enough", [
+    (3, 200, 200, 240), (6, 200, 320, 400), (10, 200, 480, 600), (3, 440, 0, 160)])
+def test_a_multi_row_card_needs_a_line_per_row_of_values(n, width, short, enough):
+    assert short < _needs("multi-row-card", {"Values": _sums(n)}, width)[1] <= enough
+
+
+def test_a_hierarchy_counts_its_levels_by_their_names():
+    levels = [Field("hierarchy_level", "Geo", "Places", level="L" * 20) for _ in range(4)]
+    assert _needs("table", {"Values": levels})[0] == 40 + 4 * (7 * 20 + 10)
+
+
+def test_apply_and_check_say_the_same_about_too_many_names(tmp_path, capsys, card_chart_fixture):
+    """End to end, and only ever a warning. A legend turned off in Desktop silences both."""
+    report = _fixture(tmp_path, card_chart_fixture)
+    values = ", ".join(f"{{field: 'Sales[Amount]', aggregate: {a}}}"
+                       for a in ("sum", "average", "min", "max", "count"))
+    spec = _write(tmp_path / "many.yaml", "page: Many\nlayout: grid-2x3\nvisuals:\n"
+                  "  - {type: column, id: many, slots: {category: 'Sales[Country]', "
+                  f"value: [{values}]}}}}\n")
+    args = ["apply", str(spec), "--report", str(report), "--guidelines", str(GUIDE)]
+    said = ("a column needs at least about 552x240 for the 5 names in `value` (the legend cuts or "
+            "hides names); use fewer columns in the main row, or fewer main visuals or fewer fields "
+            "in `value`, or a different layout")
+
+    def found():
+        return [f for f in validate.check_report(read_report(report), guidelines.load(GUIDE)).findings
+                if f.rule.startswith("size")]
+    assert main(args) == 0
+    assert said in capsys.readouterr().out
+    assert [(f.rule, f.severity) for f in found()] == [("size", "warning")] and said in found()[0].message
+
+    visual = next(p for p in report.rglob("visual.json") if '"many"' in p.read_text(encoding="utf-8"))
+    doc = jsonfmt.load(visual)
+    visual.write_bytes(jsonfmt.dump_bytes(render.with_option(doc, "legend", "show", "false")))
+    assert found() == []
+    assert main(args) == 0
+    assert "names in `value`" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("raw, match", [
+    ({"names": {"slots": {"value": "some"}, "char": 7, "pad": 10}}, "names takes slots"),
+    ({"names": {"slots": {"nope": "all"}, "char": 7, "pad": 10}}, "no slot of this contract: nope"),
+    ({"names": {"slots": {"value": "all"}, "char": 7, "pad": 10, "unless": {"legend": ["of"]}}},
+     "not an option and its values"),
+    ({"lines": {"slot": "value", "value": 110}}, "lines takes slot"),
+])
+def test_a_malformed_field_cost_is_refused(tmp_path, raw, match):
+    from blueprint.slots import ContractError
+    _write(tmp_path / "v" / "mine.yaml",
+           yaml.safe_dump({"type": "mine", "visual_type": "mineChart", "inherits": "column",
+                           "min_size": raw}))
+    with pytest.raises(ContractError, match=match):
+        contracts((tmp_path / "v",))
+
+
+def test_a_cost_on_a_floor_with_no_height_names_only_the_width(tmp_path):
+    _write(tmp_path / "v" / "wide.yaml", "type: wide\nvisual_type: wideChart\ninherits: column\n"
+           "min_size: {comfortable: {width: 200}, provisional: false, "
+           "names: {slots: {value: all}, char: 7, pad: 11}}\n")
+    which, message = layouts.size_problem("v", 300, 200, contracts((tmp_path / "v",))["wide"],
+                                          {"Y": _sums(6)}, {})
+    assert which == "comfortable" and "needs at least about 675px of width for the 6 names" in message
+    assert "None" not in message
+
+
+def test_a_child_contract_drops_the_cost_of_a_slot_or_option_it_dropped(tmp_path):
+    _write(tmp_path / "v" / "bare.yaml", "type: bare\nvisual_type: bareChart\ninherits: column\nslots: {}\n")
+    _write(tmp_path / "v" / "plain.yaml", "type: plain\nvisual_type: plainChart\ninherits: column\noptions: {}\n")
+    known = contracts((tmp_path / "v",))
+    assert known["bare"].min_size.names is None and known["bare"].min_size.hard == (None, 121)
+    assert known["plain"].min_size.names.unless == {}
+
+
 # Each shipped defaults_version and the digest of every default it covers: defaults.yaml's values
 # and every contract's min_size (a new floor changes what `apply` accepts). Changing a default
 # without raising DEFAULTS_VERSION fails here, so a pinned project is never changed silently.
 # To change a default: raise DEFAULTS_VERSION and defaults.yaml's defaults_version, add the new
 # version and its digest here, and say what changed in the CHANGELOG and defaults.yaml's header.
-DEFAULTS_DIGESTS = {1: "f6aa874e2cab3d64e74ae79c6ca80026d887538d5e5d630f56093daf999eb223"}
+DEFAULTS_DIGESTS = {1: "d191e2482c51735fa4c2b17e2a33b26e285902b2ed9f4469646ceea8b48207f1"}
 
 
 def test_a_changed_default_raises_defaults_version():

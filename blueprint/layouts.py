@@ -47,6 +47,7 @@ other regions into it.
 
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -54,7 +55,7 @@ from typing import Any
 import yaml
 
 from blueprint.model import Rect
-from blueprint.slots import contracts
+from blueprint.slots import Contract, Needs, box_text, contracts
 from blueprint.spec import PageSpec, VisualSpec
 
 
@@ -389,17 +390,29 @@ PROVISIONAL = ("provisional: not yet measured in Desktop (scripts/probe_size_flo
 
 
 def floor_message(what: str, width: float, height: float, contract: Any, which: str,
-                  role: str | None = None, stated: bool | None = None) -> str:
+                  role: str | None = None, stated: bool | None = None,
+                  needs: Needs | None = None) -> str:
     """Why ``what`` (a visual, ``width`` x ``height``) is under its type's ``which`` floor
     (``comfortable`` or ``hard``), and how to fix it: a taller row, fewer columns, or another
     layout. ``role``: the region role it was placed in (None: unknown). ``stated``: whether that
     row writes its own ``height:`` (True), takes layouts.row_heights (False), or unknown (None:
-    `check` reads a report, not the layout file), so the message names only a fix that works."""
+    `check` reads a report, not the layout file), so the message names only a fix that works.
+    ``needs``: what this visual's own fields need, where that is above the comfortable floor."""
     floor = contract.min_size
     w, h = getattr(floor, which)
+    counted = needs is not None and which == "comfortable" and bool(needs.fields)
+    if counted:
+        w, h = needs.box
+        # the floor's own reason too, when the visual is under the floor whatever its fields
+        whys = [needs.why] + ([floor.why] if floor.short(width, height, which) else [])
+        size, why = f"at least about {box_text(w, h)}", "; ".join(filter(None, whys))
     article = "an" if contract.type[0] in "aeiou" else "a"
-    say = (f"{what} is {width:g}x{height:g}; {article} {contract.type} needs at least {floor.text(which)}"
-           + (f" ({floor.why})" if floor.why and which == "comfortable" else ""))
+    if counted:
+        say = (f"{what} is {width:g}x{height:g}; {article} {contract.type} needs {size} for "
+               f"{needs.fields}" + (f" ({why})" if why else ""))
+    else:
+        say = (f"{what} is {width:g}x{height:g}; {article} {contract.type} needs at least {floor.text(which)}"
+               + (f" ({floor.why})" if floor.why and which == "comfortable" else ""))
     fixes = []
     if h is not None and height < h:
         where = ("its `height:` in the layout" if stated else
@@ -409,28 +422,49 @@ def floor_message(what: str, width: float, height: float, contract: Any, which: 
     if w is not None and width < w:
         fixes.append(f"fewer columns in the {role} row, or fewer {role} visuals" if role
                      else "more width")
-    fix = "; use " + " or ".join(fixes) + ", or a different layout" if role else ""
+    if counted:
+        fixes.append(f"fewer fields in `{needs.slot}`")
+    fix = ("; use " + " or ".join(fixes) + ", or a different layout" if role else
+           f"; use {' or '.join(fixes)}" if counted else "")
     return say + fix + (f" [{PROVISIONAL}]" if floor.provisional else "")
 
 
-def size_problems(placements: list[Placement], visual_dirs: tuple[Path, ...] = ()
+def size_problem(what: str, width: float, height: float, contract: Contract,
+                 fields: Mapping[str, Sequence[Any]], options: Mapping[str, Collection[str]],
+                 role: str | None = None, stated: bool | None = None) -> tuple[str, str] | None:
+    """What is wrong with this visual's size: ("hard", message), ("comfortable", message) or None.
+    The one definition `apply` and `check` share. ``fields`` and ``options``: Contract.needs."""
+    floor = contract.min_size
+    if floor is None:
+        return None
+    if floor.short(width, height, "hard"):
+        return "hard", floor_message(what, width, height, contract, "hard", role, stated)
+    needs = contract.needs(fields, options, width)
+    w, h = needs.box
+    if (w is not None and width < w) or (h is not None and height < h):
+        return "comfortable", floor_message(what, width, height, contract, "comfortable", role,
+                                            stated, needs)
+    return None
+
+
+def size_problems(placements: list[Placement], visual_dirs: tuple[Path, ...] = (),
+                  fields: Mapping[str, Mapping[str, Sequence[Any]]] | None = None,
+                  options: Mapping[str, Mapping[str, Collection[str]]] | None = None,
                   ) -> tuple[list[str], list[str]]:
     """Each placed visual against its type's ``min_size``: (under a hard floor, which `apply`
-    refuses; under the comfortable floor, a warning)."""
+    refuses; under what it needs, a warning). ``fields``: visual id -> query role -> bound fields;
+    ``options``: visual id -> options the report already sets, which the spec's own override."""
     known = contracts(visual_dirs)
     hard, soft = [], []
     for p in placements:
         contract = known[p.visual.type]
-        if contract.min_size is None:
-            continue
         r = p.region.rect
         what = f"{p.visual.id} ({p.visual.type}) in region {p.region.key}"
-        if contract.min_size.short(r.width, r.height, "hard"):
-            hard.append(floor_message(what, r.width, r.height, contract, "hard", p.region.role,
-                                      p.region.height_stated))
-        elif contract.min_size.short(r.width, r.height, "comfortable"):
-            soft.append(floor_message(what, r.width, r.height, contract, "comfortable", p.region.role,
-                                      p.region.height_stated))
+        set_here = {**(options or {}).get(p.visual.id, {}),
+                    **{name: (value,) for name, value in p.visual.options.items()}}
+        if found := size_problem(what, r.width, r.height, contract, (fields or {}).get(p.visual.id, {}),
+                                 set_here, p.region.role, p.region.height_stated):
+            (hard if found[0] == "hard" else soft).append(found[1])
     return hard, soft
 
 

@@ -54,6 +54,20 @@ class TextClass:
     size: float | None = None
 
 
+# What Desktop puts before the column's name for each implicit aggregate (nativeQueryRef, probe 29)
+AGGREGATE_VERBS = {"Sum": "Sum of", "Average": "Average of", "DistinctCount": "Count of",
+                   "Min": "Min of", "Max": "Max of", "Count": "Count of"}
+
+
+def shown_name(name: str, level: str | None, function: str | None) -> str:
+    """What Desktop calls a field in a header or legend: "Sum of Sales", a level's own name, or the
+    name itself. Near enough to measure its width: a rename in the visual isn't read, nor whether
+    the column is text (Desktop then says "First" for Min), which a report alone doesn't say."""
+    if function:
+        return f"{AGGREGATE_VERBS.get(function, function)} {name}"
+    return level or name
+
+
 @dataclass(frozen=True)
 class Field:
     """A field a visual is bound to."""
@@ -67,6 +81,10 @@ class Field:
     function: str | None = None  # aggregation only, e.g. "Sum"
     level: str | None = None  # date_level/hierarchy_level only, e.g. "Year", "Country"
     format: str | None = None  # the projection's format string scoped to the visual (probe 29)
+
+    @property
+    def shown_name(self) -> str:
+        return shown_name(self.name, self.level, self.function)
 
     def __str__(self) -> str:
         # Spec/manifest syntax (README): [Measure], Table[Column]. Manifest only:

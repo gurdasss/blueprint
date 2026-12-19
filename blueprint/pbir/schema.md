@@ -1830,12 +1830,19 @@ shortened).
 | 6 | 760-800 | 720-760 | 880-912 | 600-680 |
 | 10 | 1360-1480 | 1280-1360 | 1440-1520 | 1120-1240 |
 
-- **About 120px a field** fits all three: a table needs 320px for two columns and 120 more for each
-  further one, a matrix 320 for one value and 120 more, a legend 200 for two names and 120 more.
-  At 3 and 6 fields it lands on or within 8px of the narrowest width that fit (40px over for a
-  table of short numbers). At 10 it is low: 1280 for a table that needed 1360 to 1480, 1400 for a
-  matrix that needed 1440 to 1520, so a warning there comes late. It is an estimate: one column took 90px ("Sum of Profit") to 184px
-  ("Sum of Manufacturing Price").
+- **The names set the width**, about 7px a character plus 10 (default theme). This is what the
+  contracts use (`min_size.names`, `min_size.lines` for the multi-row card; warnings only):
+  - a legend is its names plus 11px each: 285, 675 and 1230px for these 3, 6 and 10 names, each
+    inside the measured range.
+  - a table or matrix is its headers plus about 40px: 294, 639 and 1232px for these tables of 3, 6
+    and 10. That is the least it needs, 50 to 250px under what these did, because a long text
+    ("United States of America" under "Country") or a long number widens its column and is data.
+    So a warning can come late, but is not false.
+  - probe 33's table of Country, Region and Total Amount confirms it: 205px by this rule, 208 drawn.
+    A flat 120px a field, the first reading of this probe, also fitted the sweep but asked 440px of
+    that table: it only holds for names as long as "Sum of Gross Sales".
+- The user accepted these readings on 2026-12-19 as read from the captures, without viewing the
+  pages, for the flat 120px; the names rule came after, from the same captures and probe 33's.
 - **The header decides more than the data.** The same table with two-digit numbers needed only 40 to
   120px less than with `11,87,26,350.26` (Indian digit grouping). Blueprint knows the header's text.
 - **Legend:** column swept with 3, 6 and 10 measures, line with 6; they matched at 6. Below "needs",
@@ -1852,7 +1859,8 @@ Predictions that **failed**: E1 (401, 725 and 1157px for a table: 7 to 15% low),
 not scroll sooner with more measures) and E7 in part (a tile is 110x52, not 130x48).
 
 **Open:** text columns after the first, area and stacked charts with several measures, a legend on
-the right or left, other fonts.
+the right or left, other fonts, a field renamed in the visual (its model name is
+measured), and whether a multi-row card's 110px depends on its labels.
 
 ## Schema versions
 

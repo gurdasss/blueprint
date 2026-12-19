@@ -34,6 +34,11 @@ code relies on was verified in Desktop first (`blueprint/pbir/schema.md`, eviden
   replaces `apply`'s old KPI-row warning with one about the visual that is actually cramped. A
   column, bar, line, area, stacked or scatter chart 120px high or less is refused, because Desktop
   draws only an icon there.
+- **What a visual's own fields need.** The same `size` warning now counts fields: a table or
+  matrix whose headers can't fit side by side, a column, bar or line chart whose legend can't name
+  its measures, a multi-row card whose values don't fit its height. The width comes from the
+  fields' names (probe 65), so it is the least they need: long values can still need more. Never a
+  refusal.
 
 ## v0.17.0 (2026-12-16)
 

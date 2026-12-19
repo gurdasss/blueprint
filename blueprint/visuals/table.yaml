@@ -15,7 +15,9 @@ options:
   totals: { object: total, property: totals, values: { "on": "true", "off": "false" } }
 # Size floor, measured (probe 64, five rows): two columns need 320px of width (four needed 560), at
 # 160px high one row shows. At 320x240 four rows and the Total show, the rest scroll.
+# Probes 33 and 65: a column is at least as wide as its header, about 7px a character and 10 more.
 min_size:
   comfortable: { width: 320, height: 240 }
+  names: { slots: { columns: all }, char: 7, pad: 10, inset: 40, why: the table scrolls sideways }
   provisional: false
   why: a second column or most rows are out of view

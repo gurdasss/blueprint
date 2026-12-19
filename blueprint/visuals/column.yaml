@@ -28,8 +28,12 @@ options:
 # Size floors, measured (probes 63 and 64): at 120px high Desktop draws only an icon, with 5
 # categories or 12, so 120 or less is refused; from 160 it draws. Under 200x240 it drops an
 # axis or its labels. More categories than fit scroll (docs/visuals.md).
+# Probe 65: several measures are named in the legend, about 7px a character and 11 for the marker.
+# Not counted with the legend off, or on the left or right, where it takes height (not measured).
 min_size:
   comfortable: { width: 200, height: 240 }
   hard: { height: 121 }
+  names: { slots: { value: all }, char: 7, pad: 11, least: 2, unless: { legend: ["off", left, right] },
+           why: the legend cuts or hides names }
   provisional: false
   why: Desktop drops an axis or its labels

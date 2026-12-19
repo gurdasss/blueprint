@@ -89,6 +89,7 @@ A contract may also say how small its type can be drawn, `min_size`:
 min_size:
   comfortable: { width: 200, height: 160 }  # under it: a `size` warning (apply and check)
   # hard: { width: .., height: .. }   # under it: apply refuses, check reports `size-floor`
+  # names: ..  lines: ..              # what more fields cost, below
   provisional: false                  # true: not measured in Desktop, and messages say so
   why: Desktop clips its goal line or value  # what is lost under `comfortable`, for the message
 ```
@@ -123,6 +124,40 @@ categories or rows the data has. A chart scrolls when they don't fit. Out of
 So give a column or line chart width (20 to 25px a category) and a bar chart
 height. A legend of five names needs 560px of width to show them all. A table
 of two columns needed 320px of width, one of four 560px.
+
+More fields need more room, and Blueprint can work part of that out from their
+names (probe 65). A visual under what its own fields need gets the same `size`
+warning, never a refusal:
+
+| Type | Needs at least |
+|---|---|
+| table | 40px, plus 7px a character and 10px for each column's header |
+| matrix | the same, for its first row field and its values (two values or more) |
+| column, bar, line | for two measures or more, 7px a character and 11px for each name in the legend; nothing with `legend: off`, `left` or `right` |
+| multi-row-card | 56px of height plus 52px a line, with as many values on a line as fit at 110px each |
+
+So six columns named like "Sum of Gross Sales" need about 860px, and three
+named Country, Region and Total Amount fit in 320px. These are the least a
+visual needs: long text or numbers widen a column, and Blueprint can't see
+them. Area and stacked charts have no such rule yet (not measured).
+
+In a contract:
+
+```yaml
+min_size:
+  names:                    # names side by side: headers, a legend
+    slots: { value: all }   # `all` its fields, or only the `first`
+    char: 7                 # px a character
+    pad: 11                 # px more a name
+    inset: 0                # px around them all
+    least: 2                # counted from this many fields up
+    unless: { legend: ["off", left, right] }   # option values it doesn't apply to
+    why: the legend cuts or hides names
+  lines:                    # values that fill lines, top to bottom
+    { slot: fields, value: 110, line: 52, inset: { width: 44, height: 56 }, why: .. }
+```
+
+A contract that `inherits:` a floor drops the cost of any slot or option it drops.
 
 ### Elements: images, buttons and shapes
 

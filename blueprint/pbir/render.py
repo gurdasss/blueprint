@@ -16,9 +16,9 @@ import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from blueprint.model import Rect
+from blueprint.model import AGGREGATE_VERBS, Rect, shown_name
 from blueprint.pbir import schemas
 from blueprint.pbir.filters import mark as filters_mark
 from blueprint.pbir.reader import (
@@ -31,6 +31,9 @@ from blueprint.pbir.reader import (
     SPEC_ANNOTATION,
     VISUAL_ANNOTATION,
 )
+
+if TYPE_CHECKING:
+    from blueprint.slots import Contract
 
 _KIND = "item/report/definition"
 
@@ -48,12 +51,12 @@ def schema_url(kind: str) -> str:
 # don't follow the menu order, and Desktop's own "Count" is 5 while "Count (Distinct)" is 2.
 # The labels are reader.AGGREGATE_FUNCTIONS', so a re-read round-trips.
 AGGREGATIONS: dict[str, tuple[int, str, str]] = {
-    "Sum": (0, "Sum", "Sum of"),
-    "Average": (1, "Avg", "Average of"),
-    "DistinctCount": (2, "Count", "Count of"),
-    "Min": (3, "Min", "Min of"),
-    "Max": (4, "Max", "Max of"),
-    "Count": (5, "CountNonNull", "Count of"),
+    "Sum": (0, "Sum", AGGREGATE_VERBS["Sum"]),
+    "Average": (1, "Avg", AGGREGATE_VERBS["Average"]),
+    "DistinctCount": (2, "Count", AGGREGATE_VERBS["DistinctCount"]),
+    "Min": (3, "Min", AGGREGATE_VERBS["Min"]),
+    "Max": (4, "Max", AGGREGATE_VERBS["Max"]),
+    "Count": (5, "CountNonNull", AGGREGATE_VERBS["Count"]),
 }
 # On a text column Desktop names some functions differently: the Min of `Region` it picked for a
 # text column in a Tooltips well is `First Region` (probe 61, same code and queryRef).
@@ -72,6 +75,10 @@ class Binding:
     # guidelines' palette. A column's background formatting, not part of its identity (probe 44).
     gradient: tuple[str, ...] | None = None
     text: bool = False  # aggregation only: the column is text (TMDL dataType string), TEXT_VERBS
+
+    @property
+    def shown_name(self) -> str:
+        return shown_name(self.name, self.level, self.function)
 
     def field(self) -> dict:
         source = {"SourceRef": {"Entity": self.table}}
@@ -455,6 +462,14 @@ def option_literal(visual_doc: dict, obj: str, prop: str) -> str | None:
         return visual_doc["visual"]["objects"][obj][0]["properties"][prop]["expr"]["Literal"]["Value"]
     except (KeyError, IndexError, TypeError):
         return None
+
+
+def options_in_force(visual_doc: dict, contract: Contract) -> dict[str, set[str]]:
+    """Option -> the contract's values the visual's formatting holds. More than one where Desktop
+    keeps both: a legend given a position, then hidden, is `top` and `off`."""
+    return {name: {value for value, literal in o.values.items()
+                   if option_literal(visual_doc, o.object, o.prop(value)) == literal}
+            for name, o in contract.options.items()}
 
 
 def with_title(visual_doc: dict, title: str) -> dict:

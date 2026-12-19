@@ -14,7 +14,11 @@ slots:
   values:  { role: Values, accepts: measure, required: true, ordered: true }
 # Size floor, measured (probe 64, five rows): at 200px wide the values column is out of view, at
 # 160px high one row shows. At 320x240 four rows and the Total show, the rest scroll.
+# Probe 65: a column is at least as wide as its header, about 7px a character and 10 more. A field
+# in `columns` repeats the values once per item, which is data, so that isn't counted.
 min_size:
   comfortable: { width: 320, height: 240 }
+  names: { slots: { rows: first, values: all }, char: 7, pad: 10, inset: 40, least: 2,
+           why: the matrix scrolls sideways }
   provisional: false
   why: the values or most rows are out of view

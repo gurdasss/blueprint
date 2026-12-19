@@ -11,6 +11,7 @@ from dataclasses import dataclass, field, replace
 from blueprint import grid, layouts
 from blueprint.guidelines import ROLE_LABEL, STRUCTURAL, Guidelines
 from blueprint.model import ColorUse, FontUse, Page, Rect, Report, TextClass, Theme, Visual
+from blueprint.pbir import render
 from blueprint.policies import DENSITY
 from blueprint.slots import contracts
 
@@ -97,12 +98,11 @@ def _check_sizes(report: Report, rules: Guidelines, c: _Collector) -> None:
                     or not v.positioned or not page.placed_by_blueprint(v)):
                 continue
             r, what = v.rect, f"{v.spec_id} ({contract.type})"
-            for rule, which in (("size-floor", "hard"), ("size", "comfortable")):
-                if contract.min_size.short(r.width, r.height, which):
-                    role = (v.region or "").split("#")[0] or None
-                    c.add(rule, layouts.floor_message(what, r.width, r.height, contract, which, role),
-                          page, v)
-                    break
+            found = layouts.size_problem(what, r.width, r.height, contract, v.fields,
+                                         render.options_in_force(v.source.data, contract),
+                                         (v.region or "").split("#")[0] or None)
+            if found:
+                c.add("size-floor" if found[0] == "hard" else "size", found[1], page, v)
 
 
 def _check_titles(report: Report, rules: Guidelines, c: _Collector) -> None:

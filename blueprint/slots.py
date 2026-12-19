@@ -14,6 +14,7 @@ the order given, each sorted by file name.
 
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -112,6 +113,42 @@ class TextPart:
 
 
 @dataclass(frozen=True)
+class Names:
+    """The width the names of a visual's fields take side by side (``min_size.names``, probe 65):
+    a table's headers, a legend. Each name is ``char`` px a character plus ``pad``, all inside
+    ``inset``. It is the least the visual needs: values wider than their header need more, and
+    Blueprint can't see them. Counted from ``least`` fields up (one measure has no legend), and
+    not where an option has one of the ``unless`` values (a legend that is off)."""
+    slots: dict[str, str]  # slot -> "all" its fields, or only the "first" (a matrix's rows share a column)
+    char: int
+    pad: int
+    inset: int = 0
+    least: int = 1
+    unless: dict[str, tuple[str, ...]] = field(default_factory=dict)  # option -> values
+    why: str = ""
+
+
+@dataclass(frozen=True)
+class Lines:
+    """Values that fill lines, as a multi-row card's do (``min_size.lines``, probe 65): as many on a
+    line as fit at ``value`` px each, every line ``line`` px high, inside ``inset`` (width, height)
+    of padding and title. Plain columns aren't counted: they repeat the lines once per row of data,
+    which Blueprint can't see, so the height is the least the visual needs."""
+    slot: str
+    value: int
+    line: int
+    inset: tuple[int, int]
+    why: str = ""
+
+
+def box_text(w: int | None, h: int | None) -> str:
+    """A size with either side possibly unset, as words."""
+    if w is not None and h is not None:
+        return f"{w}x{h}"
+    return f"{w}px of width" if w is not None else f"{h}px of height"
+
+
+@dataclass(frozen=True)
 class MinSize:
     """A visual type's size floors (``min_size:`` in its contract). ``comfortable``: under it the
     type draws but loses something (a warning). ``hard``: under it the type is unreadable, so
@@ -122,6 +159,9 @@ class MinSize:
     hard: tuple[int | None, int | None] = (None, None)
     provisional: bool = True
     why: str = ""
+    # What more fields cost on top of ``comfortable``; only ever a warning (Contract.needs)
+    names: Names | None = None
+    lines: Lines | None = None
 
     def short(self, width: float, height: float, which: str) -> bool:
         """Whether a ``width`` x ``height`` box is under the ``comfortable`` or ``hard`` floor."""
@@ -130,17 +170,54 @@ class MinSize:
 
     def text(self, which: str) -> str:
         """The floor as words, e.g. "160px of height" or "200x160"."""
-        w, h = getattr(self, which)
-        if w is not None and h is not None:
-            return f"{w}x{h}"
-        return f"{w}px of width" if w is not None else f"{h}px of height"
+        return box_text(*getattr(self, which))
+
+
+def _px(raw: Any, least: int = 1) -> bool:
+    return isinstance(raw, int) and not isinstance(raw, bool) and raw >= least
+
+
+def _names(raw: Any, where: str) -> Names | None:
+    if raw is None:
+        return None
+    at = f"{where}: min_size.names"
+    if (not isinstance(raw, dict)
+            or set(raw) - {"slots", "char", "pad", "inset", "least", "unless", "why"}
+            or not isinstance(raw.get("slots"), dict) or not raw["slots"]
+            or any(v not in ("all", "first") for v in raw["slots"].values())
+            or not _px(raw.get("char")) or not _px(raw.get("pad"), 0)
+            or not _px(raw.get("inset", 0), 0) or not _px(raw.get("least", 1))):
+        raise ContractError(f"{at} takes slots (slot: all or first), char, pad, inset, least, "
+                            "unless and why")
+    unless = raw.get("unless") or {}
+    if not isinstance(unless, dict) or not all(
+            isinstance(vs, list) and all(isinstance(v, str) for v in vs) for vs in unless.values()):
+        raise ContractError(f"{at}.unless maps an option to a list of its values (quote \"off\")")
+    return Names(dict(raw["slots"]), raw["char"], raw["pad"], raw.get("inset", 0), raw.get("least", 1),
+                 {k: tuple(v) for k, v in unless.items()}, str(raw.get("why", "")))
+
+
+def _lines(raw: Any, where: str) -> Lines | None:
+    if raw is None:
+        return None
+    inset = raw.get("inset") if isinstance(raw, dict) else None
+    if (not isinstance(raw, dict) or set(raw) - {"slot", "value", "line", "inset", "why"}
+            or not isinstance(raw.get("slot"), str) or not _px(raw.get("value")) or not _px(raw.get("line"))
+            or not isinstance(inset, dict) or set(inset) != {"width", "height"}
+            or not all(_px(v, 0) for v in inset.values())):
+        raise ContractError(f"{where}: min_size.lines takes slot, value, line, inset "
+                            "{width, height} and why")
+    return Lines(raw["slot"], raw["value"], raw["line"], (inset["width"], inset["height"]),
+                 str(raw.get("why", "")))
 
 
 def _min_size(raw: Any, where: str) -> MinSize | None:
     if raw is None:
         return None
-    if not isinstance(raw, dict) or set(raw) - {"comfortable", "hard", "provisional", "why"}:
-        raise ContractError(f"{where}: min_size takes comfortable, hard, provisional and why")
+    if not isinstance(raw, dict) or set(raw) - {"comfortable", "hard", "provisional", "why",
+                                                "names", "lines"}:
+        raise ContractError(f"{where}: min_size takes comfortable, hard, provisional, why, "
+                            "names and lines")
     pairs = {}
     for which in ("comfortable", "hard"):
         box = raw.get(which) or {}
@@ -155,7 +232,17 @@ def _min_size(raw: Any, where: str) -> MinSize | None:
     if not isinstance(raw.get("provisional", True), bool):
         raise ContractError(f"{where}: min_size.provisional is true or false")
     return MinSize(pairs["comfortable"], pairs["hard"], raw.get("provisional", True),
-                   str(raw.get("why", "")))
+                   str(raw.get("why", "")), _names(raw.get("names"), where),
+                   _lines(raw.get("lines"), where))
+
+
+@dataclass(frozen=True)
+class Needs:
+    """The size one visual needs, given its fields: the comfortable floor, or more."""
+    box: tuple[int | None, int | None]
+    fields: str = ""  # what it was counted from, e.g. "6 fields in `columns`"; "": the floor alone
+    why: str = ""
+    slot: str = ""
 
 
 @dataclass(frozen=True)
@@ -177,6 +264,34 @@ class Contract:
     # probe 61)
     tooltip_page: bool = False
     min_size: MinSize | None = None  # size floors (``min_size:``); None: none known
+
+    def needs(self, fields: Mapping[str, Sequence[Any]], options: Mapping[str, Collection[str]],
+              width: float) -> Needs:
+        """What a visual ``width`` wide needs with ``fields`` (query role -> bound fields, a
+        hierarchy as its levels) and ``options`` (option -> the values in force). The comfortable
+        floor unless the fields need more than it."""
+        floor = self.min_size
+        if floor is None:
+            return Needs((None, None))
+        (w, h), said = floor.comfortable, Needs(floor.comfortable)
+        if (names := floor.names) is not None and not any(
+                set(options.get(o, ())) & set(values) for o, values in names.unless.items()):
+            counted = {slot: len(fields.get(self.slots[slot].role, ()))
+                       for slot, which in names.slots.items() if which == "all"}
+            shown = [f.shown_name for slot, which in names.slots.items()
+                     for f in list(fields.get(self.slots[slot].role, ()))[:1 if which == "first" else None]]
+            need = names.inset + sum(names.char * len(n) + names.pad for n in shown)
+            if sum(counted.values()) >= names.least and (w is None or need > w):
+                slot = max(counted, key=counted.__getitem__)
+                w = need
+                said = Needs((need, h), f"the {counted[slot]} names in `{slot}`", names.why, slot)
+        if (ln := floor.lines) is not None:
+            n = sum(f.kind != "column" for f in fields.get(self.slots[ln.slot].role, ()))
+            on_a_line = max(1, int(width - ln.inset[0]) // ln.value)
+            need = ln.inset[1] + ln.line * -(-n // on_a_line)
+            if n and (h is None or need > h):
+                said = Needs((w, need), f"{n} values in `{ln.slot}`", ln.why, ln.slot)
+        return said
 
     @property
     def active_roles(self) -> frozenset[str]:
@@ -238,7 +353,24 @@ def _resolve(name: str, raw: dict[str, tuple[Path, dict]], chain: tuple[str, ...
             merged[section] = {}
             continue
         merged[section] = {**(base.get(section) or {}), **child}
+    if "min_size" not in data and isinstance(merged.get("min_size"), dict):
+        merged["min_size"] = _costs_that_apply(merged)
     return merged
+
+
+def _costs_that_apply(merged: dict) -> dict:
+    """An inherited ``min_size`` without the costs of slots the child dropped, and without the
+    ``unless`` options or values it dropped. The child's author never wrote them."""
+    slots, options = merged.get("slots") or {}, merged.get("options") or {}
+    floor = dict(merged["min_size"])
+    if names := floor.get("names"):
+        kept = {s: which for s, which in names["slots"].items() if s in slots}
+        unless = {o: have for o, values in (names.get("unless") or {}).items()
+                  if (have := [v for v in values if v in (options.get(o) or {}).get("values", {})])}
+        floor["names"] = {**names, "slots": kept, "unless": unless} if "all" in kept.values() else None
+    if (floor.get("lines") or {}).get("slot") not in slots:
+        floor.pop("lines", None)
+    return floor
 
 
 _ELEMENT_KEYS = ("how_created", "visual", "objects", "image", "text", "link")
@@ -311,6 +443,16 @@ def _contract(data: dict, where: str, stem: str) -> Contract:
         contract = Contract(data["type"], data["visual_type"], data["region"], slots, options,
                             **_elements(data, where), tooltip_page=bool(data.get("tooltip_page", False)),
                             min_size=_min_size(data.get("min_size"), where))
+        if (floor := contract.min_size) is not None:
+            costed = [*(floor.names.slots if floor.names else ()),
+                      *([floor.lines.slot] if floor.lines else [])]
+            if unknown := [s for s in costed if s not in slots]:
+                raise ContractError(f"{where}: min_size names no slot of this contract: "
+                                    f"{', '.join(unknown)}")
+            for o, values in (floor.names.unless if floor.names else {}).items():
+                if o not in options or set(values) - set(options[o].values):
+                    raise ContractError(f"{where}: min_size.names: unless names {o}: "
+                                        f"{', '.join(values)}, not an option and its values here")
         for slot in slots.values():
             unknown = [s for s in slot.list_excludes if s not in slots]
             if unknown or (slot.list_excludes and not slot.ordered):

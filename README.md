@@ -364,7 +364,9 @@ which of its values came from a default.
 its comfortable size `bp apply` and `bp check` warn (rule `size`), and under a hard floor
 `bp apply` refuses the plan and `check` reports `size-floor`. Each message names the region and
 the fix (a taller row, fewer columns, another layout). Every shipped number was measured in
-Desktop (`docs/visuals.md` has the table, and how many categories fit at each size). The only hard
+Desktop (`docs/visuals.md` has the table, and how many categories fit at each size). A table,
+matrix, multi-row card, or column, bar or line chart with several measures also warns when its own
+fields need more: Blueprint works out the least width from their names. The only hard
 floor is for column, bar, line, area and scatter charts: at 120px high or less Desktop draws just an
 icon.
 
